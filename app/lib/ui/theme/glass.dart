@@ -36,6 +36,21 @@ extension GlassFinishPainters on GlassFinish {
       : _GlassShadowPainter(shape: shape, shadows: style.shadows, textDirection: direction);
 }
 
+/// 让下方所有 [GlassSurface] 暂停采样背景（改用不透明磨砂底）：抽屉盖上来时，
+/// 被遮罩压暗的聊天页整页停掉毛玻璃，滑入与停住期间不再逐帧重算 BackdropFilter。
+/// 只有依赖本 scope 的玻璃件会重建，聊天其余子树原样保留。
+class GlassBlurScope extends InheritedWidget {
+  const GlassBlurScope({super.key, required this.suspended, required super.child});
+
+  final bool suspended;
+
+  static bool suspendedOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<GlassBlurScope>()?.suspended ?? false;
+
+  @override
+  bool updateShouldNotify(GlassBlurScope oldWidget) => suspended != oldWidget.suspended;
+}
+
 /// 玻璃表面:**模糊背后的内容 → 叠半透明填充 → 发丝描边 + 顶边高光 → 外投影**。
 ///
 /// ```dart
@@ -136,12 +151,12 @@ class GlassSurface extends StatelessWidget {
     return themeStyle.shapeFor(scaled);
   }
 
-  GlassFinish resolveFinish(BuildContext context) {
+  GlassFinish resolveFinish(BuildContext context, {bool suspendBlur = false}) {
     final surfaces = DshSurfaces.of(context);
     final themeStyle = DshThemeStyle.of(context);
     final s = style ?? surfaces.glass(tier);
     final highContrast = MediaQuery.maybeHighContrastOf(context) ?? false;
-    final reduce = !surfaces.blurEnabled || highContrast || uiTraceNoBlur;
+    final reduce = suspendBlur || !surfaces.blurEnabled || highContrast || uiTraceNoBlur;
     final useBlur = !reduce && (blur ?? s.blurs);
     if (uiTraceEnabled) {
       uiTrace('glass', 'build', {'tier': tier.name, 'blur': useBlur, 'grouped': grouped});
@@ -161,7 +176,7 @@ class GlassSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final finish = resolveFinish(context);
+    final finish = resolveFinish(context, suspendBlur: GlassBlurScope.suspendedOf(context));
     final shape = finish.shape;
     final config = finish.filter;
     final useBlur = config != null;
@@ -464,6 +479,10 @@ class _GlassShadowPainter extends CustomPainter {
 /// Once it stops, the opaque fill clears into glass over [AppMotion.glassIn]. Moving uses
 /// the opaque fill immediately so disabling the blur cannot expose sharp background text.
 /// The blur stays in the tree throughout, so the panel's content is not rebuilt either.
+///
+/// [blur] false keeps the opaque fill at rest too (no [BackdropFilter] at all): a full-height
+/// panel (the drawer) only covers a dimmed page, and a sigma-24 backdrop blur over it costs
+/// every frame the screen repaints (pet / wallpaper motion included) more than it shows.
 class SlidingGlass extends StatefulWidget {
   const SlidingGlass({
     super.key,
@@ -471,6 +490,7 @@ class SlidingGlass extends StatefulWidget {
     required this.tier,
     required this.borderRadius,
     this.held,
+    this.blur,
     this.child,
   });
 
@@ -479,6 +499,10 @@ class SlidingGlass extends StatefulWidget {
   /// Optional drag offset off rest (e.g. a sheet held under a finger): non-zero
   /// keeps the surface unsampled behind its opaque fill.
   final Animation<double>? held;
+
+  /// null follows the tier (glass at rest); false never samples the backdrop and
+  /// keeps the tier's opaque [GlassStyle.fallbackFill].
+  final bool? blur;
   final GlassTier tier;
   final BorderRadiusGeometry borderRadius;
   final Widget? child;
@@ -500,6 +524,7 @@ class _SlidingGlassState extends State<SlidingGlass> with SingleTickerProviderSt
       (widget.held?.value ?? 0) == 0;
 
   bool _instant(BuildContext context) =>
+      widget.blur == false ||
       AppMotion.reduced(context) ||
       !DshSurfaces.of(context).blurEnabled ||
       (MediaQuery.maybeHighContrastOf(context) ?? false) ||
@@ -567,8 +592,13 @@ class _SlidingGlassState extends State<SlidingGlass> with SingleTickerProviderSt
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _settled,
-    builder: (context, child) =>
-        GlassSurface(tier: widget.tier, borderRadius: widget.borderRadius, settled: _settled.value, child: child),
+    builder: (context, child) => GlassSurface(
+      tier: widget.tier,
+      borderRadius: widget.borderRadius,
+      blur: widget.blur,
+      settled: _settled.value,
+      child: child,
+    ),
     child: widget.child,
   );
 }

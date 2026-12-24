@@ -65,6 +65,7 @@ Future<void> _mount(
   ThemeData? theme,
   bool reduced = false,
   bool highContrast = false,
+  bool? blur,
 }) => tester.pumpWidget(
   MaterialApp(
     theme: theme ?? buildLightTheme(),
@@ -78,6 +79,7 @@ Future<void> _mount(
           motion: motion,
           tier: GlassTier.sheet,
           borderRadius: const BorderRadius.all(Radius.circular(28)),
+          blur: blur,
           child: child,
         ),
       ),
@@ -250,6 +252,28 @@ void main() {
     await tester.pumpAndSettle();
     expect(_filter(tester).enabled, isTrue);
     expect(_settled(tester), 1);
+    expect(tester.binding.hasScheduledFrame, isFalse);
+  });
+
+  testWidgets('blur: false never samples the backdrop and keeps the opaque fill at rest', (tester) async {
+    final motion = _Motion(vsync: tester, value: 1);
+    addTearDown(motion.dispose);
+    final theme = buildLightTheme();
+    await _mount(tester, motion, theme: theme, blur: false);
+    final style = theme.extension<DshSurfaces>()!.sheet;
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(_fill(tester), style.fallbackFill);
+    expect(_settled(tester), 1);
+    motion.value = 0.5;
+    await tester.pump();
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(_fill(tester), style.fallbackFill);
+    motion.value = 1;
+    await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(_settled(tester), 1);
+    expect(_fill(tester), style.fallbackFill);
+    // No settle-fade ticker is left running.
     expect(tester.binding.hasScheduledFrame, isFalse);
   });
 }

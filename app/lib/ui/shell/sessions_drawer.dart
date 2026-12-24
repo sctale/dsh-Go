@@ -118,9 +118,10 @@ class SessionsDrawer extends ConsumerWidget {
   final ValueNotifier<double>? identityBarHeight;
 
   /// The pulled-over drawer's 0 → 1 animation (null for the persistent
-  /// sidebar). While it moves, the panel drops its backdrop blur: a moving
-  /// glass surface re-samples the whole chat behind it every frame, which is
-  /// the expensive part on mid-range GPUs.
+  /// sidebar). The pulled-over panel never samples the backdrop: it covers
+  /// most of a dimmed page, and a full-height blur (also at rest, while the
+  /// home underneath keeps repainting) costs more than it shows on mid-range
+  /// GPUs. Its opaque frosted fill matches the reduce-transparency look.
   final Animation<double>? drawerMotion;
 
   /// Where the content sits in from either edge: the search bar, the rows'
@@ -358,7 +359,7 @@ class SessionsDrawer extends ConsumerWidget {
     if (motion == null) {
       return GlassSurface(tier: GlassTier.sheet, borderRadius: radius, child: content);
     }
-    return SlidingGlass(motion: motion, tier: GlassTier.sheet, borderRadius: radius, child: content);
+    return SlidingGlass(motion: motion, tier: GlassTier.sheet, borderRadius: radius, blur: false, child: content);
   }
 }
 

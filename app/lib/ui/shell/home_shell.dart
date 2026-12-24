@@ -469,6 +469,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                           drawerWidth: width,
                           quickPanel: _quickPanel,
                           quickPanelWidth: _quickPanelWidth(context),
+                          drawerOpen: _drawerOpen,
                           child: AdaptiveScaffold(
                             layout: layout,
                             // Stored choices arriving at launch snap into place.
@@ -617,6 +618,7 @@ class _SideParallax extends StatelessWidget {
     required this.drawerWidth,
     required this.quickPanel,
     required this.quickPanelWidth,
+    required this.drawerOpen,
     required this.child,
   });
 
@@ -624,6 +626,9 @@ class _SideParallax extends StatelessWidget {
   final double drawerWidth;
   final Animation<double> quickPanel;
   final double quickPanelWidth;
+
+  /// 抽屉开着（>0）：被遮罩压暗的聊天页暂停毛玻璃采样，只留不透明磨砂底。
+  final ValueListenable<bool> drawerOpen;
   final Widget child;
 
   static const _share = 0.14;
@@ -634,7 +639,11 @@ class _SideParallax extends StatelessWidget {
     final fluid = AppMotion.fluid(context);
     return AnimatedBuilder(
       animation: fluid ? Listenable.merge([drawer, quickPanel]) : _still,
-      child: child,
+      child: ValueListenableBuilder<bool>(
+        valueListenable: drawerOpen,
+        child: child,
+        builder: (context, open, child) => GlassBlurScope(suspended: open, child: child!),
+      ),
       builder: (context, child) => Transform.translate(
         offset: fluid
             ? Offset(_share * (drawer.value * drawerWidth - quickPanel.value * quickPanelWidth), 0)
@@ -663,43 +672,51 @@ class _DrawerOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scrim = DshSurfaces.of(context).scrim;
-    return AnimatedBuilder(
-      animation: animation,
-      child: RepaintBoundary(child: drawer),
-      builder: (context, drawer) {
-        final progress = animation.value;
-        return Stack(
-          fit: StackFit.expand,
-          children: [
-            Positioned.fill(
-              child: IgnorePointer(
+    // Stack / Positioned 只在参数变化时建一次；每帧只让随进度变的两个小块重建
+    // （遮罩颜色、抽屉位移），滑动时不再每帧重建整棵 overlay（含 GestureDetector）。
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          child: AnimatedBuilder(
+            animation: animation,
+            builder: (context, _) {
+              final progress = animation.value;
+              return IgnorePointer(
                 ignoring: progress == 0,
                 child: GestureDetector(
                   onTap: onClose,
                   child: ColoredBox(color: scrim.withValues(alpha: scrim.a * progress)),
                 ),
-              ),
-            ),
-            // 面板位置用 Transform 走(paint-only):每帧改 Positioned.left 会让
-            // Stack 和整块抽屉重新布局,拖动时白白多一层成本。
-            Positioned(
-              left: fromRight ? null : 0,
-              right: fromRight ? 0 : null,
-              top: 0,
-              bottom: 0,
-              width: width,
-              child: Visibility(
+              );
+            },
+          ),
+        ),
+        // 面板位置用 Transform 走(paint-only):每帧改 Positioned.left 会让
+        // Stack 和整块抽屉重新布局,拖动时白白多一层成本。
+        Positioned(
+          left: fromRight ? null : 0,
+          right: fromRight ? 0 : null,
+          top: 0,
+          bottom: 0,
+          width: width,
+          child: AnimatedBuilder(
+            animation: animation,
+            child: RepaintBoundary(child: drawer),
+            builder: (context, drawer) {
+              final progress = animation.value;
+              return Visibility(
                 visible: progress > 0,
                 maintainState: true,
                 child: Transform.translate(
                   offset: Offset((progress - 1) * (width + 24) * (fromRight ? -1 : 1), 0),
                   child: drawer!,
                 ),
-              ),
-            ),
-          ],
-        );
-      },
+              );
+            },
+          ),
+        ),
+      ],
     );
   }
 }
