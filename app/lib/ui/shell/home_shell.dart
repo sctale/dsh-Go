@@ -110,6 +110,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   /// The same for [_quickPanel].
   final _quickPanelOpen = ValueNotifier<bool>(false);
 
+  /// Either panel is up: the chat behind is dimmed and stops its glass blur.
+  late final _panelsOpen = ValueNotifier<bool>(widget.initiallyOpen);
+
   late final _openSignals = Listenable.merge([_drawerOpen, _quickPanelOpen]);
 
   /// The pulled-over drawer's identity bar height: its notices stand above it.
@@ -123,6 +126,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     super.initState();
     _drawer.addListener(() => _drawerOpen.value = _drawer.value > 0);
     _quickPanel.addListener(() => _quickPanelOpen.value = _quickPanel.value > 0);
+    _drawerOpen.addListener(_syncPanelsOpen);
+    _quickPanelOpen.addListener(_syncPanelsOpen);
     _petSettings = ref.read(petOverlayChannelProvider).settingsRequests.listen((_) {
       if (mounted) unawaited(PetSettingsPage.open(context));
     });
@@ -133,11 +138,16 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     unawaited(_petSettings?.cancel());
     _drawer.dispose();
     _quickPanel.dispose();
+    _drawerOpen.removeListener(_syncPanelsOpen);
+    _quickPanelOpen.removeListener(_syncPanelsOpen);
+    _panelsOpen.dispose();
     _drawerOpen.dispose();
     _quickPanelOpen.dispose();
     _identityBar.dispose();
     super.dispose();
   }
+
+  void _syncPanelsOpen() => _panelsOpen.value = _drawerOpen.value || _quickPanelOpen.value;
 
   /// 320 of list, plus the cutout or navigation bar it covers on a phone on
   /// its side (the drawer's content keeps clear of it), like the sidebar.
@@ -469,7 +479,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                           drawerWidth: width,
                           quickPanel: _quickPanel,
                           quickPanelWidth: _quickPanelWidth(context),
-                          drawerOpen: _drawerOpen,
+                          covered: _panelsOpen,
                           child: AdaptiveScaffold(
                             layout: layout,
                             // Stored choices arriving at launch snap into place.
@@ -618,7 +628,7 @@ class _SideParallax extends StatelessWidget {
     required this.drawerWidth,
     required this.quickPanel,
     required this.quickPanelWidth,
-    required this.drawerOpen,
+    required this.covered,
     required this.child,
   });
 
@@ -627,8 +637,8 @@ class _SideParallax extends StatelessWidget {
   final Animation<double> quickPanel;
   final double quickPanelWidth;
 
-  /// 抽屉开着（>0）：被遮罩压暗的聊天页暂停毛玻璃采样，只留不透明磨砂底。
-  final ValueListenable<bool> drawerOpen;
+  /// 抽屉或右侧快捷面板开着（被遮罩压暗）：聊天页暂停毛玻璃采样，只留不透明磨砂底。
+  final ValueListenable<bool> covered;
   final Widget child;
 
   static const _share = 0.14;
@@ -640,7 +650,7 @@ class _SideParallax extends StatelessWidget {
     return AnimatedBuilder(
       animation: fluid ? Listenable.merge([drawer, quickPanel]) : _still,
       child: ValueListenableBuilder<bool>(
-        valueListenable: drawerOpen,
+        valueListenable: covered,
         child: child,
         builder: (context, open, child) => GlassBlurScope(suspended: open, child: child!),
       ),

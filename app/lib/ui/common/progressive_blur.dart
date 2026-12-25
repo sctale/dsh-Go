@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../desktop/platform.dart';
+import '../theme/glass.dart' show GlassBlurScope;
 import '../theme/motion.dart';
 import '../theme/surfaces.dart';
 import 'ui_trace.dart';
@@ -20,7 +21,8 @@ import 'ui_trace.dart';
 /// 性能与降级约定：
 /// - 滚动淡入通过 [intensity]（0..1）直接缩放模糊半径，不使用外层 `Opacity`；
 /// - 当 [enabled] 为 false、等效 σ ≤ 0.08、主题模糊关闭（`!DshSurfaces.of(context).blurEnabled`）、
-///   系统高对比度、`uiTraceNoBlur`、`AppMotion.reduced(context)` 或 `!AppMotion.progressiveBlur(context)` 时，
+///   系统高对比度、`uiTraceNoBlur`、被 [GlassBlurScope] 遮住、`AppMotion.reduced(context)` 或
+///   `!AppMotion.progressiveBlur(context)` 时，
 ///   不创建任何模糊层，直接透传 [child]（无 [child] 时返回空盒）。
 class ProgressiveBlur extends StatelessWidget {
   const ProgressiveBlur({
@@ -119,6 +121,7 @@ class ProgressiveBlur extends StatelessWidget {
         blurEnabled &&
         !highContrast &&
         !uiTraceNoBlur &&
+        !GlassBlurScope.suspendedOf(context) &&
         !AppMotion.reduced(context) &&
         AppMotion.progressiveBlur(context);
     final inner = child;

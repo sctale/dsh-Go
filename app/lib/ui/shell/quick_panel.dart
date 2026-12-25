@@ -59,7 +59,10 @@ class QuickPanel extends ConsumerWidget {
   /// An external agent's conversation is open behind it instead ([AgentConversationPanel]).
   final bool agent;
 
-  /// The panel's 0 → 1 animation, for its glass ([SlidingGlass]).
+  /// The panel's 0 → 1 animation, for its glass ([SlidingGlass]). Like the
+  /// pulled-over drawer it never samples the backdrop: a full-height blur at
+  /// rest costs every frame the page underneath repaints, more than it shows
+  /// over the scrim; the opaque frosted fill is the reduce-transparency look.
   final Animation<double> motion;
   final ValueChanged<DrawerDestination> onOpen;
 
@@ -136,7 +139,7 @@ class QuickPanel extends ConsumerWidget {
         },
       ),
     );
-    return SlidingGlass(motion: motion, tier: GlassTier.sheet, borderRadius: _radius, child: content);
+    return SlidingGlass(motion: motion, tier: GlassTier.sheet, borderRadius: _radius, blur: false, child: content);
   }
 }
 

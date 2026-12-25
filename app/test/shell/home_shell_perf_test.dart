@@ -4,6 +4,7 @@ import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
+import 'package:dsh_app/ui/theme/theme.dart' show GlassBlurScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -143,6 +144,46 @@ void main() {
       await tester.pump();
     }
     expect(chatBuilds, initialBuilds, reason: 'desktop window resize must not rebuild HomeShell or chatBuilder');
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('drawer and quick panel suspend the chat glass behind them', (tester) async {
+    usePhoneSurface(tester);
+    VoidCallback? openDrawer;
+    await tester.pumpWidget(
+      goldenApp(
+        home: HomeShell(
+          chatBuilder: (open) {
+            openDrawer = open;
+            return const SizedBox.expand(child: Center(child: Text('chat-body')));
+          },
+        ),
+        brightness: Brightness.light,
+        overrides: [
+          localRuntimeProvider.overrideWith(
+            () => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus)),
+          ),
+          settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
+          sessionsProvider.overrideWith(() => FakeSessions(sampleSessions())),
+        ],
+      ),
+    );
+    await tester.pump();
+    bool suspended() => tester.widget<GlassBlurScope>(find.byType(GlassBlurScope).first).suspended;
+    expect(suspended(), isFalse);
+
+    // The sessions drawer is pulled over the chat.
+    openDrawer!();
+    await tester.pumpAndSettle();
+    expect(suspended(), isTrue);
+    await tester.drag(find.byType(HomeShell), const Offset(-260, 0));
+    await tester.pumpAndSettle();
+    expect(suspended(), isFalse);
+
+    // The quick panel pulled from the right suspends it the same way.
+    await tester.drag(find.byType(HomeShell), const Offset(-180, 0));
+    await tester.pumpAndSettle();
+    expect(suspended(), isTrue);
     expect(tester.takeException(), isNull);
   });
 }
