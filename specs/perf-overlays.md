@@ -16,6 +16,7 @@
 - [x] 2. `HomeShell`：新增 `_panelsOpen = _drawerOpen || _quickPanelOpen`（随两个 ValueNotifier 同步），`_SideParallax` 的 `covered` 改用它 → 抽屉或快捷面板打开时聊天页统一 `GlassBlurScope(suspended: true)`，关回恢复。
 - [x] 3. `ProgressiveBlur`：`active` 增加 `!GlassBlurScope.suspendedOf(context)` —— 被面板遮住时不再叠加渐隐模糊。
 - [x] 4. 版本名 `app/pubspec.yaml` 2.3.3 → **2.3.4**（`+1` 占位不动），为下一版发布做准备。
+- [x] 5. 桌宠待机步进（用户选定方案 A）：`app/lib/ui/pets/pet_stage.dart` 的 `ambientIdle` 去掉 `isDesktop &&`，手机端待机 idle/sleeping 循环同样按 `minFrameMs` 120/200ms 步进（待机 20fps → 约 6.7fps、睡觉 5fps，周期时长不变）；顺手删掉不再使用的 `desktop/platform.dart` 导入。
 
 ## 验收
 
@@ -25,7 +26,7 @@
 
 ## 本轮 Review 发现（未改，待定）
 
-- **桌宠待机持续渲染**：手机端桌宠 idle 循环（deepy-whale：48 帧 × 50ms = 20fps）在首页静止时也常驻出帧——实测 3 秒内 `scheduleFrame` ~30 次（干净测量 61 帧/3s ≈ 20fps）；把 `flutter.pet.pack` 设为 `none` 后同条件 3 秒 0 帧。桌面端已对 idle/sleeping 做步进限帧（`minFrameMs` 120/200ms，`ambientIdle` 带 `isDesktop &&`），手机端没开。候选：A) 手机端同样步进（20fps→约 6.7fps）；B) 无交互一段时间后暂停待机循环；C) 保持。
+- ~~**桌宠待机持续渲染**~~（已按用户选定的方案 A 处理，见改动 5）：手机端桌宠 idle 循环（deepy-whale：48 帧 × 50ms = 20fps）在首页静止时也常驻出帧——实测 3 秒内 `scheduleFrame` ~30 次（干净测量 61 帧/3s ≈ 20fps）；把 `flutter.pet.pack` 设为 `none` 后同条件 3 秒 0 帧。桌面端已对 idle/sleeping 做步进限帧（`minFrameMs` 120/200ms，`ambientIdle` 带 `isDesktop &&`），手机端没开。候选：A) 手机端同样步进（20fps→约 6.7fps）；B) 无交互一段时间后暂停待机循环；C) 保持。
 - 首次打开面板的一帧尖峰（首次绘制 + 字形缓存，debug 模拟器 150–200ms；第二次正常）——一次性成本，未处理。
 - 其余（重玻璃观感、引导流程）属产品/视觉取舍，未改。
 
@@ -33,4 +34,8 @@
 
 - 测试命令：`flutter test test/theme/sliding_glass_test.dart test/theme/glass_blur_scope_test.dart test/shell/home_shell_perf_test.dart test/shell/shell_logic_test.dart test/shell/shell_geometry_test.dart test/shell/quick_panel_test.dart --no-pub` → 93 通过。
 - `flutter test test/chat/chat_motion_chrome_test.dart test/common/motion_primitives_test.dart test/performance/performance_state_test.dart --no-pub` → 51 通过。
-- arm64 release：`build-name 2.3.4`、`build-number <见 _tools/_arm64_build_number.txt>`、`DSH_APP_VERSION=2.3.4+<同前>`。
+- 桌宠测试 `test/pets/pet_sprite_pause_test.dart test/pets/pet_stage_pause_gate_test.dart test/pets/pet_focus_background_test.dart --no-pub` → 16 通过；analyze（桌宠改动后）No issues found（59.0s）。
+- arm64 release：`build-name 2.3.4`、`build-number 12250931`、`DSH_APP_VERSION=2.3.4+12250931` → 成功（构建 386s）。
+  产物 `dsh-go-v2.3.4-arm64.apk`（288,216,844 字节，versionCode 12250931，SHA256 `097386801166d1a6faf50cf4fe209dd95e06bcdc26a5fab58a6d71b0ba2734c2`）；
+  `check_apk_jni.py` 通过、apksigner v2 通过（Android Debug 证书）。
+- `test/shell/home_shell_perf_test.dart` 新增用例「drawer and quick panel suspend the chat glass behind them」通过（该文件 4/4）。

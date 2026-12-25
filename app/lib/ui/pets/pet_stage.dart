@@ -19,7 +19,6 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../desktop/platform.dart';
 import '../../feel/feel.dart';
 import '../../pets/pet_mood.dart';
 import '../../pets/pet_overlay_bridge.dart';
@@ -1073,10 +1072,10 @@ class PetLayerState extends ConsumerState<PetLayer> with TickerProviderStateMixi
     // Resume before the first visible fade-in frame; a reversed fade keeps running.
     if (shown) _bodyFullyHidden = false;
     final pauseSprite = !visible && (_bodyFullyHidden || fadeDuration == Duration.zero);
-    // On desktop Skia, stride high-rate ambient idle/sleeping loops to preserve exact
-    // real-time cycle duration without presenting 20 full-window frames per second.
+    // Stride high-rate ambient idle/sleeping loops on every platform: keep the exact
+    // real-time cycle duration without presenting ~20 full-window frames per second
+    // (each one re-renders every glass surface and charges the battery).
     final ambientIdle =
-        isDesktop &&
         !_dragging &&
         !_walking &&
         _reaction == null &&
