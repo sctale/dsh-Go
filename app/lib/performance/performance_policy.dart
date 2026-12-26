@@ -156,17 +156,20 @@ class PerformanceDefaults {
           PerformanceMode.full => false,
           PerformanceMode.light => true,
         };
-    final blur = prefs.blur ?? !light;
+    // Decorative effects are opt-in: auto follows nothing (no tier turns them on),
+    // 满血 keeps them, and each switch overrides on its own.
+    final effects = prefs.mode == PerformanceMode.full;
+    final blur = prefs.blur ?? effects;
     final reduceMotion = !(prefs.animations ?? !light);
     return PerformanceDefaults(
       lightweight: light,
       blur: blur,
       reduceMotion: reduceMotion,
-      fluidMotion: !reduceMotion && (prefs.fluid ?? !light),
-      progressiveBlur: blur && !reduceMotion && (prefs.progressiveBlur ?? !light),
-      textShimmer: !reduceMotion && (prefs.textShimmer ?? !light),
+      fluidMotion: !reduceMotion && (prefs.fluid ?? effects),
+      progressiveBlur: blur && !reduceMotion && (prefs.progressiveBlur ?? effects),
+      textShimmer: !reduceMotion && (prefs.textShimmer ?? effects),
       textScramble: !reduceMotion && (prefs.textScramble ?? false),
-      dynamicToolbar: !reduceMotion && (prefs.dynamicToolbar ?? !light),
+      dynamicToolbar: !reduceMotion && (prefs.dynamicToolbar ?? effects),
       petEnabled: !light,
       autoStartLocal: !light,
       recommendRemote: light || snapshot.tier == DeviceTier.low,
@@ -177,7 +180,7 @@ class PerformanceDefaults {
   final bool blur;
   final bool reduceMotion;
 
-  /// 灵动档:动效没关,且用户选了或当前档位默认开(低端机、发热时默认关)。
+  /// 灵动档:动效没关,且用户选了或选了满血档(auto / 轻量默认关)。
   final bool fluidMotion;
 
   /// 渐进边缘模糊:模糊与动效都未关时按档位或覆盖生效。

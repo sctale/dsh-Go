@@ -912,12 +912,6 @@ abstract final class Spots {
     keywords: (l) => l.searchKwIconShortcut,
     iosLacks: true,
   );
-  static final launchScreen = SettingSpot(
-    'launch-screen',
-    page: SettingsPageId.appearance,
-    title: (l) => l.launchScreenTitle,
-    keywords: (l) => l.searchKwLaunchScreen,
-  );
   static final wallpaper = SettingSpot(
     'wallpaper',
     page: SettingsPageId.appearance,
@@ -1369,12 +1363,6 @@ abstract final class Spots {
     title: (l) => l.updateAutoCheck,
     keywords: (l) => l.searchKwUpdateAuto,
   );
-  static final star = SettingSpot(
-    'star',
-    page: SettingsPageId.about,
-    title: (l) => l.starSettingsTitle,
-    keywords: (l) => l.searchKwStar,
-  );
   static final licenses = SettingSpot(
     'licenses',
     page: SettingsPageId.about,
@@ -1410,7 +1398,6 @@ final _rows = <SettingSpot>[
   Spots.tileStyle,
   Spots.appIcon,
   Spots.iconShortcut,
-  Spots.launchScreen,
   Spots.wallpaper,
   Spots.petSize,
   Spots.petQuiet,
@@ -1475,6 +1462,5 @@ final _rows = <SettingSpot>[
   Spots.version,
   Spots.updateCheck,
   Spots.updateAuto,
-  Spots.star,
   Spots.licenses,
 ];

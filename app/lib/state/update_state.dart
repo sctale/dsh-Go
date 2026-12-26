@@ -132,7 +132,7 @@ class AppUpdateState {
 
   /// HarmonyOS checks the feed and offers a release page, never an APK.
   final bool noticeOnly;
-  bool get checkable => installable || noticeOnly;
+  bool get checkable => inAppUpdateEnabled && (installable || noticeOnly);
 
   /// The notice can open only a real web page, without embedded credentials.
   /// A newer feed version alone does not establish an OH installable artifact.
@@ -368,6 +368,14 @@ class AppUpdateController extends Notifier<AppUpdateState> {
 
   @override
   AppUpdateState build() {
+    if (!inAppUpdateEnabled) {
+      _loading = Future<void>.value();
+      return AppUpdateState(
+        current: AppVersion.tryParse(AppInfo.version) ?? const AppVersion(0, 0, 0),
+        installable: false,
+        autoCheck: false,
+      );
+    }
     ref.onDispose(() => _cancel?.cancel());
     // The Root plugin went away: back to the normal installer, unless an
     // install is under way or still being verified (its result is kept).

@@ -21,8 +21,6 @@ import 'state/agent_backend_state.dart' show AgentBackendChoiceController;
 import 'state/hosts_state.dart' show HostRef;
 import 'state/locale_state.dart';
 import 'ui/common/third_party_licenses.dart';
-import 'ui/fx/metal/metal_shader.dart';
-import 'ui/fx/waves/distortion_wave.dart';
 import 'ui/settings/font_licenses.dart';
 import 'ui/tavern/tavern_home_page.dart';
 import 'ui/theme/theme.dart';
@@ -33,13 +31,13 @@ Future<void> _startApp([List<String> args = const []]) async {
   if (!frameProbeEnabled) SteadyFrameBinding();
   WidgetsFlutterBinding.ensureInitialized();
   appErrorCapture.install();
-  // The first frame is already in the chosen language (设置 → 语言), and is the launch
-  // window's own picture (启动画面, lib/launch/launch_state.dart).
-  // Preload language, launch frame, local paths, and startup agent so frame 1
-  // enters the configured engine directly without flashing DSH.
+  // The first frame is already in the chosen language (设置 → 语言).
+  // Preload language, local paths, and startup agent so frame 1 enters the
+  // configured engine directly without flashing DSH.
   await Future.wait([
     AppLanguageController.load(),
-    LaunchController.begin(),
+    // 启动画面已去掉（不再播鲸鱼/自定义开场）：通知原生收起系统启动窗即可。
+    const LaunchChannel().done(),
     LocalPaths.load(),
     AgentBackendChoiceController.preload(defaultHost: isDesktop ? HostRef.thisComputer : HostRef.local),
   ]);
@@ -72,27 +70,5 @@ Future<void> _startApp([List<String> args = const []]) async {
 }
 
 void _scheduleDeferredWarmup() {
-  void runWarmup() {
-    unawaited(Feel.loadRestSounds());
-    // The effects' shaders load off the launch path so the first wave or metal
-    // word is ready without contending with cold start or the whale motion.
-    unawaited(DistortionWave.precache());
-    unawaited(MetalShader.load());
-  }
-
-  WidgetsBinding.instance.addPostFrameCallback((_) {
-    final launch = LaunchController.active.value;
-    if (launch == null || launch.phase == LaunchPhase.leaving || launch.phase == LaunchPhase.gone) {
-      runWarmup();
-      return;
-    }
-    void onLaunch() {
-      if (launch.phase == LaunchPhase.leaving || launch.phase == LaunchPhase.gone) {
-        launch.removeListener(onLaunch);
-        runWarmup();
-      }
-    }
-
-    launch.addListener(onLaunch);
-  });
+  WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(Feel.loadRestSounds()));
 }

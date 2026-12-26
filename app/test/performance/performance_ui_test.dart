@@ -324,14 +324,21 @@ void main() {
   group('fluid motion', () {
     bool scoped(WidgetTester tester) => tester.widget<AppMotionScope>(find.byType(AppMotionScope)).fluid;
 
-    testWidgets('reaches the whole app, and the switch turns it off', (tester) async {
+    testWidgets('reaches the whole app, and the switch turns it on and off', (tester) async {
       window(tester);
       final c = await mount(tester, const PerformancePage());
       await tester.pumpAndSettle();
-      expect(scoped(tester), isTrue);
-      expect(FrameClock.instance.enabled, isTrue);
+      // 2.4.0: auto keeps fluid motion off by default; the switch opts in.
+      expect(scoped(tester), isFalse);
+      expect(FrameClock.instance.enabled, isFalse);
       final fluid = find.byKey(const ValueKey('performance-fluid'));
       await tester.ensureVisible(fluid);
+      await tester.tap(fluid);
+      await tester.pumpAndSettle();
+      expect(c.read(performancePrefsProvider).fluid, isTrue);
+      expect(scoped(tester), isTrue);
+      expect(FrameClock.instance.enabled, isTrue);
+      expect(Theme.of(tester.element(fluid)).splashFactory, AppInkGlow.splashFactory);
       await tester.tap(fluid);
       await tester.pumpAndSettle();
       expect(c.read(performancePrefsProvider).fluid, isFalse);
@@ -383,7 +390,7 @@ void main() {
       await tester.tap(reset);
       await tester.pumpAndSettle();
       expect(c.read(performancePrefsProvider).fluid, isNull);
-      expect(scoped(tester), isTrue);
+      expect(scoped(tester), isFalse);
     });
   });
 
@@ -395,15 +402,16 @@ void main() {
       final c = await mount(tester, const PerformancePage());
       await tester.pumpAndSettle();
 
-      expect(scope(tester).progressiveBlur, isTrue);
-      expect(scope(tester).textShimmer, isTrue);
+      // Auto keeps the decoration off by default (2.4.0), textScramble included.
+      expect(scope(tester).progressiveBlur, isFalse);
+      expect(scope(tester).textShimmer, isFalse);
       expect(scope(tester).textScramble, isFalse);
-      expect(scope(tester).dynamicToolbar, isTrue);
+      expect(scope(tester).dynamicToolbar, isFalse);
 
       final details = find.byKey(const ValueKey('performance-motion-details'));
       await tester.ensureVisible(details);
       await tester.pumpAndSettle();
-      expect(find.descendant(of: details, matching: find.text('3/4')), findsOneWidget);
+      expect(find.descendant(of: details, matching: find.text('0/4')), findsOneWidget);
       expect(find.byKey(const ValueKey('performance-text-scramble')), findsNothing);
 
       // Expand and toggle text scramble on.
@@ -417,6 +425,14 @@ void main() {
 
       expect(c.read(performancePrefsProvider).textScramble, isTrue);
       expect(scope(tester).textScramble, isTrue);
+      expect(find.descendant(of: details, matching: find.text('1/4')), findsOneWidget);
+
+      // 满血 turns the three decorative details on; the explicit textScramble stays.
+      await c.read(performancePrefsProvider.notifier).setMode(PerformanceMode.full);
+      await tester.pumpAndSettle();
+      expect(scope(tester).progressiveBlur, isTrue);
+      expect(scope(tester).textShimmer, isTrue);
+      expect(scope(tester).dynamicToolbar, isTrue);
       expect(find.descendant(of: details, matching: find.text('4/4')), findsOneWidget);
 
       // Turning blur off also disables progressiveBlur.
@@ -427,7 +443,7 @@ void main() {
       expect(scope(tester).progressiveBlur, isFalse);
       expect(find.descendant(of: details, matching: find.text('3/4')), findsOneWidget);
 
-      // Reset returns to profile defaults.
+      // Reset returns to the profile defaults (满血 here): textScramble off again.
       final reset = find.byKey(const ValueKey('performance-reset-effects'));
       await tester.ensureVisible(reset);
       await tester.tap(reset);

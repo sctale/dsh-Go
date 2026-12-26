@@ -26,17 +26,16 @@ import 'state/live_activity_state.dart' show liveActivityProvider;
 import 'state/locale_state.dart';
 import 'state/notify_state.dart' show notifyChannelProvider;
 import 'state/root_state.dart' show localRootSyncProvider;
-import 'state/star_prompt.dart' show starPromptGateProvider, starPromptProvider;
 import 'state/talk_days_state.dart' show talkDaysProvider;
 import 'state/tile_style_state.dart';
 import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'themes/plugin_theme_mapper.dart' show isPluginThemeId;
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
+import 'ui/launch/launch_overlay.dart';
 import 'ui/common/keyboard_motion.dart';
 import 'ui/common/side_insets.dart';
 import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
-import 'ui/launch/launch_overlay.dart';
 import 'ui/shell/root_gate.dart';
 import 'ui/theme/theme.dart';
 import 'ui_config/ui_config_state.dart';
@@ -108,8 +107,6 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     // Anonymous usage statistics live as long as the app, in either 界面
     // (release builds: today is noted, and earlier days go out).
     ref.read(usageStatsProvider);
-    // 公测版: the star prompt counts time in front from launch, in either 界面.
-    if (ref.read(starPromptGateProvider)) ref.read(starPromptProvider);
     // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
     ref.read(companionInitiativeProvider);
     // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
@@ -346,7 +343,8 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       supportedLocales: AppLocale.supported,
       localizationsDelegates: const [L10n.delegate, ...GlobalMaterialLocalizations.delegates],
       // A phone on its side: the cutout's inset on both sides (side_insets). Over everything,
-      // the launch screen of a cold start (启动画面).
+      // the launch screen of a cold start (启动画面) — only when one is active; 2.4.0 no longer
+      // starts one in main(), so in the app it stays out of the way.
       builder: (context, child) {
         final media = MediaQuery.of(context);
         return MediaQuery(

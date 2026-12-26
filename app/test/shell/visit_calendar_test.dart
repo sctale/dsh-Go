@@ -1,4 +1,3 @@
-import 'package:dsh_app/state/github_stars_state.dart';
 import 'package:dsh_app/state/talk_backfill.dart';
 import 'package:dsh_app/state/visit_days_state.dart';
 import 'package:dsh_app/ui/common/sliding_number.dart';
@@ -18,7 +17,6 @@ Widget _app(Widget home) => testApp(
   home,
   overrides: [
     visitClockProvider.overrideWithValue(() => _today),
-    githubStarsProvider.overrideWith(_Stars.new),
     talkBackfillProvider.overrideWith(_NoBackfill.new),
   ],
 );
@@ -29,14 +27,6 @@ class _NoBackfill extends TalkBackfill {
 
   @override
   Future<void> run() async {}
-}
-
-class _Stars extends GithubStars {
-  @override
-  int? build() => 41355;
-
-  @override
-  Future<void> refresh() async {}
 }
 
 /// The streak, this month and in all, as the sheet shows them (not the
@@ -65,7 +55,6 @@ void main() {
     expect(_counts(tester), [3, 3, 3]);
     expect(find.text('连续 3 天，鲸鱼记住你了'), findsOneWidget);
     expect(find.bySemanticsLabel('12月9日，来过'), findsOneWidget);
-    expect(find.text('41,355 人在 GitHub 点了 Star'), findsOneWidget);
     await tester.runAsync(() async {
       expect((await SharedPreferences.getInstance()).getInt('visits.lit'), 20261209);
     });

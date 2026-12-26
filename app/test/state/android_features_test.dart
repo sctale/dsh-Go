@@ -36,7 +36,6 @@ import 'package:dsh_app/ui/safe_mode/engine_failure_card.dart';
 import 'package:dsh_app/ui/settings/appearance/app_icon_picker.dart';
 import 'package:dsh_app/ui/settings/appearance/appearance_page.dart';
 import 'package:dsh_app/ui/settings/appearance/icon_shortcut_sheet.dart';
-import 'package:dsh_app/ui/settings/appearance/launch_screen_section.dart';
 import 'package:dsh_app/ui/settings/appearance/wallpaper_section.dart';
 import 'package:dsh_app/ui/settings/background_guide_page.dart';
 import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
@@ -469,22 +468,21 @@ void main() {
   });
 
   group('主题', () {
-    testWidgets('on Android: launcher icon, picture shortcut, launch screen', (tester) async {
+    testWidgets('on Android: launcher icon and picture shortcut, no launch screen section', (tester) async {
       await _pump(tester, const AppearancePage(), android: true);
       expect(find.byType(AppIconPicker), findsOneWidget);
       expect(find.byType(IconShortcutTile), findsOneWidget);
-      expect(find.byType(LaunchScreenSection), findsOneWidget);
+      expect(find.text(_zh.launchScreenTitle), findsNothing);
     });
 
-    testWidgets('on HarmonyOS: the launcher icon, picture shortcut and launch screen, the rest of the page stays', (
+    testWidgets('on HarmonyOS: the launcher icon and picture shortcut, the rest of the page stays', (
       tester,
     ) async {
       await _pump(tester, const AppearancePage(), android: false);
       expect(find.byType(AppIconPicker), findsOneWidget);
       expect(find.text(_zh.pluginsAppIcon), findsOneWidget);
       expect(find.byType(IconShortcutTile), findsOneWidget);
-      expect(find.byType(LaunchScreenSection), findsOneWidget);
-      expect(find.text(_zh.launchScreenTitle), findsOneWidget);
+      expect(find.text(_zh.launchScreenTitle), findsNothing);
       expect(find.byType(ThemeModePicker), findsOneWidget);
       expect(find.byType(WallpaperSection), findsOneWidget);
     });
@@ -505,10 +503,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    testWidgets('its own launch screen: Flutter draws it. No picture shortcut: nothing can pin one', (tester) async {
+    testWidgets('no picture shortcut: nothing can pin one', (tester) async {
       await pump(tester);
       expect(find.byType(AppIconPicker), findsOneWidget);
-      expect(find.byType(LaunchScreenSection), findsOneWidget);
       expect(find.byType(IconShortcutTile), findsNothing);
       expect(find.byType(WallpaperSection), findsOneWidget);
     });
@@ -533,11 +530,9 @@ void main() {
           ))
             h.spot?.id ?? 'feature:${h.feature!.id}',
         ];
-        expect(ids(_zh.launchScreenTitle, ios: true), contains('launch-screen'));
         expect(ids(_zh.iconShortcutRow, ios: true), isNot(contains('icon-shortcut')));
         expect(ids(_zh.phoneEngineReset, ios: true), contains('engine-reset'));
         expect(ids(_zh.localEnvUninstall, ios: true), contains('engine-uninstall'));
-        expect(ids(_zh.launchScreenTitle, ios: false), contains('launch-screen'));
         expect(ids(_zh.iconShortcutRow, ios: false), contains('icon-shortcut'));
         expect(ids(_zh.phoneEngineReset, ios: false), contains('engine-reset'));
       },

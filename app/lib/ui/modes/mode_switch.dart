@@ -21,7 +21,6 @@ import '../companion/companion_page.dart';
 import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../tavern/tavern_home_page.dart';
-import '../fx/waves/distortion_wave.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
 
@@ -34,8 +33,8 @@ Widget appModePage(AppMode mode) => switch (mode) {
 
 const _modeRoutePrefix = 'mode:';
 
-/// Shows [mode]: back to the home, then that mode's page carried in over it on a
-/// soft wave of the theme's colour (Libraries.dev Distortion waves).
+/// Shows [mode]: back to the home, then that mode's page pushed with the
+/// ordinary page transition.
 void openAppMode(BuildContext context, AppMode mode) {
   final navigator = Navigator.of(context);
   final closing = navigator.canPop();
@@ -44,19 +43,16 @@ void openAppMode(BuildContext context, AppMode mode) {
     feelAppMode(mode);
     return;
   }
-  // The wave pictures the page under it as it starts: let the sheet and any page leave first.
+  // Let the sheet and any page leave first.
   final settle = closing ? AppMotion.of(context, AppMotion.emphasized) : Duration.zero;
   unawaited(
     Future<void>.delayed(settle, () {
       if (!navigator.mounted) return;
-      // The swell under the wave's wind-up, the beat as it sets off.
       feelAppMode(mode);
       unawaited(
         navigator.push(
-          DistortionWaveRoute<void>(
+          MaterialPageRoute<void>(
             settings: RouteSettings(name: '$_modeRoutePrefix${mode.name}'),
-            // Quieter colour fringes than the author's 0.78: the words behind the front stay legible.
-            style: DistortionWaveStyle.vertical.copyWith(aberration: 0.35),
             builder: (_) => appModePage(mode),
           ),
         ),

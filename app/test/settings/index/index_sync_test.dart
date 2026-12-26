@@ -85,7 +85,6 @@ const _sections = {
   'accent',
   'tile-style',
   'app-icon',
-  'launch-screen',
   'wallpaper',
   'permission-current',
   'permission-default',

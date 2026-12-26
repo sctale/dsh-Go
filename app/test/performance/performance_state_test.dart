@@ -28,17 +28,33 @@ void main() {
       test('${tier.name} selects the expected automatic defaults', () {
         final policy = PerformanceDefaults.resolve(snapshot(tier), const PerformancePrefs());
         final full = tier != DeviceTier.low;
-        expect(policy.blur, full);
+        // Auto keeps every decorative effect off on every tier (2.4.0); only the
+        // functional defaults follow the device tier.
+        expect(policy.blur, isFalse);
         expect(policy.reduceMotion, !full);
-        expect(policy.fluidMotion, full);
-        expect(policy.progressiveBlur, full);
-        expect(policy.textShimmer, full);
+        expect(policy.fluidMotion, isFalse);
+        expect(policy.progressiveBlur, isFalse);
+        expect(policy.textShimmer, isFalse);
         expect(policy.textScramble, isFalse);
-        expect(policy.dynamicToolbar, full);
+        expect(policy.dynamicToolbar, isFalse);
         expect(policy.petEnabled, full);
         expect(policy.autoStartLocal, full);
         expect(policy.recommendRemote, !full);
         expect(policy.keepEngineInBackground, isFalse);
+      });
+
+      test('${tier.name} full mode turns the decorative effects back on', () {
+        final policy = PerformanceDefaults.resolve(
+          snapshot(tier),
+          const PerformancePrefs(mode: PerformanceMode.full),
+        );
+        expect(policy.blur, isTrue);
+        expect(policy.reduceMotion, isFalse);
+        expect(policy.fluidMotion, isTrue);
+        expect(policy.progressiveBlur, isTrue);
+        expect(policy.textShimmer, isTrue);
+        expect(policy.textScramble, isFalse);
+        expect(policy.dynamicToolbar, isTrue);
       });
     }
 
@@ -289,7 +305,12 @@ void main() {
       await container.read(performanceProvider.notifier).ready;
       PerformanceDefaults defaults() => container.read(performanceDefaultsProvider);
 
-      // High tier enables progressiveBlur, textShimmer, dynamicToolbar, and keeps textScramble off.
+      // Auto (the new default) keeps all four off; 满血 turns three on, textScramble stays opt-in.
+      expect(defaults().progressiveBlur, isFalse);
+      expect(defaults().textShimmer, isFalse);
+      expect(defaults().textScramble, isFalse);
+      expect(defaults().dynamicToolbar, isFalse);
+      await prefs.setMode(PerformanceMode.full);
       expect(defaults().progressiveBlur, isTrue);
       expect(defaults().textShimmer, isTrue);
       expect(defaults().textScramble, isFalse);

@@ -21,6 +21,11 @@ library;
 /// GitHub repository the releases live in.
 const updateRepo = 'ccch1mneyyy/dsh-go';
 
+/// In-app self-update switch. Community-fork builds pass
+/// `--dart-define=DSH_SELF_UPDATE=false`: no update check, download or install
+/// offer, so they never point at the upstream repository's releases.
+const inAppUpdateEnabled = bool.fromEnvironment('DSH_SELF_UPDATE', defaultValue: true);
+
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
 final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases/latest');
