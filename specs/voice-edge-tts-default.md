@@ -45,3 +45,16 @@
   SHA256 `aecfaf3d6b3a192f5c001d8f9d68f8ac1d8284eb25958ae3aedeb9a1f16ef9c4`）；`check_apk_jni.py` 通过、
   aapt2 `arm64-v8a`、apksigner v2 通过（Android Debug 证书 SHA-256 `99bf40…`，与 2.4.0–2.4.4 同证书，可直接覆盖升级）。
 - 回归：`edge_tts_test`、`edge_voice_default_test`、`companion_voice_source_test`、`companion_voice_test`、`voice_settings_test`、`tavern_read_aloud_stop_test` 共 160 通过。
+
+## 发布记录（2026-12-26）
+
+- 代码提交 `a2934deff`（42 files），push `main`，tag `v2.4.5`。
+- GitHub Release v2.4.5：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.5`，资产 `dsh-go-v2.4.5-arm64.apk`
+  （287,891,200 字节 = 274.6 MB，digest `sha256:aecfaf3d…16ef9c4`），`publishedAt 2026-12-26T15:06:58Z`。
+- 工坊：`sctale-workshop/site-data.js` 的 `dsh-go` 条目升 2.4.5（SPEC `specs/2026-12-26-dsh-go-2.4.5.md`）；
+  `sync-dist.sh` 重建 dist；`verify-site.mjs` 9 个作品 / dist / 直接下载 200、gh-proxy.com 9/9 可用、ghfast.top
+  本机已知不可达保留节点；
+  Qoder Sites actionId `f7e9f462-ee0e-4b4a-bb0a-d1e964b70c6a`（prepare pending → 同参重试 written → publish）
+  → `published: true` / `readiness: publication_completed` / `operation.state: succeeded`。
+- 线上验收：`/` 200；线上 `site-data.js` 的 `dsh-go` 已为 `2.4.5 / 2026-12-26 / 2026-12-26T15:06:58Z / 274.6 MB /
+  .../download/v2.4.5/dsh-go-v2.4.5-arm64.apk / releases/tag/v2.4.5`，notes 为 2.4.5 内容；GitHub 直链 200（287,891,200 字节）。
