@@ -37,7 +37,7 @@ void main() {
         expect(policy.textShimmer, isFalse);
         expect(policy.textScramble, isFalse);
         expect(policy.dynamicToolbar, isFalse);
-        expect(policy.petEnabled, full);
+        expect(policy.petEnabled, isFalse, reason: 'a pet is opt-in on every tier (2.4.3)');
         expect(policy.autoStartLocal, full);
         expect(policy.recommendRemote, !full);
         expect(policy.keepEngineInBackground, isFalse);
@@ -174,7 +174,8 @@ void main() {
       expect(container.read(petPrefsProvider).packId, noPetId);
       channel.events.add(snapshot(DeviceTier.high, sequence: 3));
       expect(container.read(settingsProvider).autoStartLocal, isTrue);
-      expect(container.read(petPrefsProvider).packId, defaultPetId);
+      expect(container.read(petPrefsProvider).packId, noPetId);
+      expect(container.read(petPrefsProvider).packExplicit, isFalse);
       final prefs = await SharedPreferences.getInstance();
       expect(prefs.containsKey('auto_start_local'), isFalse);
       expect(prefs.containsKey('pet.pack'), isFalse);

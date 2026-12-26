@@ -37869,7 +37869,7 @@ class L10nEs extends L10n {
 
   @override
   String get usageStatsAndroidFooter =>
-      'Envía estadísticas anónimas de funciones (sin chats, archivos ni cuentas). Si se desactiva, Android solo registra actividad diaria básica.';
+      'Envía estadísticas anónimas de funciones (sin chats, archivos ni cuentas). Si se desactiva, no se registra ni se envía nada.';
 
   @override
   String viewArtifactSaved(String value) {

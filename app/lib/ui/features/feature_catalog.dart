@@ -20,6 +20,7 @@ import '../../state/connection_state.dart' show activeConnectionProvider;
 import '../../state/hosts_state.dart' show activeHostProvider;
 import '../../state/plugins_state.dart';
 import '../../state/slim_mode_state.dart';
+import '../../update/update_config.dart' show inAppUpdateEnabled;
 import '../common/feature_tile.dart';
 import '../agents/team_page.dart';
 import '../hive/hive_front.dart';
@@ -492,15 +493,19 @@ String get pluginFeatureSection => appL10n.catalogPlugins;
 /// What 精简模式's 社区 takes out of 全部功能.
 const _communityItems = {'forum', 'community'};
 
-/// [sections] without the forum and the groups.
-List<FeatureSection> _withoutCommunity(List<FeatureSection> sections) => [
+/// In this community fork the upstream forum, groups and hive are unreachable
+/// services too, so builds without in-app updates drop them as well.
+const _forkCommunityItems = {'forum', 'community', 'hive'};
+
+/// [sections] without every item whose id is in [ids].
+List<FeatureSection> _withoutItems(List<FeatureSection> sections, Set<String> ids) => [
   for (final section in sections)
-    if (section.items.any((item) => _communityItems.contains(item.id)))
+    if (section.items.any((item) => ids.contains(item.id)))
       FeatureSection.localized(
         section.titleIn,
         [
           for (final item in section.items)
-            if (!_communityItems.contains(item.id)) item,
+            if (!ids.contains(item.id)) item,
         ],
         note: section.note,
         id: section.id,
@@ -544,8 +549,10 @@ List<FeatureSection> _withoutDsh(List<FeatureSection> sections) => [
 /// [featureSections] without either (on Android).
 final featureSectionsProvider = Provider.autoDispose<List<FeatureSection>>((ref) {
   final base = ref.watch(androidSystemFeaturesProvider) ? featureSections : _sectionsWithoutAndroid;
-  final community = ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
-  final sections = community ? base : _withoutCommunity(base);
+  final community = inAppUpdateEnabled && ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community)));
+  final sections = community
+      ? base
+      : _withoutItems(base, inAppUpdateEnabled ? _communityItems : _forkCommunityItems);
   if (!ref.watch(dshFeaturesAvailableProvider)) return _withoutDsh(sections);
   final plan = ref.watch(seatPlanProvider(const SeatRequest(slot: Slots.main, placement: SeatPlacement.page)));
   final items = plan.visible;

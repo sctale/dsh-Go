@@ -1,6 +1,7 @@
-// First run, right after 本机 or 远程主机 (工作): 要精简一点吗? 完整 keeps
-// everything; 精简 goes on to what won't be used, and that is put away
-// (lib/state/slim_mode_state.dart). 设置 › 界面 › 精简模式 changes it after.
+// First run, right after 本机 or 远程主机 (工作): 要精简一点吗? 精简 is chosen
+// to begin with and goes on to what won't be used (all four ticked), and that
+// is put away (lib/state/slim_mode_state.dart); 完整 keeps everything.
+// 设置 › 界面 › 精简模式 changes it after.
 
 import 'dart:async';
 
@@ -42,9 +43,9 @@ class SlimStepPage extends ConsumerStatefulWidget {
 }
 
 class _SlimStepPageState extends ConsumerState<SlimStepPage> {
-  bool _slim = false;
+  bool _slim = true;
   bool _picking = false;
-  final _away = <SlimFeature>{};
+  final _away = <SlimFeature>{...SlimFeature.values};
 
   void _continue() {
     if (_slim) return setState(() => _picking = true);

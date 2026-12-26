@@ -35600,7 +35600,7 @@ class L10nZh extends L10n {
   String get usageUpgradeOff => '关闭';
 
   @override
-  String get usageStatsAndroidFooter => '上报匿名功能统计（不含对话、文件和账号）。关闭后 Android 仅统计基础日活。';
+  String get usageStatsAndroidFooter => '上报匿名功能统计（不含对话、文件和账号）。关闭后不再统计或上传任何数据。';
 
   @override
   String viewArtifactSaved(String value) {

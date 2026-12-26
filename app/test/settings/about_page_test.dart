@@ -27,6 +27,13 @@ class _FixedUpdate extends AppUpdateController {
   AppUpdateState build() => const AppUpdateState(current: AppVersion(1, 0, 2, build: 42));
 }
 
+/// A build without in-app updates (like this fork's `DSH_SELF_UPDATE=false`).
+class _NoInAppUpdate extends AppUpdateController {
+  @override
+  AppUpdateState build() =>
+      const AppUpdateState(current: AppVersion(1, 0, 2, build: 42), installable: false, autoCheck: false);
+}
+
 class _StarStore implements StarPromptStore {
   final writes = <StarPromptRecord>[];
 
@@ -66,6 +73,7 @@ void main() {
     Locale locale = AppLocale.zhCN,
     Brightness brightness = Brightness.light,
     double scale = 1,
+    AppUpdateController Function()? update,
   }) async {
     AppLocale.use(locale);
     tester.view.devicePixelRatio = 1;
@@ -74,7 +82,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          appUpdateProvider.overrideWith(_FixedUpdate.new),
+          appUpdateProvider.overrideWith(update ?? _FixedUpdate.new),
           starLinkOpenerProvider.overrideWithValue((uri) => opener(uri)),
           starPromptStoreProvider.overrideWithValue(store),
           starPromptGateProvider.overrideWithValue(false),
@@ -183,6 +191,18 @@ void main() {
     expect(find.text(lookupL10n(AppLocale.en).stateBrowserOpenFailed), findsOneWidget);
     expect(find.text(lookupL10n(AppLocale.en).shellBrowserUrlCopied), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('without in-app updates: 关于 offers a plain link to this fork releases', (tester) async {
+    await pump(tester, update: _NoInAppUpdate.new);
+    final l10n = lookupL10n(AppLocale.zhCN);
+    expect(find.text(l10n.updateCheck), findsNothing);
+    expect(find.text(l10n.updateAutoCheck), findsNothing);
+    final link = find.text(l10n.updateOpenReleasePage);
+    await scrollIntoView(tester, link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+    expect(opened.map((uri) => uri.toString()), contains('https://github.com/sctale/dsh-Go/releases/latest'));
   });
 
   testWidgets('profiles are announced as actionable links', (tester) async {

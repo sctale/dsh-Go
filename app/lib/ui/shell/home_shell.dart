@@ -668,7 +668,7 @@ class _SideParallax extends StatelessWidget {
   }
 }
 
-class _DrawerOverlay extends StatelessWidget {
+class _DrawerOverlay extends StatefulWidget {
   const _DrawerOverlay({
     required this.animation,
     required this.width,
@@ -684,6 +684,63 @@ class _DrawerOverlay extends StatelessWidget {
   final bool fromRight;
 
   @override
+  State<_DrawerOverlay> createState() => _DrawerOverlayState();
+}
+
+/// Keeps the closed drawer / quick panel out of the first frame: its subtree
+/// is built when it first opens or after a short idle warm-up, whichever comes
+/// first. The scrim and gestures stay mounted so opening is never blocked.
+class _DrawerOverlayState extends State<_DrawerOverlay> {
+  static const _warmDelay = Duration(milliseconds: 300);
+
+  bool _built = false;
+  Timer? _warm;
+
+  @override
+  void initState() {
+    super.initState();
+    _built = widget.animation.value > 0;
+    if (!_built) {
+      widget.animation.addListener(_onTick);
+      _warm = Timer(_warmDelay, _mount);
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _DrawerOverlay oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation == widget.animation) return;
+    oldWidget.animation.removeListener(_onTick);
+    if (_built) return;
+    if (widget.animation.value > 0) {
+      _warm?.cancel();
+      _warm = null;
+      _built = true;
+    } else {
+      widget.animation.addListener(_onTick);
+    }
+  }
+
+  void _onTick() {
+    if (widget.animation.value > 0) _mount();
+  }
+
+  void _mount() {
+    _warm?.cancel();
+    _warm = null;
+    widget.animation.removeListener(_onTick);
+    if (_built || !mounted) return;
+    setState(() => _built = true);
+  }
+
+  @override
+  void dispose() {
+    _warm?.cancel();
+    widget.animation.removeListener(_onTick);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final scrim = DshSurfaces.of(context).scrim;
     // Stack / Positioned 只在参数变化时建一次；每帧只让随进度变的两个小块重建
@@ -693,13 +750,13 @@ class _DrawerOverlay extends StatelessWidget {
       children: [
         Positioned.fill(
           child: AnimatedBuilder(
-            animation: animation,
+            animation: widget.animation,
             builder: (context, _) {
-              final progress = animation.value;
+              final progress = widget.animation.value;
               return IgnorePointer(
                 ignoring: progress == 0,
                 child: GestureDetector(
-                  onTap: onClose,
+                  onTap: widget.onClose,
                   child: ColoredBox(color: scrim.withValues(alpha: scrim.a * progress)),
                 ),
               );
@@ -709,22 +766,22 @@ class _DrawerOverlay extends StatelessWidget {
         // 面板位置用 Transform 走(paint-only):每帧改 Positioned.left 会让
         // Stack 和整块抽屉重新布局,拖动时白白多一层成本。
         Positioned(
-          left: fromRight ? null : 0,
-          right: fromRight ? 0 : null,
+          left: widget.fromRight ? null : 0,
+          right: widget.fromRight ? 0 : null,
           top: 0,
           bottom: 0,
-          width: width,
+          width: widget.width,
           child: AnimatedBuilder(
-            animation: animation,
-            child: RepaintBoundary(child: drawer),
+            animation: widget.animation,
+            child: _built ? RepaintBoundary(child: widget.drawer) : null,
             builder: (context, drawer) {
-              final progress = animation.value;
+              final progress = widget.animation.value;
               return Visibility(
                 visible: progress > 0,
                 maintainState: true,
                 child: Transform.translate(
-                  offset: Offset((progress - 1) * (width + 24) * (fromRight ? -1 : 1), 0),
-                  child: drawer!,
+                  offset: Offset((progress - 1) * (widget.width + 24) * (widget.fromRight ? -1 : 1), 0),
+                  child: drawer ?? const SizedBox.shrink(),
                 ),
               );
             },

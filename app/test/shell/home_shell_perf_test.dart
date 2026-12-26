@@ -4,6 +4,8 @@ import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/shell/home_shell.dart';
+import 'package:dsh_app/ui/shell/quick_panel.dart';
+import 'package:dsh_app/ui/shell/sessions_drawer.dart';
 import 'package:dsh_app/ui/theme/theme.dart' show GlassBlurScope;
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -65,6 +67,34 @@ void main() {
     await tester.drag(find.byType(HomeShell), const Offset(220, 0));
     await tester.pumpAndSettle();
     expect(chatBuilds, initialBuilds);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('HomeShell keeps closed overlays out of the first frame, then warms them', (tester) async {
+    usePhoneSurface(tester);
+    await tester.pumpWidget(
+      goldenApp(
+        home: HomeShell(chatBuilder: (_) => const SizedBox.expand(child: Center(child: Text('chat-body')))),
+        brightness: Brightness.light,
+        overrides: [
+          localRuntimeProvider.overrideWith(
+            () => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus)),
+          ),
+          settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
+          sessionsProvider.overrideWith(() => FakeSessions(sampleSessions())),
+        ],
+      ),
+    );
+    await tester.pump();
+    expect(find.byType(QuickPanel, skipOffstage: false), findsNothing);
+    expect(find.byType(SessionsDrawer, skipOffstage: false), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(QuickPanel, skipOffstage: false), findsNothing);
+
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(find.byType(QuickPanel, skipOffstage: false), findsOneWidget);
+    expect(find.byType(SessionsDrawer, skipOffstage: false), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

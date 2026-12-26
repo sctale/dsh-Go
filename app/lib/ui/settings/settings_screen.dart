@@ -27,6 +27,7 @@ import '../../state/slim_mode_state.dart';
 import '../../state/system_actions_state.dart';
 import '../../state/ui_mode_state.dart';
 import '../../state/update_state.dart';
+import '../../update/update_config.dart' show inAppUpdateEnabled;
 import '../account/account_page.dart';
 import '../account/account_widgets.dart';
 import '../chat/balance_widgets.dart' show formatMoney;
@@ -410,7 +411,7 @@ class SettingsScreen extends ConsumerWidget {
                 value: Text(l10n.askAiTooltip),
                 onTap: () => unawaited(askAi(context, AskAiTopic.overview)),
               ),
-            if (slim.shows(SlimFeature.community))
+            if (inAppUpdateEnabled && slim.shows(SlimFeature.community))
               SettingsTile(
                 icon: AppIcons.community,
                 tint: SettingsHues.help,

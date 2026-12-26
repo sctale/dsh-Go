@@ -1238,7 +1238,7 @@ class _SkydiveEntryCard extends ConsumerWidget {
         ? '${voiceEnabled ? '实时语音已就绪' : '已启用实验渠道'} · ${creds.email ?? creds.planLabel}'
         : creds != null
         ? '已登录（${creds.planLabel}）· 点击进入实验室'
-        : '未登录 ChatGPT · 点击进入实验室';
+        : '需 ChatGPT 付费账号 · 点击进入实验室';
     final (chipTone, chipLabel) = active
         ? (StatusTone.ok, '运行中')
         : enabled && creds != null

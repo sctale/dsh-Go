@@ -345,6 +345,9 @@ void main() {
       expect(find.text('要精简一点吗？'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('slim-continue')));
       await _frames(tester);
+      // 精简 is the default: confirm putting the ticked features away.
+      await tester.tap(find.byKey(const ValueKey('access-primary')));
+      await _frames(tester);
       expect(find.text('home'), findsOneWidget);
       expect(container.read(activeHostProvider), HostRef.ssh(sampleSsh.id));
       expect(container.read(onboardingPrefsProvider).localDeclined, isTrue);

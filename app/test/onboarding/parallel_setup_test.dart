@@ -148,16 +148,14 @@ void main() {
       expect(rig.runtime.calls, ['install']);
     });
 
-    testWidgets('精简: what won\'t be used is ticked and put away, then 外观', (tester) async {
+    testWidgets('精简 is the default; all four ticked, unticked ones stay, then 外观', (tester) async {
       final rig = await pumpGate(tester);
       await chooseThisPhone(tester, atSlim: true);
-      await tester.tap(find.byKey(const ValueKey('slim-option-slim')));
-      await frames(tester, 3);
+      // 精简 is already chosen: 继续 opens the picker with everything ticked.
       await tester.tap(find.byKey(const ValueKey('slim-continue')));
       await frames(tester);
       expect(find.text('哪些用不上？'), findsOneWidget);
-      // Nothing ticked yet: nothing to put away.
-      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('access-primary'))).onPressed, isNull);
+      expect(tester.widget<FilledButton>(find.byKey(const ValueKey('access-primary'))).onPressed, isNotNull);
 
       // 返回 comes back to the choice, 精简 still chosen.
       await tester.tap(find.widgetWithText(TextButton, '返回'));
@@ -166,8 +164,9 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('slim-continue')));
       await frames(tester);
 
-      await tester.tap(find.byKey(const ValueKey('slim-feature-tavern')));
-      await tester.tap(find.byKey(const ValueKey('slim-feature-community')));
+      // Untick the two to keep; 酒馆 and 社区 stay ticked and are put away.
+      await tester.tap(find.byKey(const ValueKey('slim-feature-companion')));
+      await tester.tap(find.byKey(const ValueKey('slim-feature-pets')));
       await frames(tester, 3);
       await tester.tap(find.byKey(const ValueKey('access-primary')));
       await frames(tester);

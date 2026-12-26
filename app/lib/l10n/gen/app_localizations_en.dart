@@ -37304,7 +37304,7 @@ class L10nEn extends L10n {
 
   @override
   String get usageStatsAndroidFooter =>
-      'Sends anonymous feature stats (no chats, files, or accounts). When off, Android collects daily active counts only.';
+      'Sends anonymous feature stats (no chats, files, or accounts). When off, nothing is counted or uploaded.';
 
   @override
   String viewArtifactSaved(String value) {

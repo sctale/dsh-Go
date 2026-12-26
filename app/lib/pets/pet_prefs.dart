@@ -8,7 +8,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../performance/performance_state.dart';
 import 'pet_library.dart';
 import 'pet_state.dart';
 
@@ -167,11 +166,10 @@ class PetPrefsController extends Notifier<PetPrefs> {
 
   @override
   PetPrefs build() {
-    ref.listen(performanceDefaultsProvider.select((p) => p.petEnabled), (_, next) {
-      if (!state.packExplicit) state = state.copyWith(packId: next ? defaultPetId : noPetId);
-    });
     _loaded = _load();
-    return const PetPrefs(packExplicit: false);
+    // A pet is opt-in on every phone and every performance tier: without an
+    // explicit choice nothing shows.
+    return const PetPrefs(packId: noPetId, packExplicit: false);
   }
 
   // Some preference stores return whole numbers as int, even for double settings.
@@ -183,8 +181,6 @@ class PetPrefsController extends Notifier<PetPrefs> {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      if (!ref.mounted) return;
-      await performanceReady(ref);
       if (!ref.mounted) return;
       final pack = prefs.getString(keys.pack);
       // A brought pet stays chosen; removing it here picks the default
@@ -203,11 +199,7 @@ class PetPrefsController extends Notifier<PetPrefs> {
         // A corrupt framing preference cannot change the renderer default.
       }
       state = PetPrefs(
-        packId: explicit
-            ? pack!
-            : ref.read(performanceDefaultsProvider).petEnabled
-            ? defaultPetId
-            : noPetId,
+        packId: explicit ? pack! : noPetId,
         packExplicit: explicit,
         size: PetSize.fromName(prefs.getString(keys.size)),
         customHeight: _customHeight(_readDouble(prefs, keys.customHeight)),
@@ -251,8 +243,8 @@ class PetPrefsController extends Notifier<PetPrefs> {
       _save((s) => s.copyWith(packId: id, packExplicit: true), (p) => p.setString(keys.pack, id));
 
   /// First run's 「桌宠与悬浮窗」 was picked: the default pet, unless a pet
-  /// (or 「不显示」) was chosen already. Without it a light phone, whose
-  /// default is no pet, would turn on 「App 外显示」 with nothing to show.
+  /// (or 「不显示」) was chosen already. Without it 「App 外显示」 would turn on
+  /// with nothing to show.
   Future<void> adoptDefault() async {
     await _loaded;
     if (!ref.mounted || state.packExplicit) return;

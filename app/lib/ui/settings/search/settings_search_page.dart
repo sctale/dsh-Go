@@ -22,6 +22,7 @@ import '../../../state/plugins_state.dart';
 import '../../../state/sessions_state.dart';
 import '../../../state/slim_mode_state.dart';
 import '../../../state/workshop_dependencies.dart' show workshopOriginProvider;
+import '../../../update/update_config.dart' show inAppUpdateEnabled;
 import '../../common/app_sheet.dart' show groupTitleStyle;
 import '../../common/ask_ai.dart';
 import '../../common/capsule_chip.dart';
@@ -76,7 +77,8 @@ String? unavailableReason(WidgetRef ref, SpotCondition? condition, L10n l10n) {
     SpotCondition.openChat => ref.watch(currentSessionProvider) != null,
     SpotCondition.workshopBuilt => ref.watch(workshopOriginProvider) != null,
     SpotCondition.petsShown => ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.pets))),
-    SpotCondition.communityShown => ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community))),
+    SpotCondition.communityShown =>
+      inAppUpdateEnabled && ref.watch(slimModeProvider.select((s) => s.shows(SlimFeature.community))),
     SpotCondition.animationsOn =>
       !ref.watch(performanceDefaultsProvider.select((d) => d.reduceMotion)) &&
           !WidgetsBinding.instance.platformDispatcher.accessibilityFeatures.disableAnimations,
@@ -319,6 +321,7 @@ class _SpotResult extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (!inAppUpdateEnabled && spot.condition == SpotCondition.communityShown) return const SizedBox.shrink();
     // An entry is there when its page is; a row when it and its page are.
     final reason =
         unavailableReason(ref, spot.condition, l10n) ??

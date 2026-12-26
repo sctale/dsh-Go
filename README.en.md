@@ -296,7 +296,7 @@ Yes. During onboarding or anytime under **Settings › Interface › Simple mode
 <summary><b>What data does the app send? How do I turn off usage statistics?</b></summary>
 <br>
 
-Model requests go only to the provider you configure. "Send anonymous usage stats" is on by default on Android and iOS and can be turned off during onboarding or under **Settings › Privacy and sharing** (on HarmonyOS it stays off and sends nothing). Telemetry contains only app/device metadata and aggregate feature counts—never accounts, API keys, chats, prompts, or files. See [What the app sends](docs/guide/en/11-faq.md#what-the-app-sends).
+Model requests go only to the provider you configure. "Send anonymous usage stats" is off by default on Android and iOS and can be turned on during onboarding or under **Settings › Privacy and sharing** (on HarmonyOS it stays off and sends nothing). Telemetry contains only app/device metadata and aggregate feature counts—never accounts, API keys, chats, prompts, or files. See [What the app sends](docs/guide/en/11-faq.md#what-the-app-sends).
 
 </details>
 

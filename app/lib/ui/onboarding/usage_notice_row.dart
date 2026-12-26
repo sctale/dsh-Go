@@ -1,7 +1,7 @@
 // First run's welcome page, over 「开始」: the switch for anonymous usage
-// statistics (lib/usage/usage_stats.dart), on, and what it leaves out. Every
-// fresh install sees it, on this phone or a remote host; seeing it records
-// that the person was told — counting is on from the start.
+// statistics (lib/usage/usage_stats.dart), off by default, and what it leaves
+// out. Every fresh install sees it, on this phone or a remote host; seeing it
+// records that the person was told — nothing counts until they turn it on.
 
 import 'dart:async';
 
@@ -16,7 +16,7 @@ import '../settings/settings_widgets.dart';
 import '../theme/theme.dart';
 
 /// ```
-///     发送匿名使用统计              ◉
+///     发送匿名使用统计              ○
 ///     不含对话和个人信息，可随时关闭
 ///   (               开始               )
 /// ```

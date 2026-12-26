@@ -1,9 +1,9 @@
 // Installs from before usage statistics: the first time they reach the home,
-// one toast says so (了解 → 设置 › 隐私与分享, 关闭 → off). Counting is on by
-// default; the toast only tells. Once only; never during first run; never over
-// another page; 关闭 means not one request on this phone. Goldens light and
-// dark, and the toast measured: as far from either screen edge, the text 16 in
-// on the left, the last key's label 16 in on the right.
+// one toast says so (了解 → 设置 › 隐私与分享, 关闭 → off). Statistics are off
+// by default; the toast only tells. Once only; never during first run; never
+// over another page; 关闭 keeps it so not one request goes out. Goldens light
+// and dark, and the toast measured: as far from either screen edge, the text
+// 16 in on the left, the last key's label 16 in on the right.
 //
 //   flutter test --update-goldens test/usage/usage_upgrade_notice_test.dart
 
@@ -90,7 +90,8 @@ void main() {
     http = FakeUsageHttp();
     now = DateTime(2026, 10, 30, 9);
     resume = null;
-    SharedPreferences.setMockInitialValues({});
+    // The toast belongs to installs that had statistics on before the notice.
+    SharedPreferences.setMockInitialValues({UsageStatsController.enabledKey: true});
   });
   tearDown(() => UsageBuild.active = wasActive);
 
@@ -170,7 +171,7 @@ void main() {
     expect(find.byKey(_notice), findsNothing);
   });
 
-  testWidgets('counting is on from the start; the toast only tells', (tester) async {
+  testWidgets('counting stays on for an install that had it on; the toast only tells', (tester) async {
     await _pumpHome(tester);
     final usage = _container(tester).read(usageStatsProvider.notifier);
     usage.count(UsageCount.turns);
@@ -178,6 +179,7 @@ void main() {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump();
     expect((await _stored(tester)).containsKey(UsageStatsController.daysKey), isTrue);
+    expect(_container(tester).read(usageStatsProvider).enabled, isTrue);
 
     await _wait(tester);
     expect(find.text(appL10n.usageUpgradeNotice), findsOneWidget);

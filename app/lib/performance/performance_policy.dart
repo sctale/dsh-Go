@@ -149,7 +149,7 @@ class PerformanceDefaults {
     this.textShimmer = false,
     this.textScramble = false,
     this.dynamicToolbar = false,
-    required this.petEnabled,
+    this.petEnabled = false,
     required this.autoStartLocal,
     required this.recommendRemote,
   });
@@ -176,7 +176,8 @@ class PerformanceDefaults {
       textShimmer: !reduceMotion && (prefs.textShimmer ?? effects),
       textScramble: !reduceMotion && (prefs.textScramble ?? false),
       dynamicToolbar: !reduceMotion && (prefs.dynamicToolbar ?? effects),
-      petEnabled: !light,
+      // A pet is always opt-in, so no tier or mode turns it on by default.
+      petEnabled: false,
       autoStartLocal: !light,
       recommendRemote: light || snapshot.tier == DeviceTier.low,
     );
@@ -200,6 +201,8 @@ class PerformanceDefaults {
 
   /// 弹出与展开工具栏弹簧过渡。
   final bool dynamicToolbar;
+
+  /// Kept in the snapshot for compatibility; always false (pets are opt-in).
   final bool petEnabled;
   final bool autoStartLocal;
   final bool recommendRemote;

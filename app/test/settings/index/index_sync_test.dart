@@ -6,6 +6,7 @@
 // or drop one and leave it in the index, and this fails.
 
 import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/pets/pet_prefs.dart';
 import 'package:dsh_app/runtime/runtime_bridge.dart';
 import 'package:dsh_app/runtime/runtime_state.dart';
 import 'package:dsh_app/state/account_state.dart';
@@ -202,6 +203,12 @@ Future<void> _app(WidgetTester tester, Widget home, List<Override> overrides) as
   }
 }
 
+/// A pet is chosen: the size, quiet and overlay rows are on the page.
+class _ShownPetPrefs extends PetPrefsController {
+  @override
+  PetPrefs build() => const PetPrefs(loaded: true);
+}
+
 List<Override> _running() => [
   localRuntimeProvider.overrideWith(() => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus))),
   settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
@@ -255,7 +262,11 @@ void main() {
     await _check(
       tester,
       SettingsPageId.pets,
-      () => _app(tester, const PetSettingsPage(), _running()),
+      () => _app(
+        tester,
+        const PetSettingsPage(),
+        [..._running(), petPrefsProvider.overrideWith(_ShownPetPrefs.new)],
+      ),
       // Once 「App 外显示」 is on.
       absent: {'pet-display-when', 'pet-overlay-fade', 'pet-overlay-shows', 'pet-overlay-framing'},
     );

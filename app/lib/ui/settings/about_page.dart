@@ -4,15 +4,14 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../feel/feel.dart';
 import '../../l10n/l10n.dart';
 import '../../state/app_info.dart';
 import '../../state/easter_egg_state.dart';
-import '../../state/star_prompt.dart' show starLinkOpenerProvider;
 import '../../state/update_state.dart';
+import '../common/external_link.dart';
 import '../shell/brand_mark.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
@@ -137,26 +136,8 @@ class AboutPage extends ConsumerWidget {
     ),
   );
 
-  Future<void> _openAuthorLink(BuildContext context, WidgetRef ref, Uri url) async {
-    final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    try {
-      if (await ref.read(starLinkOpenerProvider)(url)) return;
-    } catch (_) {
-      // As with the project's link, fall back to copying when no browser opens.
-    }
-    var copied = true;
-    try {
-      await Clipboard.setData(ClipboardData(text: url.toString()));
-    } catch (_) {
-      copied = false;
-    }
-    if (messenger?.mounted ?? false) {
-      messenger!.showSnackBar(
-        SnackBar(content: Text(copied ? l10n.shellBrowserUrlCopied : l10n.stateBrowserOpenFailed)),
-      );
-    }
-  }
+  Future<void> _openAuthorLink(BuildContext context, WidgetRef ref, Uri url) =>
+      openExternalLink(context, ref, url);
 }
 
 /// The author's name row: completely quiet until tapped 4+ times in a row,

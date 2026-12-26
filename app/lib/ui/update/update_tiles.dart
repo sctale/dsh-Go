@@ -5,9 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/update_state.dart';
+import '../common/external_link.dart';
 import '../settings/settings_widgets.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import '../../update/update_config.dart' show forkReleasesPage;
 import 'update_sheet.dart';
 
 /// 设置 → 关于: 「检查更新」 (marked when a new version is waiting) and the
@@ -21,11 +23,21 @@ class AppUpdateTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final update = ref.watch(appUpdateProvider);
-    // No way to check at all; HarmonyOS checks, and its sheet only offers a page.
-    if (!update.checkable) return const SizedBox.shrink();
-    final controller = ref.read(appUpdateProvider.notifier);
     final tint = this.tint;
     final l10n = context.l10n;
+    // Without in-app updates (this fork's builds, where DSH_SELF_UPDATE=false),
+    // keep a plain manual link to the fork's releases: no check, download or
+    // install happens in the app.
+    if (!update.checkable) {
+      return SettingsTile(
+        icon: tint == null ? null : AppIcons.checkUpdate,
+        tint: tint ?? 0,
+        title: l10n.updateOpenReleasePage,
+        spot: Spots.updateCheck,
+        onTap: () => unawaited(openExternalLink(context, ref, forkReleasesPage)),
+      );
+    }
+    final controller = ref.read(appUpdateProvider.notifier);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

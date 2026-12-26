@@ -176,7 +176,7 @@ Future<void> pastAppearance(WidgetTester tester) async {
 }
 
 /// On the choice: 「本机」 is suggested on a roomy phone; 继续. Then, unless
-/// [atSlim] (or the notice is kept over it), 要精简一点吗 keeps 完整: on to 外观.
+/// [atSlim] (or the notice is kept over it), 要精简一点吗 picks 完整: on to 外观.
 Future<void> chooseThisPhone(WidgetTester tester, {bool keepNotice = false, bool atSlim = false}) async {
   await tester.tap(find.widgetWithText(FilledButton, '继续'));
   await frames(tester);
@@ -185,8 +185,10 @@ Future<void> chooseThisPhone(WidgetTester tester, {bool keepNotice = false, bool
   if (!atSlim) await keepEverything(tester);
 }
 
-/// 要精简一点吗: 继续 with 完整.
+/// 要精简一点吗: pick 完整, then 继续.
 Future<void> keepEverything(WidgetTester tester) async {
+  await tester.tap(find.byKey(const ValueKey('slim-option-full')));
+  await frames(tester, 2);
   await tester.tap(find.byKey(const ValueKey('slim-continue')));
   await frames(tester);
 }

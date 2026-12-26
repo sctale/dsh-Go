@@ -10829,7 +10829,7 @@
   "usageV4Notice": "機能の利用状況、トークン使用量、クラッシュ情報を日単位で集計します。チャット内容は含まれません。",
   "usageUpgradeLearn": "詳しく見る",
   "usageUpgradeOff": "オフにする",
-  "usageStatsAndroidFooter": "匿名の機能統計を送信します（チャット、ファイル、アカウント情報は含みません）。オフにするとAndroidでは基本的な日次アクティブ数のみを集計します。",
+  "usageStatsAndroidFooter": "匿名の機能統計を送信します（チャット、ファイル、アカウント情報は含みません）。オフにすると一切集計・送信しません。",
   "viewArtifactSaved": "{value}に保存しました",
   "viewDownloadFolder": "ダウンロード/",
   "viewArtifactNoPreview": "プレビューできません",

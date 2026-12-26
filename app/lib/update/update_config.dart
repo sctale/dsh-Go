@@ -21,6 +21,12 @@ library;
 /// GitHub repository the releases live in.
 const updateRepo = 'ccch1mneyyy/dsh-go';
 
+/// This community fork's repository and latest release page. Builds without
+/// in-app self-update link here as a plain manual update entry instead of
+/// checking the upstream repository's releases.
+const forkRepo = 'sctale/dsh-Go';
+final forkReleasesPage = Uri.parse('https://github.com/$forkRepo/releases/latest');
+
 /// In-app self-update switch. Community-fork builds pass
 /// `--dart-define=DSH_SELF_UPDATE=false`: no update check, download or install
 /// offer, so they never point at the upstream repository's releases.
