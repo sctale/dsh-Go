@@ -26,7 +26,7 @@
 - [x] 默认测试：`flutter test --no-pub test/agents/...` 相关既有测试不回归；新增 `dsh_only_test.dart` 在默认构建 skip。
 - [x] fork 语义测试：`flutter test --dart-define=DSH_SELF_UPDATE=false test/agents/dsh_only_test.dart` 通过；确认状态不再选择外部引擎、UI 只有 DSH。
 - [x] 版本 2.4.4+1；arm64 release 构建（`DSH_SELF_UPDATE=false`）校验。
-- [ ] 本地提交、push、tag v2.4.4；GitHub Release 与工坊同步、线上验收；回填 SPEC/review。
+- [x] 本地提交、push、tag v2.4.4；GitHub Release 与工坊同步、线上验收；回填 SPEC/review。
 
 ## 验证记录
 
@@ -39,3 +39,16 @@
   `D:\V-Coding\dsh-Go\dsh-go-v2.4.4-arm64.apk`（287,872,492 字节 = 274.5 MB，versionName 2.4.4，versionCode 12262124，
   SHA256 `07281ec3918b5320b85a17e06311b9030aa9f15808c935ba3fbfe5b0cd62f00c`）；`check_apk_jni.py` 通过、
   aapt2 `arm64-v8a`、apksigner v2 通过（Android Debug 证书 SHA-256 `99bf40…`，与 2.4.0–2.4.3 同证书，可直接覆盖升级）。
+
+## 发布记录（2026-12-26）
+
+- 代码提交 `a48974246`（17 files），push `main`，tag `v2.4.4`。
+- GitHub Release v2.4.4：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.4`，资产 `dsh-go-v2.4.4-arm64.apk`
+  （287,872,492 字节 = 274.5 MB，digest `sha256:07281ec3…cd62f00c`），`publishedAt 2026-12-26T13:32:20Z`。
+- 工坊：`sctale-workshop/site-data.js` 的 `dsh-go` 条目升 2.4.4（SPEC `specs/2026-12-26-dsh-go-2.4.4.md`）；
+  `sync-dist.sh` 重建 dist；`verify-site.mjs` 9 个作品 / dist / 直接下载 200、gh-proxy.com 9/9 可用、ghfast.top
+  本机已知不可达保留节点；
+  Qoder Sites actionId `c694f305-6eaa-41f4-adce-9c2c33002537`（prepare pending → 同参重试 written → publish）
+  → `published: true` / `readiness: publication_completed` / `operation.state: succeeded`。
+- 线上验收：`/` 200；线上 `site-data.js` 的 `dsh-go` 已为 `2.4.4 / 2026-12-26 / 2026-12-26T13:32:20Z / 274.5 MB /
+  .../download/v2.4.4/dsh-go-v2.4.4-arm64.apk / releases/tag/v2.4.4`，notes 为 2.4.4 内容；GitHub 直链 200（287,872,492 字节）。
