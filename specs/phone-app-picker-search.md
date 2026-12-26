@@ -28,8 +28,8 @@
 
 - [x] `flutter analyze --no-pub` 无问题。
 - [x] `test/phone/phone_pages_test.dart`、`test/phone/phone_always_allow_test.dart` 共 31 项通过。
-- [ ] 门禁：`l10n_merge.py --check`、`guide_sync.py --check`、`check_docs_hygiene.py` 通过。
-- [ ] 版本 2.4.6+1；arm64 release 构建校验（含 Kotlin 编译）；提交/推送/tag v2.4.6；GitHub Release 与工坊同步、线上验收；回填 SPEC/review。
+- [x] 门禁：`l10n_merge.py --check`、`guide_sync.py --check`、`check_docs_hygiene.py` 通过。
+- [x] 版本 2.4.6+1；arm64 release 构建校验（含 Kotlin 编译）；提交/推送/tag v2.4.6；GitHub Release 与工坊同步、线上验收；回填 SPEC/review。
 
 ## 验证记录
 
@@ -41,3 +41,16 @@
   `D:\V-Coding\dsh-Go\dsh-go-v2.4.6-arm64.apk`（287,903,164 字节 = 274.6 MB，versionName 2.4.6，versionCode 12262347，
   SHA256 `aea7a001635be481f5b959e96b0044702b2a5efc0514c3cdf9ea87382eb2813c`）；`check_apk_jni.py` 通过、
   aapt2 `arm64-v8a`、apksigner v2 通过（Android Debug 证书 SHA-256 `99bf40…`，与 2.4.0–2.4.5 同证书，可直接覆盖升级）。
+
+## 发布记录（2026-12-26）
+
+- 代码提交 `52c4ae3fa`（39 files），push `main`，tag `v2.4.6`。
+- GitHub Release v2.4.6：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.6`，资产 `dsh-go-v2.4.6-arm64.apk`
+  （287,903,164 字节 = 274.6 MB，digest `sha256:aea7a001…7eb2813c`），`publishedAt 2026-12-26T15:57:30Z`。
+- 工坊：`sctale-workshop/site-data.js` 的 `dsh-go` 条目升 2.4.6（SPEC `specs/2026-12-26-dsh-go-2.4.6.md`）；
+  `sync-dist.sh` 重建 dist；`verify-site.mjs` 9 个作品 / dist / 直接下载 200、gh-proxy.com 9/9 可用、ghfast.top
+  本机已知不可达保留节点；
+  Qoder Sites actionId `f54f04cf-24b5-49a8-8ed4-f859f948b119`（prepare pending×2 → 同参重试 written → publish）
+  → `published: true` / `readiness: publication_completed` / `operation.state: succeeded`。
+- 线上验收：`/` 200；线上 `site-data.js` 的 `dsh-go` 已为 `2.4.6 / 2026-12-26 / 2026-12-26T15:57:30Z / 274.6 MB /
+  .../download/v2.4.6/dsh-go-v2.4.6-arm64.apk / releases/tag/v2.4.6`，notes 为 2.4.6 内容；GitHub 直链 200。
