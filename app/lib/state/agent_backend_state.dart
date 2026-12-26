@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../desktop/dsh_presence.dart';
 import '../l10n/l10n.dart';
+import '../performance/performance_state.dart' show performanceProvider;
 import '../share_code/image_shrink.dart';
 import 'agent_backends_scan_state.dart';
 import 'agent_known_state.dart';
@@ -475,8 +476,6 @@ class AgentChatController extends Notifier<AgentChatView> {
 
   final _transcript = AgentTranscript();
   final _toasts = StreamController<String>.broadcast();
-  /// Coalescing window for pure streaming deltas, matching [ChatController].
-  static const _streamBatchWindow = Duration(milliseconds: 32);
 
   AgentChannel? _channel;
   StreamSubscription<AgentChannelPush>? _pushes;
@@ -1046,7 +1045,8 @@ class AgentChatController extends Notifier<AgentChatView> {
   }
 
   void _scheduleFlush() {
-    _flushTimer ??= Timer(_streamBatchWindow, () {
+    // 60 a second on a high-tier panel, 30 otherwise (matching [ChatController]).
+    _flushTimer ??= Timer(ref.read(performanceProvider).streamBatchWindow, () {
       _flushTimer = null;
       if (ref.mounted) state = _view(stopping: state.stopping && _transcript.running);
     });

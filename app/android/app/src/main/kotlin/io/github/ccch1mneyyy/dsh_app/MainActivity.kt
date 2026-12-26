@@ -31,6 +31,7 @@ import io.github.ccch1mneyyy.dsh_app.phone.PhoneControl
 import io.github.ccch1mneyyy.dsh_app.remote.RemoteBackgroundService
 import io.github.ccch1mneyyy.dsh_app.runtime.AndroidBackgroundProtection
 import io.github.ccch1mneyyy.dsh_app.runtime.LaunchStart
+import io.github.ccch1mneyyy.dsh_app.runtime.RefreshRatePolicy
 import io.github.ccch1mneyyy.dsh_app.text.CachedTextActions
 import java.lang.ref.WeakReference
 import java.util.TimeZone
@@ -136,11 +137,12 @@ class MainActivity : FlutterActivity() {
      * 90 Hz on some 120 Hz phones (OriginOS, HyperOS, ColorOS); once an app does ask, those
      * systems show their per-app switch as an in-app setting – hence the setting in 设置 › 性能.
      *
-     * auto: fastest mode while Flutter is producing frames, released after the last one.
+     * auto: fastest mode while Flutter produces frames, released after idle (on Samsung / One
+     * UI the fastest mode is held while the app is in front instead — see [RefreshRatePolicy]).
      * max: pinned. system: never declared.
      */
     private fun applyRefreshRate() {
-        val want = if (inForeground && (refreshMode == "max" || (refreshMode != "system" && framesActive))) {
+        val want = if (RefreshRatePolicy.wantsMax(refreshMode, inForeground, framesActive, Build.MANUFACTURER)) {
             maxDisplayMode()
         } else null
         val target = want?.modeId ?: 0
@@ -156,15 +158,25 @@ class MainActivity : FlutterActivity() {
         }
         if (view !== cached) {
             votedView = WeakReference(view)
+            appliedSurfaceRate = -1f
             // Coming back from the background, onResume runs before the surface is made again.
             view.holder.addCallback(object : SurfaceHolder.Callback {
-                override fun surfaceCreated(holder: SurfaceHolder) = applyRefreshRate()
+                override fun surfaceCreated(holder: SurfaceHolder) {
+                    appliedSurfaceRate = -1f
+                    applyRefreshRate()
+                }
                 override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) {}
-                override fun surfaceDestroyed(holder: SurfaceHolder) {}
+                override fun surfaceDestroyed(holder: SurfaceHolder) {
+                    appliedSurfaceRate = -1f
+                }
             })
         }
         val surface = view.holder.surface
-        if (surface.isValid) surface.setFrameRate(want?.refreshRate ?: 0f, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+        val rate = want?.refreshRate ?: 0f
+        if (surface.isValid && appliedSurfaceRate != rate) {
+            surface.setFrameRate(rate, Surface.FRAME_RATE_COMPATIBILITY_DEFAULT)
+            appliedSurfaceRate = rate
+        }
     }
 
     private fun maxDisplayMode(): Display.Mode? {
@@ -193,6 +205,9 @@ class MainActivity : FlutterActivity() {
 
     /** Flutter's SurfaceView, which [applyRefreshRate] also votes on. */
     private var votedView: WeakReference<SurfaceView>? = null
+
+    /** Last frame rate voted on the surface; -1 until the surface is made. */
+    private var appliedSurfaceRate = -1f
 
     private fun flutterSurfaceView(view: View?): SurfaceView? {
         if (view is SurfaceView) return view
@@ -293,6 +308,7 @@ class MainActivity : FlutterActivity() {
         appChannel = null
         textActions = null
         votedView = null
+        appliedSurfaceRate = -1f
         cachedMaxMode = null
         super.cleanUpFlutterEngine(flutterEngine)
     }

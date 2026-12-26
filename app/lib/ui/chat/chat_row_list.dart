@@ -230,7 +230,10 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
   @override
   Widget build(BuildContext context) {
     _take(widget.rows, widget.turns);
-    _fluid = AppMotion.fluid(context);
+    final highTier = ref.watch(performanceProvider.select((s) => s.tier == DeviceTier.high));
+    // A high-tier panel glides streamed lines at display cadence even with the
+    // decorative fluid tier off; reduced motion still turns it off.
+    _fluid = AppMotion.fluid(context) || (highTier && !AppMotion.reduced(context));
     final style = DshThemeStyle.of(context);
     final shapes = style.shapes;
     final divider = style.components.turnDivider;

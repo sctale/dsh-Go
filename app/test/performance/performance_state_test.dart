@@ -58,6 +58,12 @@ void main() {
       });
     }
 
+    test('high tier takes 60 stream updates a second, everything else 30', () {
+      expect(snapshot(DeviceTier.high).streamBatchWindow, const Duration(milliseconds: 16));
+      expect(snapshot(DeviceTier.medium).streamBatchWindow, const Duration(milliseconds: 32));
+      expect(snapshot(DeviceTier.low).streamBatchWindow, const Duration(milliseconds: 32));
+    });
+
     test('full and light choices override the device default', () {
       final full = PerformanceDefaults.resolve(
         snapshot(DeviceTier.low),

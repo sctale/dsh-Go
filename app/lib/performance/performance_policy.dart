@@ -37,6 +37,12 @@ class PerformanceSnapshot {
   DeviceTier get tier => DeviceTier.values.asNameMap()[device['tier']] ?? DeviceTier.medium;
   bool get thermalLightweight => thermal['lightweight'] == true;
 
+  /// Coalescing window for streamed text: a high-tier panel takes 60 updates a
+  /// second (16 ms) so lines grow in finer steps; everything else keeps the
+  /// calmer 30 (32 ms) that leaves more of the budget to the UI thread.
+  Duration get streamBatchWindow =>
+      tier == DeviceTier.high ? const Duration(milliseconds: 16) : const Duration(milliseconds: 32);
+
   Map<String, Object?> toMap() => {'available': available, 'loaded': loaded, 'device': device, 'thermal': thermal};
 }
 

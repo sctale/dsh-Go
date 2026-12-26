@@ -15,6 +15,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
+import '../../performance/performance_state.dart' show DeviceTier, performanceProvider;
 import '../../pets/pet_signals.dart' show petHeadroomProvider;
 import '../../plugins/native/native_state.dart' show nativeMessageFencesProvider;
 import '../../plugins/native/native_surface.dart' show nativeTurnNoteProvider;
@@ -926,6 +927,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
   @override
   Widget build(BuildContext context) {
     final s = ref.watch(chatProvider(widget.sessionId));
+    final highTier = ref.watch(performanceProvider.select((s) => s.tier == DeviceTier.high));
     _running = s.running;
     final host = ref.watch(activeHostProvider);
     final versionFlags = widget.onResend == null
@@ -964,7 +966,9 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
     }
     final rows = _rows;
     final split = _split;
-    _fluid = AppMotion.fluid(context);
+    // A high-tier panel glides streamed lines at display cadence even with the
+    // decorative fluid tier off; reduced motion still turns it off.
+    _fluid = AppMotion.fluid(context) || (highTier && !AppMotion.reduced(context));
     final motion = AppMotion.of(context, AppMotion.quick);
     // A language switch rebuilds every element (app.dart) without an
     // inherited change; rows hold [appL10n] strings in their arguments.

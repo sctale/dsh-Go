@@ -11,6 +11,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../companion/companion_state.dart';
 import '../diagnostics/app_error_log.dart';
 import '../l10n/l10n.dart';
+import '../performance/performance_state.dart' show performanceProvider;
 import '../usage/usage_stats.dart';
 import 'attachments.dart';
 import 'chat_error_text.dart';
@@ -1278,10 +1279,10 @@ class ChatController extends Notifier<ChatState> {
     }
   }
 
-  /// Coalesces streaming updates to roughly one rebuild per frame.
+  /// Coalesces streaming updates: 60 a second on a high-tier panel, 30 otherwise.
   void _schedule() {
     _dirty = true;
-    _flush ??= Timer(const Duration(milliseconds: 32), () {
+    _flush ??= Timer(ref.read(performanceProvider).streamBatchWindow, () {
       _flush = null;
       if (_dirty) _publish();
     });
