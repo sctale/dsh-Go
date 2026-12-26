@@ -40,6 +40,7 @@ void main() {
     void Function()? opened,
     String said = '这周末北京天气怎么样',
     FakeCloud? cloud,
+    SpeechVoiceSettingsController Function()? voiceSettings,
   }) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
@@ -72,6 +73,7 @@ void main() {
           callRecognizerProvider.overrideWithValue(() async => cloud ?? FakeCloud(said)),
           voiceBridgeProvider.overrideWithValue(FakeVoiceBridge()),
           deepSeekSpeechProvider.overrideWithValue(() async => FakeDeepSeek()),
+          speechVoiceSettingsProvider.overrideWith(voiceSettings ?? _DeepSeekVoice.new),
           ...extra,
         ],
       ),
@@ -342,13 +344,13 @@ void main() {
 
   testWidgets('hung up while her voice is still being read: the closed page is asked nothing more', (tester) async {
     final gate = Completer<void>();
-    await pumpCall(tester, extra: [speechVoiceSettingsProvider.overrideWith(() => _SlowVoice(gate.future))]);
+    await pumpCall(tester, voiceSettings: () => _SlowVoice(gate.future));
     await tester.tap(find.byKey(const ValueKey('call-hang-up')));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 60));
     }
     expect(find.byType(VoiceCallPage), findsNothing);
-    // DeepSeek's voice by default: it would look up who pays for it next.
+    // The pending voice settings must not be read after the page is gone.
     gate.complete();
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
     await tester.pump();
@@ -652,6 +654,12 @@ class _FakeLivePcm extends StreamingPcmCapture {
     await _pcmFrames.close();
     await _pcmResets.close();
   }
+}
+
+/// The call-page cases use DeepSeek's streamed voice (FakeDeepSeek above).
+class _DeepSeekVoice extends SpeechVoiceSettingsController {
+  @override
+  CompanionVoiceSettings get defaults => const CompanionVoiceSettings(source: CompanionVoiceSource.deepseek);
 }
 
 /// Her voice's settings, read only once [_gate] opens.

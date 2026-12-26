@@ -268,6 +268,8 @@
   "companionVoiceSource": "음성 소스",
   "companionVoiceSystem": "휴대폰 기본 음성",
   "companionVoiceSystemHint": "시스템 텍스트 음성 변환으로 오프라인에서도 쓸 수 있어요",
+  "companionVoiceEdge": "Edge TTS(Xiaoxiao)",
+  "companionVoiceEdgeHint": "Microsoft Edge 온라인 음성 · Xiaoxiao, 키 불필요, 인터넷 필요",
   "companionVoiceOpenai": "OpenAI 호환 API",
   "companionVoiceOpenaiHint": "OpenAI, SiliconFlow 및 자체 호스팅 서비스(GPT-SoVITS, CosyVoice, edge-tts) 지원",
   "companionVoiceCustom": "사용자 지정 HTTP",

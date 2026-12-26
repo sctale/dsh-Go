@@ -1,6 +1,6 @@
 // 设置 › 语音: whose voice reads replies aloud (the same choices as her voice
-// in 伙伴小屋, DeepSeek's first), the cloud recognizer for 语音输入 when it
-// isn't DeepSeek's, and how a 语音通话 behaves.
+// in 伙伴小屋, built-in Edge TTS / Xiaoxiao first), the cloud recognizer for
+// 语音输入 when it isn't DeepSeek's, and how a 语音通话 behaves.
 
 import 'dart:async';
 import 'dart:convert';
@@ -21,14 +21,36 @@ const speechVoiceKeys = VoiceSettingsKeys(
   presetKeys: 'speech_voice_preset_keys',
 );
 
-/// The 朗读 voice: DeepSeek's until the person picks another. Its `on` is
-/// unused (reading aloud is a button, not a switch).
+/// The 朗读 voice: built-in Edge TTS (Xiaoxiao) until the person picks another.
+/// Its `on` is unused (reading aloud is a button, not a switch).
 class SpeechVoiceSettingsController extends VoiceOutputSettingsController {
+  static const edgeDefaultKey = 'speech_voice_edge_default_v1';
+
   @override
   VoiceSettingsKeys get keys => speechVoiceKeys;
 
   @override
-  CompanionVoiceSettings get defaults => const CompanionVoiceSettings(source: CompanionVoiceSource.deepseek);
+  CompanionVoiceSettings get defaults => ref.read(operatingSystemProvider) == 'ohos'
+      ? const CompanionVoiceSettings(source: CompanionVoiceSource.deepseek)
+      : const CompanionVoiceSettings(source: CompanionVoiceSource.edge);
+
+  /// The old phone-fallback choice (system) becomes the built-in Edge TTS once;
+  /// other explicit sources (DeepSeek, custom, OpenAI, presets) stay untouched.
+  /// HarmonyOS does not play Edge audio, so its settings are left as they are.
+  @override
+  Future<CompanionVoiceSettings> migrateLoaded(CompanionVoiceSettings settings, {required bool hadSaved}) async {
+    if (ref.read(operatingSystemProvider) == 'ohos') return settings;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool(edgeDefaultKey) == true) return settings;
+      await prefs.setBool(edgeDefaultKey, true);
+    } on Object {
+      return settings;
+    }
+    return hadSaved && settings.source == CompanionVoiceSource.system
+        ? settings.copyWith(source: CompanionVoiceSource.edge)
+        : settings;
+  }
 }
 
 final speechVoiceSettingsProvider = NotifierProvider<SpeechVoiceSettingsController, CompanionVoiceSettings?>(

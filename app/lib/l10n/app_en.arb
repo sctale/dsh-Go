@@ -2669,6 +2669,8 @@
   "companionVoiceSource": "Voice",
   "companionVoiceSystem": "The phone's own",
   "companionVoiceSystemHint": "System text-to-speech, works offline",
+  "companionVoiceEdge": "Edge TTS (Xiaoxiao)",
+  "companionVoiceEdgeHint": "Microsoft Edge online voice · Xiaoxiao, no key needed, needs internet",
   "companionVoiceOpenai": "OpenAI-compatible API",
   "companionVoiceOpenaiHint": "Works with OpenAI, SiliconFlow, and self-hosted GPT-SoVITS, CosyVoice, or edge-tts",
   "companionVoiceCustom": "Custom HTTP",

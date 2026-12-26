@@ -2669,6 +2669,8 @@
   "companionVoiceSource": "音声ソース",
   "companionVoiceSystem": "端末内蔵",
   "companionVoiceSystemHint": "システムのテキスト読み上げ機能。オフラインでも使えます",
+  "companionVoiceEdge": "Edge TTS（Xiaoxiao）",
+  "companionVoiceEdgeHint": "Microsoft Edge のオンライン音声 · Xiaoxiao、キー不要、ネット接続が必要",
   "companionVoiceOpenai": "OpenAI互換API",
   "companionVoiceOpenaiHint": "OpenAI、SiliconFlow、および自前構築サービス（GPT-SoVITS、CosyVoice、edge-tts）に対応します",
   "companionVoiceCustom": "カスタムHTTP",

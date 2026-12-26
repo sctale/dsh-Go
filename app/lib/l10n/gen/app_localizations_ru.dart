@@ -9644,6 +9644,12 @@ class L10nRu extends L10n {
   String get companionVoiceSystemHint => 'Системный синтез речи, работает без интернета';
 
   @override
+  String get companionVoiceEdge => 'Edge TTS (Xiaoxiao)';
+
+  @override
+  String get companionVoiceEdgeHint => 'Онлайн-голос Microsoft Edge · Xiaoxiao, без ключа, нужен интернет';
+
+  @override
   String get companionVoiceOpenai => 'OpenAI-совместимый API';
 
   @override

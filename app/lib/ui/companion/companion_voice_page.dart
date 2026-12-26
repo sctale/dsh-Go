@@ -283,6 +283,8 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
       'no-phone-voice' => l10n.companionVoiceUnavailable,
       'not-set-up' => l10n.companionVoiceNotSetUp,
       'no-deepseek' => ref.read(accountProvider).signedIn ? l10n.speechAccountUnusable : l10n.speechNoCredential,
+      _ when reason.startsWith('edge ') && (reason.contains('timeout') || reason.contains('Socket') ||
+          reason.contains('Connection') || reason.contains('403')) => l10n.speechNetwork,
       _ when reason.startsWith('deepseek ') => switch (reason.split(' ')[1]) {
         'noCredential' => l10n.speechNoCredential,
         'accountUnusable' => l10n.speechAccountUnusable,
@@ -393,6 +395,8 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
                 },
               ),
             for (final (source, title, hint) in [
+              if (!room && !ohos)
+                (CompanionVoiceSource.edge, l10n.companionVoiceEdge, l10n.companionVoiceEdgeHint),
               if (!room) (CompanionVoiceSource.deepseek, l10n.speechVoiceDeepseek, l10n.speechVoiceDeepseekHint),
               (CompanionVoiceSource.system, l10n.companionVoiceSystem, l10n.companionVoiceSystemHint),
               if (!ohos) ...[

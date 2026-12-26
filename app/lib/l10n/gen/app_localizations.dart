@@ -16117,6 +16117,18 @@ abstract class L10n {
   /// **'系统的文字转语音，不联网也能用'**
   String get companionVoiceSystemHint;
 
+  /// No description provided for @companionVoiceEdge.
+  ///
+  /// In zh, this message translates to:
+  /// **'Edge TTS（晓晓）'**
+  String get companionVoiceEdge;
+
+  /// No description provided for @companionVoiceEdgeHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'微软 Edge 在线语音 · 晓晓，免 Key，需联网'**
+  String get companionVoiceEdgeHint;
+
   /// No description provided for @companionVoiceOpenai.
   ///
   /// In zh, this message translates to:

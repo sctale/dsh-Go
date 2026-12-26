@@ -9284,6 +9284,12 @@ class L10nEs extends L10n {
   String get companionVoiceSystemHint => 'Texto a voz del sistema; funciona sin conexión';
 
   @override
+  String get companionVoiceEdge => 'Edge TTS (Xiaoxiao)';
+
+  @override
+  String get companionVoiceEdgeHint => 'Voz en línea de Microsoft Edge · Xiaoxiao, sin clave, requiere internet';
+
+  @override
   String get companionVoiceOpenai => 'API compatible con OpenAI';
 
   @override

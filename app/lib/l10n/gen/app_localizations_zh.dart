@@ -8744,6 +8744,12 @@ class L10nZh extends L10n {
   String get companionVoiceSystemHint => '系统的文字转语音，不联网也能用';
 
   @override
+  String get companionVoiceEdge => 'Edge TTS（晓晓）';
+
+  @override
+  String get companionVoiceEdgeHint => '微软 Edge 在线语音 · 晓晓，免 Key，需联网';
+
+  @override
   String get companionVoiceOpenai => 'OpenAI 兼容接口';
 
   @override

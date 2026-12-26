@@ -41,6 +41,7 @@ String speechVoiceLabel(L10n l10n, CompanionVoiceSettings? voice) => switch (voi
     '${l10n.speechVoiceDeepseek} · ${l10n.speechVoiceTideShort}',
   CompanionVoiceSettings(source: CompanionVoiceSource.deepseek) =>
     '${l10n.speechVoiceDeepseek} · ${l10n.speechVoiceStellaShort}',
+  CompanionVoiceSettings(source: CompanionVoiceSource.edge) => l10n.companionVoiceEdge,
   CompanionVoiceSettings(source: CompanionVoiceSource.system) => l10n.companionVoiceSystem,
   CompanionVoiceSettings(source: CompanionVoiceSource.preset) => voice.presetInfo.name,
   CompanionVoiceSettings(source: CompanionVoiceSource.openai) => l10n.companionVoiceOpenai,

@@ -1,8 +1,9 @@
-// Where her voice comes from: the phone's own text-to-speech, an OpenAI-
+// Where her voice comes from: the built-in Microsoft Edge online voice
+// (Xiaoxiao, no key), the phone's own text-to-speech, DeepSeek, an OpenAI-
 // compatible speech API (OpenAI, SiliconFlow, and most self-hosted GPT-SoVITS /
-// CosyVoice / Fish-Speech / edge-tts servers), or any HTTP API the person
-// describes. Settings, fetching one sentence's audio, and the audio's loudness
-// for her mouth. Playback and the queue are companion_voice.dart's.
+// CosyVoice / Fish-Speech servers), or any HTTP API the person describes.
+// Settings, fetching one sentence's audio, and the audio's loudness for her
+// mouth. Playback and the queue are companion_voice.dart's.
 
 import 'dart:async';
 import 'dart:convert';
@@ -19,10 +20,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../secrets/secure_storage.dart' show AppSecureStorage;
 import '../speech/deepseek_speech.dart';
+import 'edge_tts.dart';
 
 /// The order the voice page lists them in. [deepseek] is DeepSeek's own speech
 /// API, paid by the signed-in account or the API key (deepseek_speech.dart).
-enum CompanionVoiceSource { deepseek, system, preset, openai, custom }
+enum CompanionVoiceSource { edge, deepseek, system, preset, openai, custom }
 
 /// Her style, for services that take one, when the person hasn't written their own.
 const companionVoiceStyleDefault = '用自然、温柔、带一点俏皮的少女语气说，像在陪朋友聊天。';
@@ -265,8 +267,8 @@ class CompanionVoiceSettings {
 
   /// Whether the chosen source has what it needs to be asked at all.
   bool get configured => switch (source) {
-    // Who pays is only known when asking (deepseek_speech.dart).
-    CompanionVoiceSource.deepseek || CompanionVoiceSource.system => true,
+    // Edge TTS needs no key; who pays DeepSeek is only known when asking.
+    CompanionVoiceSource.edge || CompanionVoiceSource.deepseek || CompanionVoiceSource.system => true,
     CompanionVoiceSource.preset =>
       presetKey.trim().isNotEmpty && (cloning ? cloneSample.isNotEmpty : presetVoice.trim().isNotEmpty),
     CompanionVoiceSource.openai => openaiBase.trim().isNotEmpty && openaiVoice.trim().isNotEmpty,
@@ -422,6 +424,11 @@ abstract class VoiceOutputSettingsController extends Notifier<CompanionVoiceSett
 
   late Future<void> _loaded;
 
+  /// A chance to migrate settings read from older installs; runs before they
+  /// become [state]. Errors leave the read settings as they are.
+  Future<CompanionVoiceSettings> migrateLoaded(CompanionVoiceSettings settings, {required bool hadSaved}) async =>
+      settings;
+
   /// The settings once they have been read (the defaults when nothing could be).
   Future<CompanionVoiceSettings> ready() async {
     await _loaded;
@@ -451,6 +458,11 @@ abstract class VoiceOutputSettingsController extends Notifier<CompanionVoiceSett
         );
       } on Object {
         // No secure storage (tests, a broken keystore): no keys, nothing else lost.
+      }
+      try {
+        settings = await migrateLoaded(settings, hadSaved: raw != null);
+      } on Object {
+        // A failed migration keeps what was read.
       }
       if (ref.mounted && state == null) state = settings;
     } on Object {
@@ -531,6 +543,7 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
   Duration timeout = const Duration(seconds: 20),
   DeepSeekSpeechResolver? deepseek,
 }) async {
+  if (settings.source == CompanionVoiceSource.edge) return fetchEdgeCompanionVoice(settings, text, timeout: timeout);
   if (settings.source == CompanionVoiceSource.deepseek) return fetchDeepSeekCompanionVoice(settings, text, deepseek, timeout: timeout);
   if (settings.cloning) {
     final voice = await companionCloneVoice(settings.cloneSample);
@@ -556,6 +569,7 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
         }),
       ),
       CompanionVoiceSource.custom => _custom(settings, text, client),
+      CompanionVoiceSource.edge ||
       CompanionVoiceSource.deepseek ||
       CompanionVoiceSource.system ||
       CompanionVoiceSource.preset => throw const CompanionVoiceError('system voice is not fetched'),
@@ -581,6 +595,21 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
   }
   if (bytes.isEmpty) throw const CompanionVoiceError('empty reply');
   return CompanionVoiceAudio(bytes, kind);
+}
+
+/// One sentence from Microsoft Edge's online voice (Xiaoxiao), as MP3.
+Future<CompanionVoiceAudio> fetchEdgeCompanionVoice(
+  CompanionVoiceSettings settings,
+  String text, {
+  Duration timeout = const Duration(seconds: 20),
+  Stream<void>? stopped,
+}) async {
+  try {
+    final bytes = await edgeSynthesize(text, timeout: timeout, stopped: stopped);
+    return CompanionVoiceAudio(bytes, companionAudioKind(bytes));
+  } on EdgeTtsError catch (error) {
+    throw CompanionVoiceError('edge ${error.reason}');
+  }
 }
 
 /// One sentence from DeepSeek, as a WAV (her mouth reads its loudness).

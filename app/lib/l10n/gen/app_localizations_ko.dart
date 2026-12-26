@@ -8778,6 +8778,12 @@ class L10nKo extends L10n {
   String get companionVoiceSystemHint => '시스템 텍스트 음성 변환으로 오프라인에서도 쓸 수 있어요';
 
   @override
+  String get companionVoiceEdge => 'Edge TTS(Xiaoxiao)';
+
+  @override
+  String get companionVoiceEdgeHint => 'Microsoft Edge 온라인 음성 · Xiaoxiao, 키 불필요, 인터넷 필요';
+
+  @override
   String get companionVoiceOpenai => 'OpenAI 호환 API';
 
   @override

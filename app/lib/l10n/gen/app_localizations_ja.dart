@@ -8757,6 +8757,12 @@ class L10nJa extends L10n {
   String get companionVoiceSystemHint => 'システムのテキスト読み上げ機能。オフラインでも使えます';
 
   @override
+  String get companionVoiceEdge => 'Edge TTS（Xiaoxiao）';
+
+  @override
+  String get companionVoiceEdgeHint => 'Microsoft Edge のオンライン音声 · Xiaoxiao、キー不要、ネット接続が必要';
+
+  @override
   String get companionVoiceOpenai => 'OpenAI互換API';
 
   @override

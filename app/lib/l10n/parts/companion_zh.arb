@@ -358,6 +358,8 @@
   "companionVoiceSource": "声音来源",
   "companionVoiceSystem": "手机自带",
   "companionVoiceSystemHint": "系统的文字转语音，不联网也能用",
+  "companionVoiceEdge": "Edge TTS（晓晓）",
+  "companionVoiceEdgeHint": "微软 Edge 在线语音 · 晓晓，免 Key，需联网",
   "companionVoiceOpenai": "OpenAI 兼容接口",
   "companionVoiceOpenaiHint": "支持 OpenAI、硅基流动及常见自建服务（GPT-SoVITS、CosyVoice、edge-tts）",
   "companionVoiceCustom": "自定义 HTTP",
