@@ -67,7 +67,7 @@
       golden 基线按既有约定需在 Linux CI `--update-goldens`（本机记录为已知）。
 - [x] 门禁：`l10n_merge.py --check`、`guide_sync.py --check`、`check_docs_hygiene.py` 通过。
 - [x] 版本 2.4.3+1；arm64 release 构建（`DSH_SELF_UPDATE=false`）并校验 SHA-256 / aapt2 / apksigner / JNI。
-- [ ] 本地提交、push main、tag v2.4.3；GitHub Release 与工坊同步、线上验收；回填本 SPEC/review。
+- [x] 本地提交、push main、tag v2.4.3；GitHub Release 与工坊同步、线上验收；回填本 SPEC/review。
 
 ## 验证记录
 
@@ -84,3 +84,16 @@
   `D:\V-Coding\dsh-Go\dsh-go-v2.4.3-arm64.apk`（287,928,944 字节 = 274.6 MB，versionName 2.4.3，versionCode 12262055，
   SHA256 `f6c2fc174714b3dd9da9d1c268913e7bb1bd6b321e9fd20684a7ca82cfa76103`）；
   `check_apk_jni.py` 通过、aapt2 `arm64-v8a`、apksigner v2 通过（Android Debug 证书 SHA-256 `99bf40…`，与 2.4.0–2.4.2 同证书，可直接覆盖升级）。
+
+## 发布记录（2026-12-26）
+
+- 代码提交 `55a4be283`（66 files），push `main`，tag `v2.4.3`。
+- GitHub Release v2.4.3：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.3`，资产 `dsh-go-v2.4.3-arm64.apk`
+  （287,928,944 字节 = 274.6 MB，digest 同上），`publishedAt 2026-12-26T13:03:53Z`。
+- 工坊：`sctale-workshop/site-data.js` 的 `dsh-go` 条目升 2.4.3（SPEC `specs/2026-12-26-dsh-go-2.4.3.md`）；
+  `sync-dist.sh` 重建 dist；`verify-site.mjs` 9 个作品 / dist / 直接下载 200、gh-proxy.com 9/9 可用、ghfast.top
+  本机已知不可达保留节点；
+  Qoder Sites actionId `e76f4d3c-0120-4961-9a7f-a8e79e3702ba`（prepare pending → 同参重试 written → publish）
+  → `published: true` / `readiness: publication_completed` / `operation.state: succeeded`。
+- 线上验收：`/` 200；线上 `site-data.js` 的 `dsh-go` 已为 `2.4.3 / 2026-12-26 / 2026-12-26T13:03:53Z / 274.6 MB /
+  .../download/v2.4.3/dsh-go-v2.4.3-arm64.apk / releases/tag/v2.4.3`，notes 为 2.4.3 内容；GitHub 直链 200（287,928,944 字节）。
