@@ -186,8 +186,9 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> with TickerProvider
   }
 
   Widget _frame(BuildContext context, AdaptiveLayout layout, Size window) {
-    final media = MediaQuery.of(context);
-    final inset = media.padding;
+    // Only the horizontal safe insets decide this frame; keyboards animate
+    // bottom insets every frame, which must not rebuild the whole shell frame.
+    final inset = MediaQuery.viewPaddingOf(context);
     final expanded = layout.isExpanded;
     final side = _side.value;
     final shown = _panel.value;
@@ -217,7 +218,6 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> with TickerProvider
           bottom: 0,
           width: chatWidth,
           child: _Column(
-            media: media,
             origin: Offset(chatLeft, 0),
             area: window,
             width: chatWidth,
@@ -235,7 +235,6 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> with TickerProvider
           child: panelExtent == 0
               ? const SizedBox.shrink()
               : _PanelColumn(
-                  media: media,
                   origin: Offset(window.width - panelExtent, 0),
                   area: window,
                   width: _panelWidth,
@@ -255,7 +254,6 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> with TickerProvider
                   child: Opacity(
                     opacity: (1 - side * 2).clamp(0.0, 1.0),
                     child: _Column(
-                      media: media,
                       origin: Offset.zero,
                       area: window,
                       width: railExtent,
@@ -274,7 +272,6 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> with TickerProvider
           child: !expanded || widget.sidebar == null || side == 0
               ? const SizedBox.shrink()
               : _Column(
-                  media: media,
                   origin: Offset((side - 1) * sidebarExtent, 0),
                   area: window,
                   width: sidebarExtent,
@@ -292,7 +289,6 @@ class _AdaptiveScaffoldState extends State<AdaptiveScaffold> with TickerProvider
 /// window edges it touches) and its place in the backdrop.
 class _Column extends StatelessWidget {
   const _Column({
-    required this.media,
     required this.origin,
     required this.area,
     required this.width,
@@ -301,7 +297,6 @@ class _Column extends StatelessWidget {
     required this.child,
   });
 
-  final MediaQueryData media;
   final Offset origin;
   final Size area;
   final double width;
@@ -310,24 +305,25 @@ class _Column extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => MediaQuery(
-    data: columnMedia(media, width: width, leftEdge: leftEdge, rightEdge: rightEdge),
-    child: BackdropFrame(origin: origin, area: area, child: child),
-  );
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: columnMedia(media, width: width, leftEdge: leftEdge, rightEdge: rightEdge),
+      child: BackdropFrame(origin: origin, area: area, child: child),
+    );
+  }
 }
 
 /// The panel: a hairline on its left edge, its content clear of the right
 /// inset (the navigation bar of a landscape tablet), which shows the page.
 class _PanelColumn extends StatelessWidget {
   const _PanelColumn({
-    required this.media,
     required this.origin,
     required this.area,
     required this.width,
     required this.child,
   });
 
-  final MediaQueryData media;
   final Offset origin;
   final Size area;
   final double width;
@@ -335,6 +331,7 @@ class _PanelColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
     final hairline = DshSurfaces.of(context).chrome.hairline;
     final line = 1 / media.devicePixelRatio;
     return Stack(

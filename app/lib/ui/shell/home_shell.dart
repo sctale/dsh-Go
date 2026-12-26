@@ -117,6 +117,21 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   /// The pulled-over drawer's identity bar height: its notices stand above it.
   final _identityBar = ValueNotifier<double>(0);
 
+  /// Built once: a shell rebuild leaves the (offstage) lists alone, so they
+  /// only rebuild for their own state instead of twice per shell build.
+  late final Widget _sidebarDrawer = SessionsDrawer(
+    key: const ValueKey('persistent-sidebar'),
+    // It stays: picking a conversation just shows it.
+    onClose: () {},
+    onOpen: _openDestination,
+  );
+  late final Widget _overlayDrawer = SessionsDrawer(
+    onClose: _closeDrawer,
+    onOpen: _openDestination,
+    identityBarHeight: _identityBar,
+    drawerMotion: _drawer,
+  );
+
   /// 「宠物设置」 from the floating pet's menu (every tap, not deduplicated).
   StreamSubscription<void>? _petSettings;
 
@@ -151,7 +166,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
   /// 320 of list, plus the cutout or navigation bar it covers on a phone on
   /// its side (the drawer's content keeps clear of it), like the sidebar.
   double _drawerWidth(BuildContext context) => math.min(
-    AdaptiveMetrics.sidebarWidth + MediaQuery.paddingOf(context).left,
+    AdaptiveMetrics.sidebarWidth + MediaQuery.viewPaddingOf(context).left,
     MediaQuery.sizeOf(context).width - 56,
   );
 
@@ -161,7 +176,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     (ref.read(currentSessionProvider) == null && ref.read(activeAgentBackendProvider) == null
             ? QuickPanel.width
             : QuickPanel.conversationWidth) +
-        MediaQuery.paddingOf(context).right,
+        MediaQuery.viewPaddingOf(context).right,
     MediaQuery.sizeOf(context).width - 56,
   );
 
@@ -415,7 +430,9 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     final selecting = ref.watch(drawerSelectionProvider.select((s) => s != null));
     final layout = _layout = AdaptiveLayout.resolve(
       window: MediaQuery.sizeOf(context),
-      padding: MediaQuery.paddingOf(context),
+      // Keyboards animate viewInsets (and the derived bottom padding) every
+      // frame; side insets don't move, so the shell is not rebuilt for that.
+      padding: MediaQuery.viewPaddingOf(context),
       hasSession: sessionId != null || external,
       sidebarOpen: prefs.sidebarOpen,
       panelOpen: prefs.panelOpen,
@@ -490,12 +507,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                               gestures: {if (!sidebar) ..._drawerGestures, if (quickPanelOn) ..._quickPanelGestures},
                               child: chat,
                             ),
-                            sidebar: SessionsDrawer(
-                              key: const ValueKey('persistent-sidebar'),
-                              // It stays: picking a conversation just shows it.
-                              onClose: () {},
-                              onOpen: _openDestination,
-                            ),
+                            sidebar: _sidebarDrawer,
                             rail: AdaptiveRail(
                               onMenu: _onMenu,
                               menuTooltip: AdaptiveChrome.menuTooltipFor(layout),
@@ -524,12 +536,7 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
                           child: _DrawerOverlay(
                             animation: _drawer,
                             width: width,
-                            drawer: SessionsDrawer(
-                              onClose: _closeDrawer,
-                              onOpen: _openDestination,
-                              identityBarHeight: _identityBar,
-                              drawerMotion: _drawer,
-                            ),
+                            drawer: _overlayDrawer,
                             onClose: _closeDrawer,
                           ),
                         ),
@@ -589,7 +596,7 @@ class _DrawerNoticeTheme extends StatelessWidget {
     final base = SnackBarTheme.of(context);
     final closed = base.insetPadding;
     final screen = MediaQuery.sizeOf(context).width;
-    final padding = MediaQuery.paddingOf(context);
+    final padding = MediaQuery.viewPaddingOf(context);
     return AnimatedBuilder(
       animation: Listenable.merge([drawer, identityBar]),
       child: child,

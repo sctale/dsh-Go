@@ -21,6 +21,22 @@ import '../shell/adaptive/adaptive_layout.dart' show WindowClass;
 import '../theme/theme.dart';
 import 'chat_header.dart';
 
+/// Whether a short window (a phone on its side) has the keyboard up.
+///
+/// [MediaQuery.viewInsets] changes on every frame of the keyboard animation;
+/// reading this instead rebuilds a page only when the answer actually flips.
+class ChatTypingScope extends InheritedWidget {
+  const ChatTypingScope({super.key, required this.typing, required super.child});
+
+  final bool typing;
+
+  static bool? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<ChatTypingScope>()?.typing;
+
+  @override
+  bool updateShouldNotify(ChatTypingScope oldWidget) => oldWidget.typing != typing;
+}
+
 /// Viewport size breakpoints for chat screens: isolates [ChatScreen] and
 /// [AgentChatScreen] from per-pixel [MediaQuery.sizeOf] rebuilds during desktop
 /// sidebar folding and window resizing while still updating immediately when a
@@ -95,15 +111,18 @@ class ChatChrome extends StatelessWidget {
   /// A phone on its side with the keyboard up keeps a strip of chat: the
   /// header and the dock step aside until the keyboard goes, so the latest
   /// messages stay in sight above the composer.
-  static bool typingOf(BuildContext context) =>
-      MediaQuery.viewInsetsOf(context).bottom > 0 && MediaQuery.sizeOf(context).height < WindowClass.compactHeight;
+  static bool typingOf(BuildContext context) {
+    final scoped = ChatTypingScope.maybeOf(context);
+    if (scoped != null) return scoped;
+    return MediaQuery.viewInsetsOf(context).bottom > 0 && MediaQuery.sizeOf(context).height < WindowClass.compactHeight;
+  }
 
   /// Where the list's content starts: below the header, or only below the
   /// status bar while the header is aside ([typing]). On desktop [ChatLayout]
   /// starts the body slot directly below the header bar so scrolled content
   /// never collides with the floating header pills.
   static double headerHeightOf(BuildContext context, {required bool typing}) => typing
-      ? MediaQuery.paddingOf(context).top + AppSpace.sm
+      ? MediaQuery.viewPaddingOf(context).top + AppSpace.sm
       : isDesktop
       ? AppSpace.sm
       : ChatHeader.heightOf(context);
@@ -415,7 +434,7 @@ class _HeaderAside extends StatelessWidget {
               opacity: aside ? 1 : 0,
               duration: duration,
               curve: AppMotion.std,
-              child: TopFade(height: MediaQuery.paddingOf(context).top + 12),
+              child: TopFade(height: MediaQuery.viewPaddingOf(context).top + 12),
             ),
           ),
         ),

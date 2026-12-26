@@ -61,10 +61,16 @@ class _AppBackdropState extends State<AppBackdrop> {
   /// The theme pack's picture as this page shows it, once a pack has had one.
   _PackShown? _shown;
 
+  bool _blurWarmed = false;
+
   @override
-  void initState() {
-    super.initState();
-    ProgressiveBlur.warmUp();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Only load the progressive-blur shader when that effect is actually on.
+    if (!_blurWarmed && AppMotion.progressiveBlur(context)) {
+      _blurWarmed = true;
+      ProgressiveBlur.warmUp();
+    }
   }
 
   @override

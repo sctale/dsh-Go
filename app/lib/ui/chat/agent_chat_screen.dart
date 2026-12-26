@@ -138,6 +138,11 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
   String? _dismissedSlash;
   double? _keyboardInset;
 
+  /// 键盘高度（逻辑像素）实时喂给输入条：它只在自己的展开态/行数变化时重建，
+  /// 不随系统键盘动画的每一帧重建整页。
+  final _keyboardLive = ValueNotifier<double>(0);
+  bool _liveInsetReady = false;
+
   /// Draft ownership token retired on conversation switch or dispose.
   Object _draftScope = Object();
 
@@ -295,8 +300,19 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_liveInsetReady) {
+      _liveInsetReady = true;
+      final view = View.of(context);
+      _keyboardLive.value = view.viewInsets.bottom / view.devicePixelRatio;
+    }
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _keyboardLive.dispose();
     _draftScope = Object();
     unawaited(_toasts?.cancel());
     _mentions.dispose();
@@ -315,7 +331,9 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
   /// The keyboard going down closes the slash palette, as on DSH's chat.
   @override
   void didChangeMetrics() {
-    final inset = View.of(context).viewInsets.bottom;
+    final view = View.of(context);
+    final inset = view.viewInsets.bottom;
+    _keyboardLive.value = inset / view.devicePixelRatio;
     final hidden = (_keyboardInset ?? 0) > 0 && inset == 0;
     _keyboardInset = inset;
     if (hidden && (ModalRoute.isCurrentOf(context) ?? true) && _input.text.trimLeft().startsWith('/')) {
@@ -1348,8 +1366,6 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
                       _ => isDesktop ? l10n.desktopAgentRunningHintBusy : l10n.agentRunningHintBusy,
                     },
                     placeholder: l10n.agentBackendPlaceholder(label),
-                    // The page's context: Scaffold drops the keyboard inset below.
-                    maxLines: Composer.linesFor(context),
                     onSend: () => unawaited(_send()),
                     onSendOptions: _sendOptions,
                     onStop: () => unawaited(controller.stop()),
@@ -1368,7 +1384,9 @@ class _AgentChatScreenState extends ConsumerState<AgentChatScreen> with WidgetsB
                         contextFraction: fraction,
                       ),
                     ),
-                    keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+                    // Live, not rebuilt: the Scaffold below zeroes viewInsets for its
+                    // body, and the page must not rebuild for every keyboard frame.
+                    keyboardInsetLive: _keyboardLive,
                     footer: composerOpens ? const AgentComposerModelPill() : null,
                     tray: ComposerTrayStack.maybe(
                       quote: switch (quote) {

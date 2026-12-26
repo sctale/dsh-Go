@@ -172,7 +172,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    _keyboardInset ??= View.of(context).viewInsets.bottom;
+    final insets = View.of(context).viewInsets.bottom;
+    _keyboardInset ??= insets;
+    if (!_liveInsetReady) {
+      _liveInsetReady = true;
+      _keyboardLive.value = insets / View.of(context).devicePixelRatio;
+    }
     _interactionRoute = ModalRoute.of<Object?>(context);
     final current = ModalRoute.isCurrentOf(context) ?? true;
     if (current == _routeCurrent) return;
@@ -219,7 +224,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   @override
   void didChangeMetrics() {
-    final inset = View.of(context).viewInsets.bottom;
+    final view = View.of(context);
+    final inset = view.viewInsets.bottom;
+    _keyboardLive.value = inset / view.devicePixelRatio;
     final hidden = (_keyboardInset ?? 0) > 0 && inset == 0;
     _keyboardInset = inset;
     if (hidden && (_interactionRoute?.isCurrent ?? true)) _dismissSlashPalette();
@@ -268,6 +275,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   String? _dismissedSlashText;
   final _slashDraft = ValueNotifier<TextEditingValue?>(null);
   double? _keyboardInset;
+
+  /// The keyboard inset (logical px) for the composer, updated by
+  /// [didChangeMetrics] without rebuilding the page.
+  final _keyboardLive = ValueNotifier<double>(0);
+  bool _liveInsetReady = false;
   final _composerGroup = Object();
   bool _fullscreenDraft = false;
 
@@ -602,6 +614,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
 
   @override
   void dispose() {
+    _keyboardLive.dispose();
     _toTop?.dispose();
     _dropPreparedPhoneSkill();
     WidgetsBinding.instance.removeObserver(this);
@@ -2620,8 +2633,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                           sendSound: false,
                           controller: _input,
                           groupId: _composerGroup,
-                          // The page's context: Scaffold drops the keyboard inset below.
-                          maxLines: Composer.linesFor(context),
                           focusNode: _focus,
                           connected: connected,
                           running: chat?.running ?? false,
@@ -2669,7 +2680,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
                               contextFraction: contextFraction,
                             ),
                           ),
-                          keyboardInset: MediaQuery.viewInsetsOf(context).bottom,
+                          // Live, not rebuilt: the Scaffold below zeroes viewInsets for its
+                          // body, and the page must not rebuild for every keyboard frame.
+                          keyboardInsetLive: _keyboardLive,
                           footer: viewport.composerOpens && !isChild
                               ? ComposerModelPill(
                                   selection: sessionId == null ? pendingModel : chat?.model,

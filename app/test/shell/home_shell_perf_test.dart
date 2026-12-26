@@ -68,6 +68,50 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('HomeShell does not rebuild the chat for keyboard inset frames', (tester) async {
+    usePhoneSurface(tester);
+    var chatBuilds = 0;
+    await tester.pumpWidget(
+      goldenApp(
+        home: HomeShell(
+          chatBuilder: (_) {
+            chatBuilds++;
+            return const SizedBox.expand(child: Center(child: Text('chat-body')));
+          },
+        ),
+        brightness: Brightness.light,
+        overrides: [
+          localRuntimeProvider.overrideWith(
+            () => FakeRuntime(const LocalRuntimeState(loaded: true, status: runningStatus)),
+          ),
+          settingsProvider.overrideWith(() => FakeSettings(const AppSettings(loaded: true))),
+          sessionsProvider.overrideWith(() => FakeSessions(sampleSessions())),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    final before = chatBuilds;
+    expect(before, greaterThan(0));
+
+    var homeBuilds = 0;
+    debugOnRebuildDirtyWidget = (element, builtOnce) {
+      if (element.widget is HomeShell) homeBuilds++;
+    };
+    addTearDown(() => debugOnRebuildDirtyWidget = null);
+
+    // Android reports the keyboard's height every frame, and derived bottom
+    // padding shrinks with it; the shell reads only the side view padding.
+    for (var i = 1; i <= 5; i++) {
+      tester.view.viewInsets = FakeViewPadding(bottom: 60.0 * i * 2);
+      tester.view.padding = const FakeViewPadding(top: 64, bottom: 0);
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(chatBuilds, before, reason: 'keyboard frames must not rebuild the chat subtree');
+    expect(homeBuilds, 0, reason: 'keyboard frames must not rebuild HomeShell');
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('HomeShell toggling AppMotion.fluid preserves chat child State identity', (tester) async {
     usePhoneSurface(tester);
     var inits = 0;

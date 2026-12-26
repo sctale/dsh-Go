@@ -30,12 +30,14 @@ import 'state/talk_days_state.dart' show talkDaysProvider;
 import 'state/tile_style_state.dart';
 import 'state/visit_days_state.dart' show visitDaysProvider;
 import 'themes/plugin_theme_mapper.dart' show isPluginThemeId;
+import 'ui/chat/chat_chrome.dart' show ChatTypingScope;
 import 'ui/chat/dsh_ui/dsh_ui_model.dart' show DshUiAppAccent;
 import 'ui/chat/run_info.dart' show runActivityProvider;
 import 'ui/launch/launch_overlay.dart';
 import 'ui/common/keyboard_motion.dart';
 import 'ui/common/side_insets.dart';
 import 'ui/fx/bot_avatar/bot_avatar.dart' show BotAvatar;
+import 'ui/shell/adaptive/adaptive_layout.dart' show WindowClass;
 import 'ui/shell/root_gate.dart';
 import 'ui/theme/theme.dart';
 import 'ui_config/ui_config_state.dart';
@@ -347,28 +349,34 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
       // starts one in main(), so in the app it stays out of the way.
       builder: (context, child) {
         final media = MediaQuery.of(context);
+        // Only a boolean: the keyboard animates viewInsets every frame, and pages
+        // reading this must not rebuild for each of those frames.
+        final typing = media.viewInsets.bottom > 0 && media.size.height < WindowClass.compactHeight;
         return MediaQuery(
           key: _layers,
           data: media.copyWith(disableAnimations: media.disableAnimations || performance.reduceMotion),
-          child: AppMotionScope(
-            fluid: fluid,
-            progressiveBlur: performance.progressiveBlur && !reduced,
-            textShimmer: performance.textShimmer && !reduced,
-            textScramble: performance.textScramble && !reduced,
-            dynamicToolbar: performance.dynamicToolbar && !reduced,
-            child: ThemeRevealHost(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  LaunchUnder(
-                    child: MacWindowInsets(
-                      child: Platform.operatingSystem == 'ohos'
-                          ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
-                          : MirroredSideInsets(child: child!),
+          child: ChatTypingScope(
+            typing: typing,
+            child: AppMotionScope(
+              fluid: fluid,
+              progressiveBlur: performance.progressiveBlur && !reduced,
+              textShimmer: performance.textShimmer && !reduced,
+              textScramble: performance.textScramble && !reduced,
+              dynamicToolbar: performance.dynamicToolbar && !reduced,
+              child: ThemeRevealHost(
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    LaunchUnder(
+                      child: MacWindowInsets(
+                        child: Platform.operatingSystem == 'ohos'
+                            ? EasedKeyboardInset(child: MirroredSideInsets(child: child!))
+                            : MirroredSideInsets(child: child!),
+                      ),
                     ),
-                  ),
-                  const LaunchLayer(),
-                ],
+                    const LaunchLayer(),
+                  ],
+                ),
               ),
             ),
           ),

@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
@@ -51,6 +52,7 @@ class Composer extends StatefulWidget {
     this.fullscreen = false,
     this.onFullscreenChanged,
     this.keyboardInset = 0,
+    this.keyboardInsetLive,
     required this.controller,
     required this.connected,
     required this.running,
@@ -190,6 +192,12 @@ class Composer extends StatefulWidget {
   /// keyboard going down from the field losing focus.
   final double keyboardInset;
 
+  /// Live keyboard inset (logical px) in place of a rebuilt [keyboardInset]:
+  /// the chat page feeds the native per-frame keyboard animation into a
+  /// [ValueListenable], and the composer only rebuilds when its own open state
+  /// or visible rows actually change, never for the animation's frames.
+  final ValueListenable<double>? keyboardInsetLive;
+
   /// Editor lines for a page whose [pageContext] still carries the keyboard
   /// inset: six, or as many as fit in two fifths of the height above the
   /// keyboard at the current text size, never under two (two keep newlines
@@ -198,7 +206,12 @@ class Composer extends StatefulWidget {
   /// upright phone under a tall keyboard keeps six up to about 1.2× text.
   static int linesFor(BuildContext pageContext) {
     final available = MediaQuery.sizeOf(pageContext).height - MediaQuery.viewInsetsOf(pageContext).bottom;
-    final line = MediaQuery.textScalerOf(pageContext).scale(_fontSize) * _lineHeight;
+    return linesForHeight(available, MediaQuery.textScalerOf(pageContext));
+  }
+
+  /// Visible rows for an editor [available] logical pixels tall.
+  static int linesForHeight(double available, TextScaler scaler) {
+    final line = scaler.scale(_fontSize) * _lineHeight;
     if (line <= 0 || available <= 0) return 2;
     return (available * 0.4 / line).floor().clamp(2, 6);
   }
@@ -250,6 +263,16 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   bool _keyboardDown = false;
   double _keyboardPeak = 0;
 
+  /// The current keyboard inset (logical px): the live listenable when given,
+  /// else the static [Composer.keyboardInset]; [_lastInset] is the previous one.
+  double get _inset => widget.keyboardInsetLive?.value ?? widget.keyboardInset;
+  late double _lastInset = _inset;
+
+  /// Visible rows right now; a live keyboard changes them without a page rebuild.
+  int get _maxLinesNow => widget.keyboardInsetLive == null
+      ? widget.maxLines
+      : Composer.linesForHeight(MediaQuery.sizeOf(context).height - _inset, MediaQuery.textScalerOf(context));
+
   /// Width the field would have on one row, between the leading and trailing keys.
   /// Updated by [_RenderComposerRows.performLayout].
   double? _restWidth;
@@ -283,7 +306,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
   /// Must run post-frame so `RenderEditable` already holds the latest text and inline chips.
   bool _draftWrapsOnOneRow() {
     final rest = _restWidth;
-    if (rest == null || rest <= 0 || widget.maxLines <= 1) return false;
+    if (rest == null || rest <= 0 || _maxLinesNow <= 1) return false;
     final box = _fieldKey.currentContext?.findRenderObject();
     if (box is! RenderBox || !box.attached) return false;
     final line = MediaQuery.textScalerOf(context).scale(_fontSize) * _lineHeight;
@@ -332,11 +355,11 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
       return;
     }
     final text = widget.controller.text;
-    if (text.isEmpty || MediaQuery.sizeOf(context).height - widget.keyboardInset < _rowsMinHeight) {
+    if (text.isEmpty || MediaQuery.sizeOf(context).height - _inset < _rowsMinHeight) {
       _applyOpen(false);
       return;
     }
-    if (widget.maxLines > 1 && text.contains('\n')) {
+    if (_maxLinesNow > 1 && text.contains('\n')) {
       _applyOpen(true);
       return;
     }
@@ -352,8 +375,23 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     _syncOpen();
   }
 
-  void _keyboardMoved(double before) {
-    final inset = widget.keyboardInset;
+  void _onLiveInset() {
+    final now = _inset;
+    final before = _lastInset;
+    if (now == before) return;
+    // The visible-row count follows the keyboard: rebuild only when it changes.
+    final wasLines = widget.keyboardInsetLive == null
+        ? widget.maxLines
+        : Composer.linesForHeight(
+            MediaQuery.sizeOf(context).height - before,
+            MediaQuery.textScalerOf(context),
+          );
+    _lastInset = now;
+    _keyboardMoved(before, now);
+    if (mounted && _maxLinesNow != wasLines) setState(() {});
+  }
+
+  void _keyboardMoved(double before, double inset) {
     if (inset == before || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
     if (inset > before) {
       _keyboardDown = false;
@@ -456,6 +494,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
     widget.controller.addListener(_draftChanged);
     widget.voice?.onMessage = _voiceMessage;
     widget.focusNode?.addListener(_focusChanged);
+    widget.keyboardInsetLive?.addListener(_onLiveInset);
   }
 
   @override
@@ -480,7 +519,16 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
       oldWidget.focusNode?.removeListener(_focusChanged);
       widget.focusNode?.addListener(_focusChanged);
     }
-    if (oldWidget.keyboardInset != widget.keyboardInset) _keyboardMoved(oldWidget.keyboardInset);
+    if (oldWidget.keyboardInsetLive != widget.keyboardInsetLive) {
+      oldWidget.keyboardInsetLive?.removeListener(_onLiveInset);
+      widget.keyboardInsetLive?.addListener(_onLiveInset);
+    }
+    final inset = _inset;
+    if (inset != _lastInset) {
+      final before = _lastInset;
+      _lastInset = inset;
+      _keyboardMoved(before, inset);
+    }
     if (oldWidget.fullscreen != widget.fullscreen) {
       // Resizing a long draft changes the visible lines without a selection event.
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -504,6 +552,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
 
   @override
   void dispose() {
+    widget.keyboardInsetLive?.removeListener(_onLiveInset);
     widget.controller.removeListener(_draftChanged);
     _draftEmpty.dispose();
     widget.focusNode?.removeListener(_focusChanged);
@@ -672,7 +721,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                     readOnly: dictating || phase == VoicePhase.starting,
                     expands: fullscreen,
                     minLines: fullscreen ? null : 1,
-                    maxLines: fullscreen ? null : widget.maxLines,
+                    maxLines: fullscreen ? null : _maxLinesNow,
                     textAlignVertical: fullscreen ? TextAlignVertical.top : null,
                     keyboardType: TextInputType.multiline,
                     textInputAction: TextInputAction.newline,

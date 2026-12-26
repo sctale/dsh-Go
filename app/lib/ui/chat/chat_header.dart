@@ -125,7 +125,7 @@ class ChatHeader extends ConsumerStatefulWidget {
 
   static double barHeightOf(BuildContext context) => math.max(barHeight, pillHeightOf(context) + 12);
 
-  static double heightOf(BuildContext context) => MediaQuery.paddingOf(context).top + barHeightOf(context) + 8;
+  static double heightOf(BuildContext context) => MediaQuery.viewPaddingOf(context).top + barHeightOf(context) + 8;
 
   @override
   ConsumerState<ChatHeader> createState() => _ChatHeaderState();
@@ -136,11 +136,22 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
   // Its setters invalidate layout when the label, metrics or direction change.
   final _statusPainter = TextPainter(maxLines: 1);
 
+  bool _blurWarmed = false;
+
   @override
   void initState() {
     super.initState();
-    ProgressiveBlur.warmUp();
     PaintingBinding.instance.systemFonts.addListener(_fontsChanged);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Only load the progressive-blur shader when that effect is actually on.
+    if (!_blurWarmed && AppMotion.progressiveBlur(context)) {
+      _blurWarmed = true;
+      ProgressiveBlur.warmUp();
+    }
   }
 
   void _fontsChanged() => setState(_statusPainter.markNeedsLayout);
@@ -160,7 +171,7 @@ class _ChatHeaderState extends ConsumerState<ChatHeader> {
     final dsh = DshColors.of(context);
     final themeStyle = DshThemeStyle.of(context);
     final headerButtonStyle = themeStyle.headerGlass(colors);
-    final top = MediaQuery.paddingOf(context).top;
+    final top = MediaQuery.viewPaddingOf(context).top;
     final barHeight = ChatHeader.barHeightOf(context);
     final pillHeight = ChatHeader.pillHeightOf(context);
     final baseTitleStyle = theme.textTheme.titleSmall?.copyWith(fontSize: 15, height: 1.3);
