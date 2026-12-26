@@ -129,7 +129,7 @@ An approval card left for 30 seconds counts as **Cancel**. In every mode, system
 
 One switch and a list of apps, off by default. Turning it on first shows a line: “Once on, DSH can send content to these apps without asking. Sent content can’t be taken back.” It applies only after **Turn on**; turning it off takes one tap and brings ordinary confirmations back.
 
-With it on, **Add app** adds an app by package name and **Remove** takes one off the list. Ordinary confirmations are skipped for these apps; hard rules still stop system settings pages, passwords and codes, payment fields, and apps set to **Hands off**.
+With it on, **Add app** lets you search installed apps by name (or type a full package name) and pick one, and **Remove** takes one off the list. Ordinary confirmations are skipped for these apps; hard rules still stop system settings pages, passwords and codes, payment fields, and apps set to **Hands off**.
 
 ## Confirmations and return
 
@@ -147,7 +147,7 @@ If the app doesn't return after a task finishes, tap **Task complete · View res
 <!-- nav: commonSettings,hubSettingsPhoneControl,phoneAppRulesTitle -->
 `Settings › Phone control › App rules`
 
-Set each app to **Hands off**, **Every step** or **As usual**. Payment, banking and brokerage apps are **Hands off** by default, and WeChat is **Every step**. Unlisted apps work as usual, and sensitive actions still need approval. Loosening a rule explains the risk first; tap **Change anyway** to apply it. Tap **Add app** to add one by package name.
+Set each app to **Hands off**, **Every step** or **As usual**. Payment, banking and brokerage apps are **Hands off** by default, and WeChat is **Every step**. Unlisted apps work as usual, and sensitive actions still need approval. Loosening a rule explains the risk first; tap **Change anyway** to apply it. Tap **Add app** to search installed apps by name and pick one (or type a full package name), then choose its rule.
 
 ## Lift limits
 

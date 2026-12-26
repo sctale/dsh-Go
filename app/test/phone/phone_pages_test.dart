@@ -358,6 +358,23 @@ void main() {
       expect(find.descendant(of: groupTitled('不碰'), matching: find.text('淘宝')), findsOneWidget);
     });
 
+    testWidgets('searches installed apps by name and adds the chosen app', (tester) async {
+      final h = await pumpPhone(tester, const PhoneAppRulesPage());
+      await tester.tap(find.text('添加 App'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('app-picker-search')), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('app-picker-search')), '淘宝');
+      await tester.pump();
+      expect(find.byKey(const ValueKey('pick-app-com.taobao.taobao')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pick-app-com.tencent.mm')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('pick-app-com.taobao.taobao')));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, '添加'));
+      await tester.pumpAndSettle();
+      expect((h.native!.callsOf('setPolicies').single.arguments as Map)['denyPackages'], contains('com.taobao.taobao'));
+      expect(find.descendant(of: groupTitled('不碰'), matching: find.text('淘宝')), findsOneWidget);
+    });
+
     testWidgets('unreadable list says so', (tester) async {
       await pumpPhone(tester, const PhoneAppRulesPage(), missingNative: true);
       expect(find.text('读不到应用名单'), findsOneWidget);

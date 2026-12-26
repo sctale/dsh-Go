@@ -19806,7 +19806,7 @@ class L10nZh extends L10n {
   String get phoneAppRulesAdd => '添加 App';
 
   @override
-  String get phoneAppRulesAddHint => '按包名添加';
+  String get phoneAppRulesAddHint => '搜索应用名称添加';
 
   @override
   String get phoneSensitiveActionsNote => '密码、验证码、付款和系统设置都由你来';
@@ -19822,6 +19822,15 @@ class L10nZh extends L10n {
 
   @override
   String get phoneAppRulesPackageHint => '在「设置 → 应用 → 应用信息」里能找到';
+
+  @override
+  String get phoneAppRulesSearch => '搜索应用';
+
+  @override
+  String get phoneAppRulesSearchHint => '输入应用名称或包名';
+
+  @override
+  String get phoneAppRulesSearchEmpty => '没有匹配的应用，可直接输入完整包名';
 
   @override
   String get phoneAlwaysAllowTitle => '始终允许';

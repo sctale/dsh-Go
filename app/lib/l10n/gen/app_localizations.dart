@@ -36524,7 +36524,7 @@ abstract class L10n {
   /// No description provided for @phoneAppRulesAddHint.
   ///
   /// In zh, this message translates to:
-  /// **'按包名添加'**
+  /// **'搜索应用名称添加'**
   String get phoneAppRulesAddHint;
 
   /// No description provided for @phoneSensitiveActionsNote.
@@ -36556,6 +36556,24 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'在「设置 → 应用 → 应用信息」里能找到'**
   String get phoneAppRulesPackageHint;
+
+  /// No description provided for @phoneAppRulesSearch.
+  ///
+  /// In zh, this message translates to:
+  /// **'搜索应用'**
+  String get phoneAppRulesSearch;
+
+  /// No description provided for @phoneAppRulesSearchHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'输入应用名称或包名'**
+  String get phoneAppRulesSearchHint;
+
+  /// No description provided for @phoneAppRulesSearchEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的应用，可直接输入完整包名'**
+  String get phoneAppRulesSearchEmpty;
 
   /// No description provided for @phoneAlwaysAllowTitle.
   ///

@@ -3,15 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../l10n/l10n.dart';
 import '../../state/phone_state.dart';
-import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
 import '../common/list_page_row.dart';
 import '../common/risk_notice.dart';
-import '../common/segmented_pill.dart';
 import '../features/feature_kit.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/theme.dart';
+import 'app_picker_dialog.dart';
 import 'phone_widgets.dart';
 
 extension AppRuleText on AppRule {
@@ -113,9 +112,9 @@ class PhoneAppRulesPage extends ConsumerWidget {
   }
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
-    final added = await showAppDialog<(String, AppRule)>(context: context, builder: (_) => const _AddAppDialog());
+    final added = await showAppPickerDialog(context, pickRule: true);
     if (added == null) return;
-    final ok = await ref.read(phoneProvider.notifier).setRule(added.$1, added.$2);
+    final ok = await ref.read(phoneProvider.notifier).setRule(added.package, added.rule ?? AppRule.deny);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.phoneAppRulesSaveFailed)));
     }
@@ -191,74 +190,6 @@ class _AppRow extends ConsumerWidget {
 /// The risk note shown before a rule gets looser. True to go ahead.
 Future<bool> confirmLoosening(BuildContext context, {required String label, required AppRule from}) =>
     confirmRisk(context, RiskNotices.appRule(label, fromDeny: from == AppRule.deny));
-
-class _AddAppDialog extends StatefulWidget {
-  const _AddAppDialog();
-
-  @override
-  State<_AddAppDialog> createState() => _AddAppDialogState();
-}
-
-class _AddAppDialogState extends State<_AddAppDialog> {
-  final _package = TextEditingController();
-  AppRule _rule = AppRule.deny;
-
-  static final _pattern = RegExp(r'^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$');
-
-  @override
-  void dispose() {
-    _package.dispose();
-    super.dispose();
-  }
-
-  bool get _valid => _pattern.hasMatch(_package.text.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.phoneAppRulesAdd),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          TextField(
-            controller: _package,
-            autofocus: true,
-            autocorrect: false,
-            decoration: InputDecoration(
-              labelText: l10n.phoneAppRulesPackage,
-              hintText: 'com.taobao.taobao',
-              helperText: l10n.phoneAppRulesPackageHint,
-            ),
-            onChanged: (_) => setState(() {}),
-          ),
-          const SizedBox(height: 16),
-          // Natural width: the dialog sizes itself by intrinsics, which a
-          // full-width (LayoutBuilder) pill can't report.
-          Center(
-            child: SegmentedPill<AppRule>(
-              expand: false,
-              segments: [
-                PillSegment(AppRule.deny, l10n.phoneAppRuleDeny),
-                PillSegment(AppRule.confirmEachStep, l10n.phoneAppRuleConfirm),
-              ],
-              selected: _rule,
-              onChanged: (rule) => setState(() => _rule = rule),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
-        FilledButton(
-          onPressed: _valid ? () => Navigator.pop(context, (_package.text.trim(), _rule)) : null,
-          child: Text(l10n.commonAdd),
-        ),
-      ],
-    );
-  }
-}
 
 extension on String {
   String? ifEmpty(String? other) => isEmpty ? other : this;

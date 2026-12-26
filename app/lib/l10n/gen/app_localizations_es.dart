@@ -20926,7 +20926,7 @@ class L10nEs extends L10n {
   String get phoneAppRulesAdd => 'Añadir app';
 
   @override
-  String get phoneAppRulesAddHint => 'Añadir por nombre de paquete';
+  String get phoneAppRulesAddHint => 'Buscar por nombre de app';
 
   @override
   String get phoneSensitiveActionsNote =>
@@ -20943,6 +20943,15 @@ class L10nEs extends L10n {
 
   @override
   String get phoneAppRulesPackageHint => 'Puedes encontrarlo en Configuración → Apps → Información de la app';
+
+  @override
+  String get phoneAppRulesSearch => 'Buscar apps';
+
+  @override
+  String get phoneAppRulesSearchHint => 'Escribe el nombre o el paquete de la app';
+
+  @override
+  String get phoneAppRulesSearchEmpty => 'No hay apps coincidentes. Puedes escribir el nombre de paquete completo';
 
   @override
   String get phoneAlwaysAllowTitle => 'Permitir siempre';

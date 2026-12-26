@@ -21493,7 +21493,7 @@ class L10nRu extends L10n {
   String get phoneAppRulesAdd => 'Добавить приложение';
 
   @override
-  String get phoneAppRulesAddHint => 'Добавить по имени пакета';
+  String get phoneAppRulesAddHint => 'Поиск по названию приложения';
 
   @override
   String get phoneSensitiveActionsNote => 'Пароли, коды подтверждения, платежи и системные настройки остаются за вами';
@@ -21509,6 +21509,15 @@ class L10nRu extends L10n {
 
   @override
   String get phoneAppRulesPackageHint => 'Можно найти в «Настройки → Приложения → О приложении»';
+
+  @override
+  String get phoneAppRulesSearch => 'Поиск приложений';
+
+  @override
+  String get phoneAppRulesSearchHint => 'Введите название приложения или пакет';
+
+  @override
+  String get phoneAppRulesSearchEmpty => 'Подходящих приложений нет. Можно ввести полное имя пакета';
 
   @override
   String get phoneAlwaysAllowTitle => 'Всегда разрешать';

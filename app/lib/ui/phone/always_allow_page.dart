@@ -32,6 +32,7 @@ import '../common/list_page_row.dart';
 import '../features/feature_kit.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
+import 'app_picker_dialog.dart';
 
 /// The row value for 始终允许: 未开启 / 已允许 N 个应用; null while unread.
 String? phoneAlwaysAllowSummary(L10n l10n, PhonePolicies? policies) {
@@ -98,11 +99,11 @@ class _PhoneAlwaysAllowPageState extends ConsumerState<PhoneAlwaysAllowPage> {
   Future<void> _add() async {
     final policies = ref.read(phoneProvider).policies;
     if (policies == null || _busy) return;
-    final picked = await showAppDialog<String>(context: context, builder: (_) => const _AddAppDialog());
+    final picked = await showAppPickerDialog(context);
     if (picked == null || !mounted) return;
     final current = ref.read(phoneProvider).policies;
-    if (current == null || current.alwaysAllowPackages.contains(picked)) return;
-    await _write(enabled: true, packages: [...current.alwaysAllowPackages, picked]);
+    if (current == null || current.alwaysAllowPackages.contains(picked.package)) return;
+    await _write(enabled: true, packages: [...current.alwaysAllowPackages, picked.package]);
   }
 
   Future<void> _write({required bool enabled, required List<String> packages}) async {
@@ -185,55 +186,6 @@ class _PhoneAlwaysAllowPageState extends ConsumerState<PhoneAlwaysAllowPage> {
             ),
           ],
         ],
-      ],
-    );
-  }
-}
-
-/// A package name to add to 始终允许. The same field and format check as
-/// 应用名单's 添加 App, without the rule picker.
-class _AddAppDialog extends StatefulWidget {
-  const _AddAppDialog();
-
-  @override
-  State<_AddAppDialog> createState() => _AddAppDialogState();
-}
-
-class _AddAppDialogState extends State<_AddAppDialog> {
-  final _package = TextEditingController();
-
-  static final _pattern = RegExp(r'^[A-Za-z][\w]*(\.[A-Za-z][\w]*)+$');
-
-  @override
-  void dispose() {
-    _package.dispose();
-    super.dispose();
-  }
-
-  bool get _valid => _pattern.hasMatch(_package.text.trim());
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(l10n.phoneAlwaysAllowAdd),
-      content: TextField(
-        controller: _package,
-        autofocus: true,
-        autocorrect: false,
-        decoration: InputDecoration(
-          labelText: l10n.phoneAppRulesPackage,
-          hintText: 'com.taobao.taobao',
-          helperText: l10n.phoneAppRulesPackageHint,
-        ),
-        onChanged: (_) => setState(() {}),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
-        FilledButton(
-          onPressed: _valid ? () => Navigator.pop(context, _package.text.trim()) : null,
-          child: Text(l10n.commonAdd),
-        ),
       ],
     );
   }

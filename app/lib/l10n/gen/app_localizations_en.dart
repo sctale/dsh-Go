@@ -20692,7 +20692,7 @@ class L10nEn extends L10n {
   String get phoneAppRulesAdd => 'Add app';
 
   @override
-  String get phoneAppRulesAddHint => 'Add by package name';
+  String get phoneAppRulesAddHint => 'Search by app name';
 
   @override
   String get phoneSensitiveActionsNote => 'Passwords, verification codes, payments and system settings are up to you';
@@ -20708,6 +20708,15 @@ class L10nEn extends L10n {
 
   @override
   String get phoneAppRulesPackageHint => 'Find it in Settings → Apps → App info';
+
+  @override
+  String get phoneAppRulesSearch => 'Search apps';
+
+  @override
+  String get phoneAppRulesSearchHint => 'Type an app name or package name';
+
+  @override
+  String get phoneAppRulesSearchEmpty => 'No matching app. You can enter a full package name';
 
   @override
   String get phoneAlwaysAllowTitle => 'Always allow';

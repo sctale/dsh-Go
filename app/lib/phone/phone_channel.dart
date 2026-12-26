@@ -339,6 +339,14 @@ class PhoneBackgroundStatus {
 }
 
 /// Only the caller's target is published; no holder/session/UID is retained here.
+/// One launchable app the phone offers for pickers: its package and display name.
+class PhoneInstalledApp {
+  const PhoneInstalledApp({required this.package, required this.label});
+
+  final String package;
+  final String label;
+}
+
 class PhoneAppWait {
   const PhoneAppWait._(this.packageName);
 
@@ -1737,6 +1745,31 @@ class PhoneChannel {
   /// Whether this phone has its own island the task can show in (HyperOS 超级岛,
   /// ColorOS 流体云, MagicOS): `vendor`; and whether it does now (`shows`: the
   /// live activity is on and the system promotes it). False without the native side.
+  /// Launchable apps with display names, for searching apps by name. Empty without
+  /// the native side or on an older module.
+  Future<List<PhoneInstalledApp>> installedApps() async {
+    try {
+      final list = await _methods.invokeListMethod<Object?>('installedApps') ?? const [];
+      final out = <PhoneInstalledApp>[];
+      final seen = <String>{};
+      for (final raw in list) {
+        if (raw is! Map) continue;
+        final package = raw['package'];
+        if (package is! String || package.isEmpty || !seen.add(package)) continue;
+        final label = raw['label'];
+        out.add(PhoneInstalledApp(
+          package: package,
+          label: label is String && label.trim().isNotEmpty ? label.trim() : package,
+        ));
+      }
+      return out;
+    } on MissingPluginException {
+      return const [];
+    } on PlatformException {
+      return const [];
+    }
+  }
+
   /// Installed apps' names and icons (PNG) by package; apps not installed are left out.
   Future<Map<String, ({String label, Uint8List icon})>> appInfo(List<String> packages) async {
     if (packages.isEmpty) return const {};

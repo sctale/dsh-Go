@@ -204,6 +204,13 @@ class FakePhoneNative {
   Future<bool> Function()? onRetryInterruption;
   Future<bool> Function(int)? onRetryCleanup;
 
+  /// Launchable apps native returns for the app picker.
+  List<Map<String, Object?>> installedApps = [
+    {'package': 'com.taobao.taobao', 'label': '淘宝'},
+    {'package': 'com.tencent.mm', 'label': '微信'},
+    {'package': 'com.eg.android.AlipayGphone', 'label': '支付宝'},
+  ];
+
   /// The 悬浮条 settings as the native side keeps them.
   Map<String, Object?> overlay = {'idleOpacity': 0.7, 'autoCollapse': false};
 
@@ -350,6 +357,8 @@ class FakePhoneNative {
         return accept;
       case 'actionLog':
         return log;
+      case 'installedApps':
+        return installedApps;
       case 'overlayPrefs':
         return overlay;
       case 'setOverlayPrefs':

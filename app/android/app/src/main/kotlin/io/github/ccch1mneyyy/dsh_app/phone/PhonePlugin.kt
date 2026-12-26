@@ -629,6 +629,8 @@ class PhonePlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
             "systemIsland" -> async(result) { LiveActivity.islandSupport(appContext) }
             // {packages}: each installed app's name and icon (PNG, 96 px, unmasked) for the skills page; missing apps are left out.
             "appInfo" -> async(result) { PhoneAppInfo.read(appContext, call.argument<List<String>>("packages").orEmpty()) }
+            // {package, label}: launchable apps for the app-rule picker (search by name instead of typing a package).
+            "installedApps" -> async(result) { PhoneAppInfo.launchable(appContext) }
             // {sessionId, text}: what DSH last said in the conversation driving the phone, for the island's card; null text forgets it.
             "setPhoneThought" -> {
                 val session = call.argument<String>("sessionId")?.takeIf { it.length in 1..200 }

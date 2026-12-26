@@ -19891,7 +19891,7 @@ class L10nKo extends L10n {
   String get phoneAppRulesAdd => '앱 추가';
 
   @override
-  String get phoneAppRulesAddHint => '패키지 이름으로 추가';
+  String get phoneAppRulesAddHint => '앱 이름으로 검색해 추가';
 
   @override
   String get phoneSensitiveActionsNote => '비밀번호, 인증 코드, 결제, 시스템 설정은 직접 처리해요';
@@ -19907,6 +19907,15 @@ class L10nKo extends L10n {
 
   @override
   String get phoneAppRulesPackageHint => '\'설정 → 앱 → 앱 정보\'에서 확인할 수 있어요';
+
+  @override
+  String get phoneAppRulesSearch => '앱 검색';
+
+  @override
+  String get phoneAppRulesSearchHint => '앱 이름 또는 패키지명 입력';
+
+  @override
+  String get phoneAppRulesSearchEmpty => '일치하는 앱이 없어요. 전체 패키지명을 직접 입력할 수 있어요';
 
   @override
   String get phoneAlwaysAllowTitle => '항상 허용';

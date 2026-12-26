@@ -157,6 +157,23 @@ void main() {
       expect(find.text('还没有允许的应用'), findsOneWidget);
     });
 
+    testWidgets('adds an app by searching its name', (tester) async {
+      final native = FakePhoneNative(
+        policies: {...defaultPolicies(), 'alwaysAllowEnabled': true, 'alwaysAllowPackages': []},
+      );
+      final h = await pumpPhone(tester, const PhoneAlwaysAllowPage(), native: native);
+      await tester.tap(find.text('添加应用'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('app-picker-search')), '微信');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('pick-app-com.tencent.mm')));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, '添加'));
+      await tester.pumpAndSettle();
+      final args = h.native!.callsOf('setPolicies').single.arguments as Map;
+      expect(args['alwaysAllowPackages'], ['com.tencent.mm']);
+    });
+
     testWidgets('an allowed app can be removed', (tester) async {
       final native = FakePhoneNative(
         policies: {

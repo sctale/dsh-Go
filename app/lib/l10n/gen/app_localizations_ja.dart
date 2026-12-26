@@ -19858,7 +19858,7 @@ class L10nJa extends L10n {
   String get phoneAppRulesAdd => 'アプリを追加';
 
   @override
-  String get phoneAppRulesAddHint => 'パッケージ名で追加';
+  String get phoneAppRulesAddHint => 'アプリ名で検索して追加';
 
   @override
   String get phoneSensitiveActionsNote => 'パスワード・認証コード・決済・システム設定はユーザーが行います';
@@ -19874,6 +19874,15 @@ class L10nJa extends L10n {
 
   @override
   String get phoneAppRulesPackageHint => '「設定 → アプリ → アプリ情報」で確認できます';
+
+  @override
+  String get phoneAppRulesSearch => 'アプリを検索';
+
+  @override
+  String get phoneAppRulesSearchHint => 'アプリ名またはパッケージ名を入力';
+
+  @override
+  String get phoneAppRulesSearchEmpty => '一致するアプリはありません。完全なパッケージ名を直接入力できます';
 
   @override
   String get phoneAlwaysAllowTitle => '常に許可';
