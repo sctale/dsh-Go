@@ -11,6 +11,7 @@ import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../update/update_config.dart' show dshOnlyAgents;
 import '../remote/agent_engine_bar.dart' show showAgentEngineSheet;
 import '../../l10n/l10n.dart';
 import '../../runtime/runtime_state.dart';
@@ -139,7 +140,8 @@ class NewChatOptions extends ConsumerWidget {
     final items = <Widget>[
       // Which engine the chat runs on, where this Host can run agents. Asked
       // of the connection, not the Host: looking for agents starts them.
-      if (ref.watch(agentBackendsConnectionProvider.select((c) => c?.client.canReachAgentBackends ?? false)))
+      if (!dshOnlyAgents &&
+          ref.watch(agentBackendsConnectionProvider.select((c) => c?.client.canReachAgentBackends ?? false)))
         item(
           const ValueKey('new-chat-engine'),
           AppIcons.engine,

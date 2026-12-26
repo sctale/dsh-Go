@@ -37,6 +37,7 @@ import '../../state/agent_known_state.dart';
 import '../../state/agent_live_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/model_channels_state.dart';
+import '../../update/update_config.dart' show dshOnlyAgents;
 import '../bots/bots_page.dart' show BotTag;
 import '../chat/agent/agent_mark.dart';
 import '../common/app_sheet.dart';
@@ -74,6 +75,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
   @override
   void initState() {
     super.initState();
+    if (dshOnlyAgents) return;
     Future.microtask(() {
       if (mounted) unawaited(ref.read(agentBackendsScanProvider.notifier).maybeRefresh());
     });
@@ -82,6 +84,7 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    if (dshOnlyAgents) return _dshOnlyAgentsPage(context, ref);
     final colors = DshColors.of(context);
     final connection = ref.watch(agentBackendsConnectionProvider);
     final snapshot = ref.watch(agentBackendsProvider);
@@ -385,6 +388,58 @@ class _AgentsPageState extends ConsumerState<AgentsPage> {
       child: page,
     );
   }
+}
+
+/// Community-fork builds keep only the built-in DSH engine: the Agent page
+/// becomes the DSH row and model channels, with no external-engine scanning.
+Widget _dshOnlyAgentsPage(BuildContext context, WidgetRef ref) {
+  final l10n = context.l10n;
+  void push(Route<void> route) => unawaited(Navigator.of(context).push(route));
+  final page = AppPage.list(
+    title: l10n.agentsTitle,
+    children: [
+      ListPageCard(
+        children: [
+          ListPageRow(
+            key: const ValueKey('agents-channels'),
+            leading: const AgentMark.icon(AppIcons.apiKey),
+            title: l10n.modelChannelsTitle,
+            subtitle: switch (ref.watch(modelChannelsProvider)) {
+              AsyncData(value: final all?) when all.channels.isNotEmpty =>
+                all.channels.map((channel) => channel.name).join('、'),
+              AsyncData(value: null) => l10n.modelChannelsUnsupported,
+              AsyncError() => l10n.modelChannelsLoadFailed,
+              _ => l10n.modelChannelsSubtitle,
+            },
+            onTap: () => push(ModelChannelsPage.route()),
+          ),
+        ],
+      ),
+      const SizedBox(height: 24),
+      ListPageCard(
+        children: [
+          ListPageRow(
+            key: const ValueKey('agents-dsh-row'),
+            leading: const AgentMark.dsh(),
+            title: l10n.agentBackendDsh,
+            subtitle: l10n.agentBackendDshSubtitle,
+            badge: isDesktop ? _DesktopInUseBadge(l10n.agentsInUse) : BotTag(l10n.agentsInUse),
+            chevron: true,
+            onTap: () => push(MaterialPageRoute<void>(builder: (_) => const ProvidersPage())),
+          ),
+        ],
+      ),
+    ],
+  );
+  if (!isDesktop) return page;
+  final theme = Theme.of(context);
+  return Theme(
+    data: theme.copyWith(
+      hoverColor: desktopHoverFill(context),
+      highlightColor: desktopHoverFill(context, pressed: true),
+    ),
+    child: page,
+  );
 }
 
 /// Sentinel differentiating "picked follow-last-used (null)" from sheet dismissal.

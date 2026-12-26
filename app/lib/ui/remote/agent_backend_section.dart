@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../state/agent_backend_state.dart';
 import '../../state/agent_install_state.dart';
 import '../../state/agent_known_state.dart';
+import '../../update/update_config.dart' show dshOnlyAgents;
 import '../chat/agent/agent_mark.dart';
 import '../common/app_sheet.dart';
 import '../common/sheet_title_bar.dart';
@@ -33,6 +34,22 @@ class AgentBackendSection extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (dshOnlyAgents) {
+      return SheetGroup(
+        title: title ? l10n.agentBackendGroup : null,
+        margin: const EdgeInsets.fromLTRB(SheetTitleBar.inset, 0, SheetTitleBar.inset, 12),
+        children: [
+          _row(
+            context,
+            leading: const AgentMark.dsh(),
+            title: l10n.agentBackendDsh,
+            subtitle: l10n.agentBackendDshSubtitle,
+            selected: true,
+            onTap: () => _choose(context, ref, null),
+          ),
+        ],
+      );
+    }
     final snapshot = ref.watch(agentBackendsProvider);
     if (snapshot case AsyncData(value: null)) return const SizedBox.shrink();
     final choice = ref.watch(agentBackendChoiceProvider);

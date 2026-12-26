@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  A mobile client for DeepSeek Harness across <b>Android · iOS · HarmonyOS</b> (<a href="docs/guide/README.md">user guide</a> · <a href="docs/architecture.md">architecture</a>).
+  A mobile client for DeepSeek Harness across <b>Android · iOS · HarmonyOS</b> (<a href="docs/guide/README.md">user guide</a> · <a href="docs/architecture.md">architecture</a>).<br>
+  <b>This community fork keeps only the built-in DSH engine; external agent backends are not offered.</b>
 </p>
 
 <p align="center">

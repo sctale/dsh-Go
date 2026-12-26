@@ -17,6 +17,7 @@ import '../../l10n/l10n.dart';
 import '../../state/agent_backend_state.dart';
 import '../../state/agent_known_state.dart';
 import '../../state/agent_live_state.dart';
+import '../../update/update_config.dart' show dshOnlyAgents;
 import '../chat/agent/agent_mark.dart';
 import '../common/app_sheet.dart';
 import '../common/pressable.dart';
@@ -44,6 +45,37 @@ class AgentEngineBar extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
+    if (dshOnlyAgents) {
+      void push(Route<void> route) {
+        unawaited(Navigator.of(context).push(route));
+        onLeave();
+      }
+      return Padding(
+        padding: padding,
+        child: Row(
+          children: [
+            Expanded(
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: _EngineCapsule(
+                  id: 'dsh',
+                  label: l10n.agentBackendDsh,
+                  selected: true,
+                  onTap: () {},
+                ),
+              ),
+            ),
+            IconButton(
+              tooltip: l10n.agentsManage,
+              visualDensity: VisualDensity.compact,
+              color: DshColors.of(context).textTertiary,
+              icon: const Icon(AppIcons.configure, size: 18),
+              onPressed: () => push(AgentsPage.route()),
+            ),
+          ],
+        ),
+      );
+    }
     final choice = ref.watch(agentBackendChoiceProvider);
     final agents = ref.watch(knownAgentsProvider);
     final hasNativeDsh = ref.watch(activeHostHasNativeDshProvider);

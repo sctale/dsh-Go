@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  基于 DeepSeek Harness 的社区客户端，也支持接入其他编码 Agent，覆盖 <b>Android · iOS · 鸿蒙 · Windows · macOS · Linux</b>（<a href="docs/guide/README.md">使用指南</a> · <a href="docs/architecture.md">架构地图</a>）。
+  基于 DeepSeek Harness 的社区客户端，也支持接入其他编码 Agent，覆盖 <b>Android · iOS · 鸿蒙 · Windows · macOS · Linux</b>（<a href="docs/guide/README.md">使用指南</a> · <a href="docs/architecture.md">架构地图</a>）。<br>
+  <b>本社区分支只保留内置 DSH 引擎，不提供外部 Agent 后端切换。</b>
 </p>
 
 <p align="center">

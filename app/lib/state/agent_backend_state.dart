@@ -10,6 +10,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../desktop/dsh_presence.dart';
 import '../l10n/l10n.dart';
+import '../update/update_config.dart' show dshOnlyAgents;
 import '../performance/performance_state.dart' show performanceProvider;
 import '../share_code/image_shrink.dart';
 import 'agent_backends_scan_state.dart';
@@ -48,6 +49,7 @@ class StartupAgentController extends Notifier<String?> {
 
   @override
   String? build() {
+    if (dshOnlyAgents) return null;
     final host = ref.watch(activeHostProvider);
     final key = keyFor(host);
     _key = key;
@@ -68,6 +70,10 @@ class StartupAgentController extends Notifier<String?> {
   }
 
   Future<void> set(String? startupId) async {
+    if (dshOnlyAgents) {
+      state = null;
+      return;
+    }
     ++_seq;
     final key = _key;
     final clean = (startupId == null || startupId.isEmpty) ? null : startupId;
@@ -116,7 +122,7 @@ class AgentBackendChoiceController extends Notifier<String?> {
 
   /// Resolves the engine to enter on launch from per-host startup and last-used prefs.
   static String? resolveInitialChoice({required String? startup, required String? lastUsed}) =>
-      startup == dshStartupAgentId ? null : (startup ?? lastUsed);
+      dshOnlyAgents ? null : (startup == dshStartupAgentId ? null : (startup ?? lastUsed));
 
   /// Preloads the startup host's startup/last-used preferences before `runApp()`
   /// so frame 1 enters the chosen engine directly without flashing DSH.
@@ -124,6 +130,7 @@ class AgentBackendChoiceController extends Notifier<String?> {
     _preloadedHosts.clear();
     _initialChoices.clear();
     _initialStartups.clear();
+    if (dshOnlyAgents) return;
     try {
       final prefs = await SharedPreferences.getInstance();
       final autoConnect = prefs.getBool(RemoteAutoConnectController.prefsKey) ?? true;
@@ -155,6 +162,7 @@ class AgentBackendChoiceController extends Notifier<String?> {
 
   @override
   String? build() {
+    if (dshOnlyAgents) return null;
     final host = ref.watch(activeHostProvider);
     final key = keyFor(host);
     final startupKey = StartupAgentController.keyFor(host);
@@ -205,6 +213,10 @@ class AgentBackendChoiceController extends Notifier<String?> {
   }
 
   Future<void> select(String? backendId) async {
+    if (dshOnlyAgents) {
+      state = null;
+      return;
+    }
     ++_seq;
     final key = _key;
     state = backendId;
@@ -273,6 +285,7 @@ final activeHostHasNativeDshProvider = Provider<bool>((ref) {
 /// agents-only SSH host that has no native DSH) and the Host either can run external
 /// agents or is still connecting (avoiding a cold-start DSH flash).
 final activeAgentBackendProvider = Provider<String?>((ref) {
+  if (dshOnlyAgents) return null;
   final choice = ref.watch(agentBackendChoiceProvider);
   final connection = ref.watch(agentBackendsConnectionProvider);
   if (choice != null) {

@@ -32,6 +32,11 @@ final forkReleasesPage = Uri.parse('https://github.com/$forkRepo/releases/latest
 /// offer, so they never point at the upstream repository's releases.
 const inAppUpdateEnabled = bool.fromEnvironment('DSH_SELF_UPDATE', defaultValue: true);
 
+/// This community fork keeps only the built-in DSH agent engine. Fork builds
+/// already pass `DSH_SELF_UPDATE=false`; they hide and disable every external
+/// agent engine's discovery, switching and management entry points.
+const dshOnlyAgents = !inAppUpdateEnabled;
+
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.
 final githubLatestApi = Uri.parse('https://api.github.com/repos/$updateRepo/releases/latest');
