@@ -21,6 +21,19 @@ dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin)
 | iOS 通道 | `python3 -B tooling/ios/test-channel-contract.py` |
 | 鸿蒙 | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` · `bash tooling/ohos/run-gates.sh --config <in.json> --out <dir>` |
 
+## 发布（本 fork 约定：改完直接发布，无需再问）
+
+用户已明确授权：**dsh-Go 每次改动完成并验证后直接发布，不再逐次询问**（2026-12-26 起；仅限本仓库，其它项目仍需先确认）。每次发布按序执行：
+
+1. 按改动升版本号（`app/pubspec.yaml` 与 `app/lib/state/app_info.dart` 默认值一致；同步 `docs/guide/README.md`、`docs/guide/harmony/README.md` 版本行并跑 `python3 app/tool/guide_sync.py`），在 `specs/` 记本轮 SPEC，跑 `flutter analyze`、受影响测试与门禁。
+2. 本地提交用 `git -c user.name=sctale -c user.email=18475722+sctale@users.noreply.github.com commit`（只列明确路径，禁 `git add .`/`-A`），push `main` 与 tag `v<版本>` 到 `origin`（`sctale/dsh-Go`）。
+3. 构建 Android arm64 release：`--dart-define=DSH_APP_VERSION=<版本>+<build-number>`、**`--dart-define=DSH_SELF_UPDATE=false`**；产物放项目根 `dsh-go-v<版本>-arm64.apk`；校验 `python -I tooling/check_apk_jni.py`、aapt2 的 versionName/ABI、apksigner v2、SHA-256。
+4. `gh release create v<版本>` 上传 APK 并写说明（注明 debug 签名、与上一版同证书、关闭应用内自更新），回读 `publishedAt` 与资产信息。
+5. 按 `sctale-workshop-publish` 同步 `D:\V-Coding\sctale-workshop`：更新 `site-data.js` 的 `dsh-go` 条目与 `specs/` 记录，`sync-dist.sh`、`verify-site.mjs`（`ghfast.top` 本机不可达为已知，保留两条镜像）；Qoder Sites `prepare_site`/`publish_site`/`get_publish_status`/`show_publish_confirmation`，并验收线上首页 200、线上 `site-data.js` 的版本与新直链。
+6. 回填 SPEC/review 的发布记录；最终回复给公开地址与 `deliveryMarkdown`（原样单独一行）。
+
+改品牌名、更换签名密钥等非日常发布决策仍先问用户；发布过程失败或未验证项照常如实报告。
+
 ## 硬红线
 
 - **禁外部 PR（最高）**：不收/不合外部 PR，关闭并引导开 Issue（`.github/workflows/pr-gate.yml`）；未要求不建 PR。
