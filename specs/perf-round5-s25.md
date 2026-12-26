@@ -58,7 +58,15 @@
       stream_motion / code_stream_highlight / markdown_blocks / turn_settle / agent_stop_button /
       agent_permissions_state → 101 通过。
 - [x] `flutter analyze --no-pub` 无问题（355.1s）。
-- [ ] arm64 release 2.4.2 构建、校验与发布（GitHub Release + SCTale 工坊 + 线上验收）。
+- [x] arm64 release 2.4.2 构建、校验与发布：
+      - 本地提交 `948a3623a` push `main`，tag `v2.4.2`；
+      - GitHub Release v2.4.2：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.2`，资产 `dsh-go-v2.4.2-arm64.apk`
+        （287,939,784 字节 = 274.6 MB，digest `sha256:d38ada7d…c543bd93`），`publishedAt 2026-12-26T11:09:55Z`；
+      - 工坊 `site-data.js` 升 2.4.2（SPEC `sctale-workshop/specs/2026-12-26-dsh-go-2.4.2.md`），`sync-dist.sh` /
+        `verify-site.mjs`（9 作品/dist/直链 200、gh-proxy.com 9/9；ghfast.top 本机已知不可达保留节点）；
+        Qoder Sites actionId `7fb23eb9-e5bf-4b2d-a7b2-8b5d5b93759a` → `published: true` / `publication_completed`；
+      - 线上验收：`/` 200，线上 `site-data.js` 的 `dsh-go` 为 `2.4.2 / 2026-12-26 / 2026-12-26T11:09:55Z / 274.6 MB /
+        .../v2.4.2/dsh-go-v2.4.2-arm64.apk / releases/tag/v2.4.2`，notes 为 2.4.2 内容。
 
 ## 验证记录
 
