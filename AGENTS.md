@@ -21,6 +21,12 @@ dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin)
 | iOS 通道 | `python3 -B tooling/ios/test-channel-contract.py` |
 | 鸿蒙 | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` · `bash tooling/ohos/run-gates.sh --config <in.json> --out <dir>` |
 
+## 上游基线与跟进（重要）
+
+- 本 fork 基于上游 [`ccch1mneyyy/dsh-Go`](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（commit `da15c4d81`）定制；`upstream` remote 已指向上游。本地 `2.4.x` 是本 fork 自己的版本线，不代表上游版本。
+- **上游发布重要新功能 / 修复时，要评估是否跟进**：先 `git fetch upstream --tags`，对照 `da15c4d81..upstream/main`（或上游新 tag）的提交与 Release 说明，梳理收益、与本地定制的冲突和迁移成本，向用户给出「跟进 / 部分移植 / 暂不跟进」的评估结论后再动手；不要静默合并上游改动。
+- 确认跟进后，快进 `origin/main` 再建隔离分支合并或 cherry-pick 上游提交，保留本地定制（默认精简去花哨、关闭应用内自更新与默认关统计/桌宠、只保留内置 DSH 引擎、朗读默认 Edge TTS 晓晓、S25 高刷优化、应用名单按名称搜索等），写 `specs/` SPEC 并走完整验证/发布流程；完成后把这里的基线版本与 commit 更新为新的上游 tag。
+
 ## 发布（本 fork 约定：改完直接发布，无需再问）
 
 用户已明确授权：**dsh-Go 每次改动完成并验证后直接发布，不再逐次询问**（2026-12-26 起；仅限本仓库，其它项目仍需先确认）。每次发布按序执行：
