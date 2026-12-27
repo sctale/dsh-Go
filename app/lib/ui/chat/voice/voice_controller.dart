@@ -17,6 +17,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../feel/feel.dart';
 import '../../../voice/live_words.dart';
+import '../../../voice/speech_polish.dart';
 import '../../../l10n/l10n.dart';
 import '../../../speech/voice_cloud.dart';
 import '../../../state/voice_settings.dart';
@@ -87,6 +88,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
     this._cloudLikely,
     this._signedIn,
     this._liveWords,
+    this._polisher,
     this.onRecognized,
     this.requiredProviderId,
     bool observeLifecycle = true,
@@ -152,6 +154,10 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
   final Future<LiveWords?> Function(void Function(String words) onWords)? _liveWords;
   LiveWords? _live;
 
+  /// The polish step for a just-finished transcript; null while polish is off
+  /// (or absent in tests). Read per delivery so a setting change applies at once.
+  final VoicePolisher? Function()? _polisher;
+
   /// Live words are in the draft, not yet replaced by the recording's text.
   bool _liveShown = false;
   VoiceCloud? _cloudRun;
@@ -194,6 +200,8 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
   int _anchorStart = 0;
   int _anchorEnd = 0;
   String _heard = '';
+  int _appliedStart = 0;
+  int _appliedEnd = 0;
 
   VoicePhase get phase => _phase;
   bool get active => _phase != VoicePhase.idle;
@@ -557,8 +565,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
         _say(VoiceMessage(appL10n.chatVoiceNotHeard));
         return;
       }
-      if (_apply(text, provisional: false)) onRecognized?.call();
-      _finish();
+      _deliver(text);
     } catch (error) {
       if (!_current(operation)) return;
       _finish();
@@ -666,8 +673,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
         _say(VoiceMessage(appL10n.chatVoiceNotHeard));
         return;
       }
-      if (_apply(transcript.text, provisional: false)) onRecognized?.call();
-      _finish();
+      _deliver(transcript.text);
     } catch (_) {
       if (!_current(operation)) return;
       _finish();
@@ -740,10 +746,10 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
     final heard = _heard;
     if (heard.trim().isEmpty) {
       _restoreDraft();
+      _finish();
     } else {
-      if (_apply(heard, provisional: false)) onRecognized?.call();
+      _deliver(heard);
     }
-    _finish();
     if (!VoiceError.noSpeech.contains(code) || heard.trim().isEmpty) _say(VoiceMessage(voiceErrorText(code)));
   }
 
@@ -776,9 +782,66 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
       _finish();
       _say(VoiceMessage(appL10n.chatVoiceNotHeard));
     } else {
-      if (_apply(text, provisional: false)) onRecognized?.call();
-      _finish();
+      _deliver(text);
     }
+  }
+
+  /// The final transcript: tidy (and hand to the model for polishing when on),
+  /// put into the draft once, end the listening state, then replace that
+  /// segment in place if a polished version arrives and the person has not
+  /// touched it.
+  void _deliver(String raw) {
+    final heard = raw.trim();
+    if (heard.isEmpty) {
+      _finish();
+      return;
+    }
+    final polisher = _polisher?.call();
+    final prepared = polisher == null ? heard : polisher.prepare(heard).trim();
+    if (prepared.isEmpty || !_apply(prepared, provisional: false)) {
+      _finish();
+      return;
+    }
+    onRecognized?.call();
+    final start = _appliedStart;
+    final end = _appliedEnd;
+    final draft = input.text;
+    final refine = polisher?.refine;
+    _finish();
+    if (refine != null) unawaited(_refinePolish(prepared, start, end, draft, refine));
+  }
+
+  Future<void> _refinePolish(
+    String text,
+    int start,
+    int end,
+    String draft,
+    Future<String?> Function(String text) refine,
+  ) async {
+    final generation = _operation;
+    String? polished;
+    try {
+      polished = await refine(text);
+    } catch (_) {
+      return;
+    }
+    if (_disposed || _operation != generation) return;
+    final next = polished?.trim() ?? '';
+    if (next.isEmpty || next == text) return;
+    final value = input.value;
+    // Any edit (inside the segment or elsewhere) wins over a late polish.
+    if (value.text != draft || value.text.length < end || value.text.substring(start, end) != text) return;
+    final updated = value.text.replaceRange(start, end, next);
+    final delta = next.length - text.length;
+    int shift(int offset) => offset <= start ? offset : offset >= end ? offset + delta : start + next.length;
+    final selection = value.selection.isValid
+        ? TextSelection(
+            baseOffset: shift(value.selection.baseOffset),
+            extentOffset: shift(value.selection.extentOffset),
+            affinity: value.selection.affinity,
+          )
+        : TextSelection.collapsed(offset: end + delta);
+    input.value = TextEditingValue(text: updated, selection: selection, composing: TextRange.empty);
   }
 
   /// Puts [heard] at the anchor of the starting draft.
@@ -794,6 +857,8 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
     final trail = spoken.isNotEmpty && _needsSpace(spoken, after) ? ' ' : '';
     final inserted = '$lead$spoken$trail';
     final caret = _anchorStart + inserted.length;
+    _appliedStart = _anchorStart + lead.length;
+    _appliedEnd = _appliedStart + spoken.length;
     final next = TextEditingValue(
       text: '$before$inserted$after',
       selection: TextSelection.collapsed(offset: caret - trail.length),

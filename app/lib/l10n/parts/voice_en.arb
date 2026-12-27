@@ -41,6 +41,21 @@
   },
   "voiceSettingsFailed": "Couldn’t read speech settings. Try again.",
   "voiceModeSection": "Recognition",
+  "voicePolishSection": "Voice input polish",
+  "voicePolishTitle": "Polish recognized speech",
+  "voicePolishHint": "Tidies spoken pauses, repetitions and punctuation after transcription, and corrects terms from your hotwords",
+  "voicePolishFooter": "Polish sends the transcript to the current model once (DeepSeek API key or an OpenAI-compatible custom provider); without a usable model only the local tidy runs. Nothing is sent when this is off.",
+  "voiceHotwordsTitle": "Hotwords",
+  "voiceHotwordsHint": "Correct spellings for product names, projects and people; used when polish is on",
+  "voiceHotwordsCount": "{count} words",
+  "@voiceHotwordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceHotwordsSheetHint": "One per line or comma-separated; e.g. DSH Go, TapArena",
   "voiceModelSection": "Voice model",
   "voiceModelFooter": "Once downloaded, Chinese, English, Cantonese, Japanese and Korean are recognized on the phone; recordings stay on it.",
   "voiceModelWaiting": "Available once the engine is running",

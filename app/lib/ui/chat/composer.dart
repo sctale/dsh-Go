@@ -626,8 +626,12 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             final dictating = phase == VoicePhase.listening || phase == VoicePhase.transcribing;
             final empty = _draftEmpty.value && !widget.hasAttachments;
             final showStop = widget.running && empty && !dictating;
-            final micAvailable = !dictating && !showStop && !widget.busy && (voice?.available ?? false);
-            final showMic = micAvailable && empty;
+            final micReady = !dictating && !widget.busy && (voice?.available ?? false);
+            // Empty and idle: the send key itself is the mic. With a draft or
+            // while a reply runs: a mic key beside send/stop (Qoder-style),
+            // inserting at the caret without a long-press menu.
+            final showMic = !showStop && micReady && empty;
+            final extraMic = micReady && (!empty || showStop);
             final enabled =
                 !widget.busy && widget.connected && widget.sessionReady && (showStop || !empty || widget.sendWhenEmpty);
             final emptySend = empty && widget.sendWhenEmpty && !showStop && !showMic && !dictating;
@@ -668,7 +672,7 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
                 phase == VoicePhase.transcribing ||
                 phase == VoicePhase.starting;
             // Keep the same recognizer until release, even after partial text arrives.
-            final holdTarget = voice?.holding == true || (_draftEmpty.value && micAvailable && !keyBusy);
+            final holdTarget = voice?.holding == true || (_draftEmpty.value && showMic && !keyBusy);
 
             final leadingKey = leading == null
                 ? null
@@ -804,6 +808,20 @@ class _ComposerState extends State<Composer> with SingleTickerProviderStateMixin
             );
             final actions = <Widget>[
               accessorySlot,
+              if (extraMic) ...[
+                if (accessory == null) const SizedBox(width: _keyGap),
+                VoicePressTarget(
+                  onStart: () => _startVoice(hold: true),
+                  onEnd: (interrupted) => voice?.releaseHold(interrupted: interrupted),
+                  child: _SendButton(
+                    mode: _KeyMode.mic,
+                    busy: false,
+                    enabled: true,
+                    onTap: _startVoice,
+                  ),
+                ),
+                const SizedBox(width: _keyGap),
+              ],
               // Holding the mic talks, as holding the empty field does.
               VoicePressTarget(
                 onStart: voice?.holding == true || (mode == _KeyMode.mic && !keyBusy)

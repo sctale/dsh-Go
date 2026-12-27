@@ -70,7 +70,7 @@
     }
   },
   "speechLiveSystemFooter": "Live captions and barge-in run locally on HarmonyOS.\n\nText sent to AI still uses the recognizer above (cloud uploads audio).",
-  "speechLiveAbsentNote": "Shows words as you speak and reacts faster when you cut in. About {mb}, runs locally on your phone",
+  "speechLiveAbsentNote": "Shows dictated words live in voice input, live captions in calls and reacts faster when you cut in. About {mb}, runs locally on your phone",
   "@speechLiveAbsentNote": {
     "placeholders": {
       "mb": {
@@ -78,7 +78,7 @@
       }
     }
   },
-  "speechLiveReadyNote": "Using {mb}. Calls use it automatically",
+  "speechLiveReadyNote": "Using {mb}. Voice input and calls use it automatically",
   "@speechLiveReadyNote": {
     "placeholders": {
       "mb": {

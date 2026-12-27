@@ -34,6 +34,21 @@
   "voiceErrorUnknown": "음성 서비스 오류: {code}. 다른 인식 서비스를 선택해 주세요",
   "voiceSettingsFailed": "음성 설정을 불러오지 못했어요. 다시 시도해 주세요",
   "voiceModeSection": "인식 방식",
+  "voicePolishSection": "음성 입력 다듬기",
+  "voicePolishTitle": "음성 인식 문장 다듬기",
+  "voicePolishHint": "받아쓰기 후 말버릇·반복·군더더기를 지우고 문장 부호를 고치며, 자주 쓰는 단어로 고유 명사를 바로잡아요",
+  "voicePolishFooter": "다듬기는 받아쓴 글을 현재 모델(DeepSeek API 키 또는 OpenAI 호환 사용자 채널)로 한 번 보내 짧게 정리해요. 모델을 쓸 수 없으면 기본 정리만 하고, 끄면 아무것도 보내지 않아요.",
+  "voiceHotwordsTitle": "자주 쓰는 단어",
+  "voiceHotwordsHint": "제품명·프로젝트명·인명의 올바른 표기. 다듬을 때 이대로 교정해요",
+  "voiceHotwordsCount": "{count}개",
+  "@voiceHotwordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceHotwordsSheetHint": "한 줄에 하나 또는 쉼표로 구분; 예: DSH Go, TapArena",
   "voiceModelSection": "음성 모델",
   "voiceModelFooter": "다운로드하면 한국어, 중국어, 영어, 광둥어, 일본어를 기기에서 직접 인식하며 녹음이 외부로 나가지 않아요.",
   "voiceModelWaiting": "엔진이 시작되면 다운로드할 수 있어요",

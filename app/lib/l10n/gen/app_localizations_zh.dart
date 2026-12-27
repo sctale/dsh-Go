@@ -29789,12 +29789,12 @@ class L10nZh extends L10n {
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return '下载后支持通话边说边出字、插话打断更灵敏。约 $mb，纯本地运行';
+    return '下载后支持语音输入实时上屏、通话边说边出字、插话打断更灵敏。约 $mb，纯本地运行';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return '已占用 $mb，通话时自动使用';
+    return '已占用 $mb，语音输入和通话时自动使用';
   }
 
   @override
@@ -37994,6 +37994,33 @@ class L10nZh extends L10n {
 
   @override
   String get voiceModeSection => '识别方式';
+
+  @override
+  String get voicePolishSection => '语音输入润色';
+
+  @override
+  String get voicePolishTitle => '语音识别润色';
+
+  @override
+  String get voicePolishHint => '转写后自动去掉口语停顿、重复，补全标点并按常用词纠正专有名词';
+
+  @override
+  String get voicePolishFooter =>
+      '润色会把转写文字发给当前模型（DeepSeek API Key 或 OpenAI 兼容的自定义渠道）做一次简短整理；模型不可用时只做基础整理（去口头禅、重复与多余标点），关闭后不发送。';
+
+  @override
+  String get voiceHotwordsTitle => '常用词';
+
+  @override
+  String get voiceHotwordsHint => '专有名词、项目名、人名的正确写法；开启润色时按这里纠正';
+
+  @override
+  String voiceHotwordsCount(int count) {
+    return '$count 项';
+  }
+
+  @override
+  String get voiceHotwordsSheetHint => '每行一个，也可用逗号分隔；例如：DSH Go、TapArena、星岛小队';
 
   @override
   String get voiceModelSection => '语音模型';

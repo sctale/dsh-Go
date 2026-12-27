@@ -54512,13 +54512,13 @@ abstract class L10n {
   /// No description provided for @speechLiveAbsentNote.
   ///
   /// In zh, this message translates to:
-  /// **'下载后支持通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行'**
+  /// **'下载后支持语音输入实时上屏、通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行'**
   String speechLiveAbsentNote(String mb);
 
   /// No description provided for @speechLiveReadyNote.
   ///
   /// In zh, this message translates to:
-  /// **'已占用 {mb}，通话时自动使用'**
+  /// **'已占用 {mb}，语音输入和通话时自动使用'**
   String speechLiveReadyNote(String mb);
 
   /// No description provided for @speechLiveBlocked.
@@ -69048,6 +69048,54 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'识别方式'**
   String get voiceModeSection;
+
+  /// No description provided for @voicePolishSection.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音输入润色'**
+  String get voicePolishSection;
+
+  /// No description provided for @voicePolishTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'语音识别润色'**
+  String get voicePolishTitle;
+
+  /// No description provided for @voicePolishHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'转写后自动去掉口语停顿、重复，补全标点并按常用词纠正专有名词'**
+  String get voicePolishHint;
+
+  /// No description provided for @voicePolishFooter.
+  ///
+  /// In zh, this message translates to:
+  /// **'润色会把转写文字发给当前模型（DeepSeek API Key 或 OpenAI 兼容的自定义渠道）做一次简短整理；模型不可用时只做基础整理（去口头禅、重复与多余标点），关闭后不发送。'**
+  String get voicePolishFooter;
+
+  /// No description provided for @voiceHotwordsTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'常用词'**
+  String get voiceHotwordsTitle;
+
+  /// No description provided for @voiceHotwordsHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'专有名词、项目名、人名的正确写法；开启润色时按这里纠正'**
+  String get voiceHotwordsHint;
+
+  /// No description provided for @voiceHotwordsCount.
+  ///
+  /// In zh, this message translates to:
+  /// **'{count} 项'**
+  String voiceHotwordsCount(int count);
+
+  /// No description provided for @voiceHotwordsSheetHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'每行一个，也可用逗号分隔；例如：DSH Go、TapArena、星岛小队'**
+  String get voiceHotwordsSheetHint;
 
   /// No description provided for @voiceModelSection.
   ///

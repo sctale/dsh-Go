@@ -70,7 +70,7 @@
     }
   },
   "speechLiveSystemFooter": "实时字幕和插话判断由鸿蒙系统本地完成。\n\n发给 AI 的文字仍用上方所选方式，选云端时会上传录音。",
-  "speechLiveAbsentNote": "下载后支持通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行",
+  "speechLiveAbsentNote": "下载后支持语音输入实时上屏、通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行",
   "@speechLiveAbsentNote": {
     "placeholders": {
       "mb": {
@@ -78,7 +78,7 @@
       }
     }
   },
-  "speechLiveReadyNote": "已占用 {mb}，通话时自动使用",
+  "speechLiveReadyNote": "已占用 {mb}，语音输入和通话时自动使用",
   "@speechLiveReadyNote": {
     "placeholders": {
       "mb": {

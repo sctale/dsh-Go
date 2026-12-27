@@ -14,11 +14,14 @@ import '../../../state/hosts_state.dart' show HostKind, activeHostProvider;
 import '../../../state/streaming_asr_state.dart';
 import '../../../state/streaming_pcm_state.dart';
 import '../../../state/voice_model_state.dart';
+import '../../../state/voice_input_settings.dart';
+import '../../../state/voice_polish.dart';
 import '../../../state/voice_settings.dart';
 import '../../../state/voice_state.dart';
 import '../../../usage/usage_stats.dart';
 import '../../../voice/live_words.dart';
 import '../../../voice/live_words_model.dart';
+import '../../../voice/speech_polish.dart';
 import '../../../voice/streaming_pcm.dart';
 import 'voice_controller.dart';
 
@@ -62,10 +65,21 @@ VoiceInputController chatVoiceInput(WidgetRef ref, TextEditingController input, 
     // The capability probe is async and can finish after this page is gone.
     client: () => mounted() ? ref.read(passiveActiveConnectionProvider)?.client : null,
     inputOwner: () => mounted() ? ref.read(activeHostProvider) : null,
+    polisher: () {
+      final settings = ref.read(voiceInputSettingsProvider);
+      if (!settings.polish) return null;
+      final refine = ref.read(speechRefinerProvider);
+      return VoicePolisher(
+        prepare: (raw) => tidySpeech(raw, hotwords: settings.hotwords),
+        refine: (text) => refine(text, hotwords: settings.hotwords),
+      );
+    },
     onRecognized: () {
       if (mounted()) ref.read(usageStatsProvider.notifier).count(UsageCount.voice);
     },
   );
+  // Load the polish options with the page so a delivery reads them at once.
+  ref.read(voiceInputSettingsProvider);
   // A download or deletion changes capabilities without replacing the host.
   ref.listenManual(voiceModelProvider.select((s) => s.status == VoiceModelStatus.ready), (_, _) {
     if (mounted() && (ref.read(passiveActiveConnectionProvider)?.isLocal ?? false)) {

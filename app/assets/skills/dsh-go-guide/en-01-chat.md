@@ -28,7 +28,11 @@ Tap an image to view it full screen: pinch to zoom up to 8x, or double-tap to zo
 
 When the composer is empty, press and hold it or the microphone to speak. Lift your finger to stop recording. The transcript goes into the composer without being sent. If there’s already text, a long press still selects it.
 
-To dictate hands-free, tap the microphone, then tap Stop when you’re done. With a draft, hold Send to keep talking (while the AI works, choose **Keep talking** in the menu); the transcript is inserted at the cursor. Cancel to restore the draft.
+The microphone is always available: with an empty composer the send key is the microphone; with a draft, or while the AI is replying, a microphone key sits beside send/stop. Tap it to dictate and tap stop when done (the transcript inserts at the cursor), or hold it (or an empty composer) to talk and release to finish. Cancel restores the draft.
+
+With the **Streaming recognizer** downloaded under **Live captions** in Voice settings, dictated words appear in the composer as you speak (live text); the phone’s own recognizer also streams words as you speak.
+
+**Polish recognized speech** is on by default: after transcription it removes filler sounds, repetitions and doubled punctuation, then asks the current model (DeepSeek API key or an OpenAI-compatible custom provider) for one short clean-up and fixes terms from **Hotwords**. If no model is usable or it times out, the basic tidy stays; once you edit or send, a late result is ignored. Turn it off under **Voice input polish** in Voice settings, or edit **Hotwords** there. While on, the transcript is sent to the current model once; nothing is sent when off.
 
 When signed in to DeepSeek or using an API key, DeepSeek's recognizer is used by default (audio is sent to DeepSeek; you're told the first time); otherwise the voice model or the phone's service is used. If unavailable, **Change** on the notice opens Voice settings.
 

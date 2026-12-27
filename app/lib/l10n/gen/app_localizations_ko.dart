@@ -29938,12 +29938,12 @@ class L10nKo extends L10n {
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return '다운로드하면 통화 중 실시간 자막과 더 민감한 끼어들기 감지를 지원해요. 약 $mb, 기기에서 로컬 실행';
+    return '다운로드하면 음성 입력 실시간 표시와 통화 중 실시간 자막, 더 민감한 끼어들기 감지를 지원해요. 약 $mb, 기기에서 로컬 실행';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return '$mb 사용 중, 통화 시 자동으로 사용해요';
+    return '$mb 사용 중, 음성 입력과 통화 시 자동으로 사용해요';
   }
 
   @override
@@ -38166,6 +38166,33 @@ class L10nKo extends L10n {
 
   @override
   String get voiceModeSection => '인식 방식';
+
+  @override
+  String get voicePolishSection => '음성 입력 다듬기';
+
+  @override
+  String get voicePolishTitle => '음성 인식 문장 다듬기';
+
+  @override
+  String get voicePolishHint => '받아쓰기 후 말버릇·반복·군더더기를 지우고 문장 부호를 고치며, 자주 쓰는 단어로 고유 명사를 바로잡아요';
+
+  @override
+  String get voicePolishFooter =>
+      '다듬기는 받아쓴 글을 현재 모델(DeepSeek API 키 또는 OpenAI 호환 사용자 채널)로 한 번 보내 짧게 정리해요. 모델을 쓸 수 없으면 기본 정리만 하고, 끄면 아무것도 보내지 않아요.';
+
+  @override
+  String get voiceHotwordsTitle => '자주 쓰는 단어';
+
+  @override
+  String get voiceHotwordsHint => '제품명·프로젝트명·인명의 올바른 표기. 다듬을 때 이대로 교정해요';
+
+  @override
+  String voiceHotwordsCount(int count) {
+    return '$count개';
+  }
+
+  @override
+  String get voiceHotwordsSheetHint => '한 줄에 하나 또는 쉼표로 구분; 예: DSH Go, TapArena';
 
   @override
   String get voiceModelSection => '음성 모델';

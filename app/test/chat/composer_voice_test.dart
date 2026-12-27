@@ -14,6 +14,7 @@ import 'package:dsh_app/ui/chat/voice/voice_controller.dart';
 import 'package:dsh_app/ui/chat/voice/voice_widgets.dart';
 import 'package:dsh_app/ui/chat/widgets/attachments.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
+import 'package:dsh_app/voice/speech_polish.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -32,19 +33,24 @@ class _PendingPermission extends FakeVoiceBridge {
 }
 
 class _Rig {
-  _Rig({FakeVoiceBridge? bridge, this.client, this.modelReady = false}) : bridge = bridge ?? FakeVoiceBridge();
+  _Rig({FakeVoiceBridge? bridge, this.client, this.modelReady = false, this.polisher})
+    : bridge = bridge ?? FakeVoiceBridge();
 
   final FakeVoiceBridge bridge;
   final DshClient? client;
 
   /// The on-device voice model is downloaded (voice settings).
   final bool modelReady;
+
+  /// The polish step; null when off or not provided.
+  final VoicePolisher? Function()? polisher;
   final input = MentionTextController();
   late final voice = VoiceInputController(
     input: input,
     bridge: bridge,
     client: () => client,
     modelReady: () => modelReady,
+    polisher: polisher,
     observeLifecycle: false,
   );
   var sent = 0;
@@ -224,17 +230,18 @@ void main() {
     expect(rig.sent, 0);
   });
 
-  testWidgets('the mic and send share one key; dictation inserts at the caret', (tester) async {
+  testWidgets('the mic stays beside send with a draft and dictation inserts at the caret', (tester) async {
     final rig = _Rig();
     await rig.pump(tester);
     expect(_mic, findsOneWidget);
     expect(find.bySemanticsLabel('语音输入'), findsOneWidget);
     rig.input.value = const TextEditingValue(text: '今天见', selection: TextSelection.collapsed(offset: 2));
     await _settle(tester);
-    expect(_mic, findsNothing);
+    expect(_mic, findsOneWidget);
     expect(find.byIcon(AppIcons.send), findsOneWidget);
-    unawaited(rig.voice.start());
+    await tester.tap(_mic);
     await _settle(tester);
+    expect(rig.bridge.calls, ['permission', 'recognizer']);
     rig.bridge.emit(const VoiceFinal('下午'));
     await _settle(tester);
     expect(rig.input.text, '今天下午见');
@@ -242,6 +249,72 @@ void main() {
     expect(rig.sent, 0);
     await tester.tap(find.byIcon(AppIcons.send));
     expect(rig.sent, 1);
+  });
+
+  testWidgets('while the AI works the mic sits beside stop and inserts into the draft', (tester) async {
+    final rig = _Rig();
+    await rig.pump(tester, running: true);
+    expect(find.byIcon(AppIcons.stopGenerating), findsOneWidget);
+    expect(_mic, findsOneWidget);
+    await tester.tap(_mic);
+    await _settle(tester);
+    expect(rig.bridge.calls, ['permission', 'recognizer']);
+    rig.bridge.emit(const VoiceFinal('补充一句'));
+    await _settle(tester);
+    expect(rig.input.text, '补充一句');
+    expect(rig.sent, 0);
+  });
+
+  testWidgets('polish tidies the final text and replaces it in place once the model answers', (tester) async {
+    final refined = Completer<String?>();
+    final rig = _Rig(
+      polisher: () => VoicePolisher(prepare: (raw) => tidySpeech(raw), refine: (text) => refined.future),
+    );
+    await rig.pump(tester);
+    await tester.tap(_mic);
+    await _settle(tester);
+    rig.bridge.emit(const VoicePartial('嗯，帮我看看日志'));
+    await tester.pump();
+    rig.bridge.emit(const VoiceFinal('嗯，帮我看看日志'));
+    await _settle(tester);
+    expect(rig.input.text, '帮我看看日志');
+    expect(rig.voice.phase, VoicePhase.idle);
+    expect(rig.sent, 0);
+
+    refined.complete('帮我看看日志。');
+    await _settle(tester);
+    expect(rig.input.text, '帮我看看日志。');
+    expect(rig.input.selection, const TextSelection.collapsed(offset: '帮我看看日志。'.length));
+    expect(rig.sent, 0);
+  });
+
+  testWidgets('a late polish never overwrites what the person edited', (tester) async {
+    final refined = Completer<String?>();
+    final rig = _Rig(
+      polisher: () => VoicePolisher(prepare: (raw) => tidySpeech(raw), refine: (text) => refined.future),
+    );
+    await rig.pump(tester);
+    await tester.tap(_mic);
+    await _settle(tester);
+    rig.bridge.emit(const VoiceFinal('嗯，帮我看看日志'));
+    await _settle(tester);
+    expect(rig.input.text, '帮我看看日志');
+
+    const edited = '帮我看看日志，谢谢';
+    rig.input.value = const TextEditingValue(text: edited, selection: TextSelection.collapsed(offset: edited.length));
+    refined.complete('帮我看看日志。');
+    await _settle(tester);
+    expect(rig.input.text, edited);
+  });
+
+  testWidgets('with polish off the transcript is kept verbatim', (tester) async {
+    final rig = _Rig(polisher: () => null);
+    await rig.pump(tester);
+    await tester.tap(_mic);
+    await _settle(tester);
+    rig.bridge.emit(const VoiceFinal('嗯，先看一下'));
+    await _settle(tester);
+    expect(rig.input.text, '嗯，先看一下');
   });
 
   testWidgets('cancel in the expanding composer restores the draft and selection', (tester) async {

@@ -13,6 +13,7 @@ import '../../state/connection_state.dart';
 import '../../state/hosts_state.dart';
 import '../../state/streaming_asr_model_state.dart';
 import '../../state/streaming_asr_state.dart' show SystemAsrReadiness, ohosStreamingAsrReadyProvider;
+import '../../state/voice_input_settings.dart';
 import '../../state/voice_model_state.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
@@ -127,6 +128,18 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
     await store.update(saved.copyWith(on: on));
   }
 
+  Future<void> _editHotwords() async {
+    final store = ref.read(voiceInputSettingsProvider.notifier);
+    final saved = await store.ready();
+    if (!mounted) return;
+    final edited = await showAppDialog<String>(
+      context: context,
+      builder: (_) => _HotwordsDialog(text: saved.hotwordsText),
+    );
+    if (edited == null || !mounted) return;
+    await store.setHotwords(edited);
+  }
+
   @override
   void initState() {
     super.initState();
@@ -159,6 +172,8 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
     final call = ref.watch(callSettingsProvider);
     final calls = ref.read(callSettingsProvider.notifier);
     final autoRead = ref.watch(speechVoiceSettingsProvider)?.on ?? false;
+    final inputPolish = ref.watch(voiceInputSettingsProvider);
+    final inputPolishStore = ref.read(voiceInputSettingsProvider.notifier);
     return AppPage.list(
       title: l10n.voiceSettingsTitle,
       children: [
@@ -224,6 +239,31 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
           ],
         ),
         if (!wordsForIos && selected == VoiceMode.cloud) const _CloudAsrForm(),
+        if (!wordsForIos)
+          SettingsSection(
+            title: l10n.voicePolishSection,
+            footer: Text(l10n.voicePolishFooter),
+            children: [
+              SettingsSwitchTile(
+                key: const ValueKey('voice-polish-switch'),
+                title: l10n.voicePolishTitle,
+                subtitle: l10n.voicePolishHint,
+                value: inputPolish.polish,
+                onChanged: (on) => unawaited(inputPolishStore.setPolish(on)),
+              ),
+              SettingsTile(
+                key: const ValueKey('voice-hotwords'),
+                title: l10n.voiceHotwordsTitle,
+                subtitle: l10n.voiceHotwordsHint,
+                value: Text(
+                  inputPolish.hotwords.isEmpty
+                      ? l10n.commonNotSet
+                      : l10n.voiceHotwordsCount(inputPolish.hotwords.length),
+                ),
+                onTap: () => unawaited(_editHotwords()),
+              ),
+            ],
+          ),
         if (remote)
           RemoteSpeechSettings(key: ObjectKey(host?.client), host: host)
         else if (!harmonyLocal && !wordsForIos)
@@ -297,6 +337,59 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
               onChanged: (on) => unawaited(calls.edit((saved) => saved.copyWith(background: on))),
             ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One line or comma per hotword; the controller lives as long as the dialog
+/// route (a pop can finish its exit animation after the result is delivered).
+class _HotwordsDialog extends StatefulWidget {
+  const _HotwordsDialog({required this.text});
+
+  final String text;
+
+  @override
+  State<_HotwordsDialog> createState() => _HotwordsDialogState();
+}
+
+class _HotwordsDialogState extends State<_HotwordsDialog> {
+  late final _controller = TextEditingController(text: widget.text);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return AlertDialog(
+      title: Text(l10n.voiceHotwordsTitle),
+      content: SizedBox(
+        width: double.maxFinite,
+        child: TextField(
+          key: const ValueKey('voice-hotwords-field'),
+          controller: _controller,
+          autofocus: true,
+          autocorrect: false,
+          minLines: 4,
+          maxLines: 8,
+          decoration: InputDecoration(
+            hintText: l10n.voiceHotwordsSheetHint,
+            helperText: l10n.voiceHotwordsHint,
+            helperMaxLines: 2,
+          ),
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(context), child: Text(l10n.commonCancel)),
+        FilledButton(
+          key: const ValueKey('voice-hotwords-save'),
+          onPressed: () => Navigator.pop(context, _controller.text),
+          child: Text(l10n.commonSave),
         ),
       ],
     );

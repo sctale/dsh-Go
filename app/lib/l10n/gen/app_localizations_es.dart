@@ -31621,12 +31621,12 @@ class L10nEs extends L10n {
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return 'Muestra texto al hablar y reacciona más rápido si interrumpes. Aprox. $mb, 100 % local';
+    return 'Muestra el dictado en vivo en la entrada de voz, subtítulos en llamadas y reacciona antes al interrumpir. Aprox. $mb, 100 % local';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return 'Ocupa $mb. Se usa automáticamente en llamadas';
+    return 'Ocupa $mb. Se usa automáticamente en voz y llamadas';
   }
 
   @override
@@ -40520,6 +40520,34 @@ class L10nEs extends L10n {
 
   @override
   String get voiceModeSection => 'Reconocimiento';
+
+  @override
+  String get voicePolishSection => 'Pulido de voz';
+
+  @override
+  String get voicePolishTitle => 'Pulir el texto reconocido';
+
+  @override
+  String get voicePolishHint =>
+      'Limpia pausas, repeticiones y puntuación tras la transcripción y corrige términos con tus palabras clave';
+
+  @override
+  String get voicePolishFooter =>
+      'El pulido envía la transcripción una vez al modelo actual (clave API de DeepSeek o un proveedor personalizado compatible con OpenAI); sin un modelo disponible solo se hace la limpieza básica. Si está desactivado, no se envía nada.';
+
+  @override
+  String get voiceHotwordsTitle => 'Palabras clave';
+
+  @override
+  String get voiceHotwordsHint => 'Ortografía correcta de productos, proyectos y personas; se usa al pulir';
+
+  @override
+  String voiceHotwordsCount(int count) {
+    return '$count palabras';
+  }
+
+  @override
+  String get voiceHotwordsSheetHint => 'Una por línea o separadas por comas; p. ej. DSH Go, TapArena';
 
   @override
   String get voiceModelSection => 'Modelo de voz';

@@ -32522,12 +32522,12 @@ class L10nRu extends L10n {
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return 'Показывает текст по мере речи и быстрее реагирует на перебивание. Около $mb, работает локально на телефоне';
+    return 'Показывает текст по мере диктовки при голосовом вводе, субтитры в звонках и быстрее реагирует на перебивание. Около $mb, работает локально на телефоне';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return 'Занимает $mb, используется в звонках автоматически';
+    return 'Занимает $mb, используется в голосовом вводе и звонках автоматически';
   }
 
   @override
@@ -41831,6 +41831,34 @@ class L10nRu extends L10n {
 
   @override
   String get voiceModeSection => 'Способ распознавания';
+
+  @override
+  String get voicePolishSection => 'Обработка голосового ввода';
+
+  @override
+  String get voicePolishTitle => 'Шлифовка распознанной речи';
+
+  @override
+  String get voicePolishHint =>
+      'Убирает оговорки, повторы и лишние паузы, исправляет пунктуацию и термины из списка слов';
+
+  @override
+  String get voicePolishFooter =>
+      'Для шлифовки расшифровка один раз отправляется текущей модели (API-ключ DeepSeek или совместимый пользовательский провайдер OpenAI); без модели выполняется только базовая чистка. При выключенной опции ничего не отправляется.';
+
+  @override
+  String get voiceHotwordsTitle => 'Словарь терминов';
+
+  @override
+  String get voiceHotwordsHint => 'Правильное написание названий, проектов и имён; используется при шлифовке';
+
+  @override
+  String voiceHotwordsCount(int count) {
+    return '$count слов';
+  }
+
+  @override
+  String get voiceHotwordsSheetHint => 'По одному в строке или через запятую; например: DSH Go, TapArena';
 
   @override
   String get voiceModelSection => 'Голосовая модель';

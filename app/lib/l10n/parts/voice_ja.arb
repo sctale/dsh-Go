@@ -34,6 +34,21 @@
   "voiceErrorUnknown": "音声サービスからエラー{code}が返されました。別の認識サービスをお試しください",
   "voiceSettingsFailed": "音声設定を読み込めませんでした。もう一度お試しください",
   "voiceModeSection": "認識方式",
+  "voicePolishSection": "音声入力の整形",
+  "voicePolishTitle": "音声認識の整形",
+  "voicePolishHint": "文字起こし後に口語の間延び・繰り返しを除き、句読点を整え、よく使う単語で固有名詞を修正します",
+  "voicePolishFooter": "整形は文字起こしを現在のモデル（DeepSeek API キーまたは OpenAI 互換のカスタムプロバイダー）に一度だけ送って行われます。使えるモデルがないときは基本整理のみです。オフにすると送信しません。",
+  "voiceHotwordsTitle": "よく使う単語",
+  "voiceHotwordsHint": "製品名・プロジェクト名・人名の正しい表記。整形時にこの表記へ直します",
+  "voiceHotwordsCount": "{count} 件",
+  "@voiceHotwordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceHotwordsSheetHint": "1 行に 1 つ、またはカンマ区切り。例：DSH Go、TapArena",
   "voiceModelSection": "音声モデル",
   "voiceModelFooter": "ダウンロードすると中国語・英語・広東語・日本語・韓国語を端末内で認識でき、録音は外へ送信されません。",
   "voiceModelWaiting": "エンジンの起動後にダウンロードできます",

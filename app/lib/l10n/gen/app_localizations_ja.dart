@@ -29886,12 +29886,12 @@ class L10nJa extends L10n {
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return 'ダウンロードすると通話中に話しながら文字が表示され、割り込み反応も速くなります。約$mb・完全ローカル動作';
+    return 'ダウンロードすると音声入力のリアルタイム表示、通話中の字幕、割り込み反応が使えます。約$mb・完全ローカル動作';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return '$mbを使用中・通話時に自動で利用されます';
+    return '$mbを使用中・音声入力と通話時に自動で利用されます';
   }
 
   @override
@@ -38107,6 +38107,33 @@ class L10nJa extends L10n {
 
   @override
   String get voiceModeSection => '認識方式';
+
+  @override
+  String get voicePolishSection => '音声入力の整形';
+
+  @override
+  String get voicePolishTitle => '音声認識の整形';
+
+  @override
+  String get voicePolishHint => '文字起こし後に口語の間延び・繰り返しを除き、句読点を整え、よく使う単語で固有名詞を修正します';
+
+  @override
+  String get voicePolishFooter =>
+      '整形は文字起こしを現在のモデル（DeepSeek API キーまたは OpenAI 互換のカスタムプロバイダー）に一度だけ送って行われます。使えるモデルがないときは基本整理のみです。オフにすると送信しません。';
+
+  @override
+  String get voiceHotwordsTitle => 'よく使う単語';
+
+  @override
+  String get voiceHotwordsHint => '製品名・プロジェクト名・人名の正しい表記。整形時にこの表記へ直します';
+
+  @override
+  String voiceHotwordsCount(int count) {
+    return '$count 件';
+  }
+
+  @override
+  String get voiceHotwordsSheetHint => '1 行に 1 つ、またはカンマ区切り。例：DSH Go、TapArena';
 
   @override
   String get voiceModelSection => '音声モデル';

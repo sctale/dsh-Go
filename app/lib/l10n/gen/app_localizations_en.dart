@@ -31238,12 +31238,12 @@ class L10nEn extends L10n {
 
   @override
   String speechLiveAbsentNote(String mb) {
-    return 'Shows words as you speak and reacts faster when you cut in. About $mb, runs locally on your phone';
+    return 'Shows dictated words live in voice input, live captions in calls and reacts faster when you cut in. About $mb, runs locally on your phone';
   }
 
   @override
   String speechLiveReadyNote(String mb) {
-    return 'Using $mb. Calls use it automatically';
+    return 'Using $mb. Voice input and calls use it automatically';
   }
 
   @override
@@ -39850,6 +39850,34 @@ class L10nEn extends L10n {
 
   @override
   String get voiceModeSection => 'Recognition';
+
+  @override
+  String get voicePolishSection => 'Voice input polish';
+
+  @override
+  String get voicePolishTitle => 'Polish recognized speech';
+
+  @override
+  String get voicePolishHint =>
+      'Tidies spoken pauses, repetitions and punctuation after transcription, and corrects terms from your hotwords';
+
+  @override
+  String get voicePolishFooter =>
+      'Polish sends the transcript to the current model once (DeepSeek API key or an OpenAI-compatible custom provider); without a usable model only the local tidy runs. Nothing is sent when this is off.';
+
+  @override
+  String get voiceHotwordsTitle => 'Hotwords';
+
+  @override
+  String get voiceHotwordsHint => 'Correct spellings for product names, projects and people; used when polish is on';
+
+  @override
+  String voiceHotwordsCount(int count) {
+    return '$count words';
+  }
+
+  @override
+  String get voiceHotwordsSheetHint => 'One per line or comma-separated; e.g. DSH Go, TapArena';
 
   @override
   String get voiceModelSection => 'Voice model';

@@ -34,6 +34,21 @@
   "voiceErrorUnknown": "El servicio de voz devolvió el error {code}. Prueba otro servicio de reconocimiento.",
   "voiceSettingsFailed": "No se pudo leer la configuración de voz. Inténtalo de nuevo.",
   "voiceModeSection": "Reconocimiento",
+  "voicePolishSection": "Pulido de voz",
+  "voicePolishTitle": "Pulir el texto reconocido",
+  "voicePolishHint": "Limpia pausas, repeticiones y puntuación tras la transcripción y corrige términos con tus palabras clave",
+  "voicePolishFooter": "El pulido envía la transcripción una vez al modelo actual (clave API de DeepSeek o un proveedor personalizado compatible con OpenAI); sin un modelo disponible solo se hace la limpieza básica. Si está desactivado, no se envía nada.",
+  "voiceHotwordsTitle": "Palabras clave",
+  "voiceHotwordsHint": "Ortografía correcta de productos, proyectos y personas; se usa al pulir",
+  "voiceHotwordsCount": "{count} palabras",
+  "@voiceHotwordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceHotwordsSheetHint": "Una por línea o separadas por comas; p. ej. DSH Go, TapArena",
   "voiceModelSection": "Modelo de voz",
   "voiceModelFooter": "Una vez descargado, reconoce chino, inglés, cantonés, japonés y coreano en tu teléfono; las grabaciones no salen del dispositivo.",
   "voiceModelWaiting": "Disponible al iniciar el motor",

@@ -18237,7 +18237,7 @@
     }
   },
   "speechLiveSystemFooter": "实时字幕和插话判断由鸿蒙系统本地完成。\n\n发给 AI 的文字仍用上方所选方式，选云端时会上传录音。",
-  "speechLiveAbsentNote": "下载后支持通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行",
+  "speechLiveAbsentNote": "下载后支持语音输入实时上屏、通话边说边出字、插话打断更灵敏。约 {mb}，纯本地运行",
   "@speechLiveAbsentNote": {
     "placeholders": {
       "mb": {
@@ -18245,7 +18245,7 @@
       }
     }
   },
-  "speechLiveReadyNote": "已占用 {mb}，通话时自动使用",
+  "speechLiveReadyNote": "已占用 {mb}，语音输入和通话时自动使用",
   "@speechLiveReadyNote": {
     "placeholders": {
       "mb": {
@@ -24219,6 +24219,21 @@
   },
   "voiceSettingsFailed": "没能读取语音设置，请重试",
   "voiceModeSection": "识别方式",
+  "voicePolishSection": "语音输入润色",
+  "voicePolishTitle": "语音识别润色",
+  "voicePolishHint": "转写后自动去掉口语停顿、重复，补全标点并按常用词纠正专有名词",
+  "voicePolishFooter": "润色会把转写文字发给当前模型（DeepSeek API Key 或 OpenAI 兼容的自定义渠道）做一次简短整理；模型不可用时只做基础整理（去口头禅、重复与多余标点），关闭后不发送。",
+  "voiceHotwordsTitle": "常用词",
+  "voiceHotwordsHint": "专有名词、项目名、人名的正确写法；开启润色时按这里纠正",
+  "voiceHotwordsCount": "{count} 项",
+  "@voiceHotwordsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceHotwordsSheetHint": "每行一个，也可用逗号分隔；例如：DSH Go、TapArena、星岛小队",
   "voiceModelSection": "语音模型",
   "voiceModelFooter": "下载后在手机上识别中文、英文、粤语、日语和韩语，录音不出手机。",
   "voiceModelWaiting": "引擎启动后可以下载",

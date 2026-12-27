@@ -5,6 +5,7 @@ import 'package:dsh_app/speech/speech_settings.dart';
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/streaming_asr_state.dart';
+import 'package:dsh_app/state/voice_input_settings.dart';
 import 'package:dsh_app/state/voice_settings.dart';
 import 'package:dsh_app/state/voice_state.dart';
 import 'package:dsh_app/ui/chat/voice/voice_bridge.dart';
@@ -300,6 +301,65 @@ void main() {
       await tester.pumpAndSettle();
       expect(container.read(speechVoiceSettingsProvider)?.on, isTrue);
       expect((await SharedPreferences.getInstance()).getBool('speech_voice_enabled'), isTrue);
+    });
+  });
+
+
+  group('语音输入润色', () {
+    Future<ProviderContainer> page(WidgetTester tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          const VoiceSettingsPage(),
+          overrides: [
+            operatingSystemProvider.overrideWithValue('android'),
+            activeHostProvider.overrideWith(() => FixedActiveHost(HostRef.local)),
+            hostsProvider.overrideWith(FixedHosts.new),
+            voiceBridgeProvider.overrideWithValue(
+              FakeVoiceBridge(caps: const VoiceCapabilities(recognizer: true, recorder: true, languages: [])),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(VoiceSettingsPage)));
+    }
+
+    testWidgets('polish is on by default, saves the switch and edits hotwords', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      for (final name in const ['dev.fluttercommunity.plus/connectivity_status', 'dsh/runtime/events']) {
+        final channel = MethodChannel(name);
+        messenger.setMockMethodCallHandler(channel, (call) async => null);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
+      final container = await page(tester);
+      final switchRow = find.byKey(const ValueKey('voice-polish-switch'));
+      if (switchRow.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(switchRow, 150, scrollable: find.byType(Scrollable).first);
+      }
+      unawaited(Scrollable.ensureVisible(tester.element(switchRow), alignment: 0.5));
+      await tester.pumpAndSettle();
+      expect(container.read(voiceInputSettingsProvider).polish, isTrue);
+
+      await tester.tap(switchRow);
+      await tester.pumpAndSettle();
+      expect(container.read(voiceInputSettingsProvider).polish, isFalse);
+      expect((await SharedPreferences.getInstance()).getBool(VoiceInputSettingsController.polishKey), isFalse);
+
+      final hotwords = find.byKey(const ValueKey('voice-hotwords'));
+      unawaited(Scrollable.ensureVisible(tester.element(hotwords), alignment: 0.5));
+      await tester.pumpAndSettle();
+      await tester.tap(hotwords);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('voice-hotwords-field')), 'DSH Go\nTapArena，DSH Go');
+      await tester.tap(find.byKey(const ValueKey('voice-hotwords-save')));
+      await tester.pumpAndSettle();
+      expect(container.read(voiceInputSettingsProvider).hotwords, ['DSH Go', 'TapArena']);
+      final row = find.byKey(const ValueKey('voice-hotwords'));
+      expect(find.descendant(of: row, matching: find.text('2 项')), findsOneWidget);
     });
   });
 
