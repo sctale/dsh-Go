@@ -17,7 +17,7 @@
   - `SettingsTile`（`voice-hotwords`）：常用词，显示项数/未设置，点击打开文本编辑弹层（`showTextSheet`，每行或逗号分隔，保存到本地偏好）；footer 说明润色会把转写文本发给当前模型一次、不可用时仅基础整理、关闭后不发送。
 - [x] 文案与说明：6 语言新增语音润色/常用词文案；更新流式识别模型文案（同时用于语音输入实时上屏）与指南（`01-chat.md`、`10-settings.md` 中英）。
 - [x] 测试：`speech_polish` 纯函数（tidy、hotwords、提示词、HTTP 请求与响应解析/失败/限长）；`voice_input_settings` 持久化；`composer_voice_test` 更新（有草稿麦克风常驻、运行中麦克风+停止键）与润色原位替换/编辑不覆盖测试；设置页控件测试；受影响旧测试。
-- [ ] 版本 2.4.9+1、门禁、analyze、受影响测试、arm64 release 构建校验、提交/推送/tag v2.4.9、GitHub Release 与工坊同步、线上验收、回填 SPEC/review。
+- [x] 版本 2.4.9+1、门禁、analyze、受影响测试、arm64 release 构建校验、提交/推送/tag v2.4.9、GitHub Release 与工坊同步、线上验收、回填 SPEC/review。
 
 ## 非目标
 
@@ -27,10 +27,27 @@
 ## 验收
 
 - [x] `flutter analyze --no-pub` 无问题；相关测试通过；门禁通过。
-- [ ] 版本 2.4.9+1；arm64 release 构建与校验；GitHub Release v2.4.9 与工坊线上验收。
+- [x] 版本 2.4.9+1；arm64 release 构建与校验；GitHub Release v2.4.9 与工坊线上验收。
 
 ## 验证记录
 
 - `flutter analyze --no-pub` → No issues found（298.2s）。
 - 测试：`speech_polish_test.dart`（基础整理/常用词/提示词与请求解析/失败回退）、`voice_input_settings_test.dart`（默认开启/持久化/常用词解析）、`composer_voice_test.dart`（常驻麦克风、运行中麦克风+停止键、润色原位替换、编辑不覆盖、关闭不润色）、`composer_geometry_test.dart`、`composer_rebuild_test.dart`、`voice_fallback_test.dart`、`voice_continuation_test.dart`、`voice_settings_test.dart`（含新开关与常用词弹窗）共 118 通过；仅 `composer_voice_test.dart` 的 2 项 golden 像素差异（本机 Windows 渲染与 Linux 基线不同，idle golden 在改动前即差异，需 Linux CI 更新基线）。
 - 门禁：`l10n_merge.py --check`（114 parts / 12014 keys）、`guide_sync.py --check`（40 files）、`check_docs_hygiene.py` 通过。
+- arm64 release（`build-name 2.4.9`、`build-number 12271918`、`DSH_APP_VERSION=2.4.9+12271918`、`DSH_SELF_UPDATE=false`，Gradle 372.0s）：
+  `D:\V-Coding\dsh-Go\dsh-go-v2.4.9-arm64.apk`（287,920,496 字节 = 274.6 MB，versionName 2.4.9，versionCode 12271918，
+  SHA256 `b61ca984cd0a6211b21422927d0b28855bb9ad115c7acf8e35c0a92e9ac61e13`）；`check_apk_jni.py` 通过、
+  aapt2 `arm64-v8a`、apksigner v2 通过（Android Debug 证书 SHA-256 `99bf40…`，与 2.4.0–2.4.8 同证书，可直接覆盖升级）。
+
+## 发布记录（2026-12-27）
+
+- 代码提交 `14e10847f`（51 files），push `main`，tag `v2.4.9`。
+- GitHub Release v2.4.9：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.9`，资产 `dsh-go-v2.4.9-arm64.apk`
+  （287,920,496 字节 = 274.6 MB，digest `sha256:b61ca984…ac61e13`），`publishedAt 2026-12-27T11:26:47Z`。
+- 工坊：`sctale-workshop/site-data.js` 的 `dsh-go` 条目升 2.4.9（SPEC `specs/2026-12-27-dsh-go-2.4.9.md`）；
+  `sync-dist.sh` 重建 dist；`verify-site.mjs` 9 个作品 / dist / 直接下载 200、gh-proxy.com 9/9 可用、ghfast.top
+  本机已知不可达保留节点；
+  Qoder Sites actionId `e3794a4a-3904-4ff2-91de-76a34c6349dd`（prepare pending → 同参重试 written → publish）
+  → `published: true` / `readiness: publication_completed` / `operation.state: succeeded`。
+- 线上验收：`/` 200；线上 `site-data.js` 的 `dsh-go` 已为 `2.4.9 / 2026-12-27 / 2026-12-27T11:26:47Z / 274.6 MB /
+  .../download/v2.4.9/dsh-go-v2.4.9-arm64.apk / releases/tag/v2.4.9`，notes 为 2.4.9 内容；GitHub 直链 200。
