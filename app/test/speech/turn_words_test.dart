@@ -19,4 +19,18 @@ void main() {
       expect(overWords(said), OverWords.speech, reason: said);
     }
   });
+
+  test('her own voice coming back is recognized as an echo, not the person', () {
+    const reply = '好的，我来详细说一说。你可以先打开设置，再看看网络连接是否正常。';
+    expect(looksLikeEcho('我来详细说一说', reply), isTrue);
+    expect(looksLikeEcho('你可以先打开设置', reply), isTrue);
+    expect(looksLikeEcho('再看看网络连接是否正常', reply), isTrue);
+    expect(looksLikeEcho('网络连接是否正常', reply), isTrue);
+    expect(looksLikeEcho('Detailed explanation', 'A detailed explanation of the settings.'), isTrue);
+    expect(looksLikeEcho('换个话题吧', reply), isFalse);
+    expect(looksLikeEcho('停车场在哪', reply), isFalse);
+    expect(looksLikeEcho('嗯嗯', reply), isFalse);
+    expect(looksLikeEcho('打开', reply), isFalse);
+    expect(looksLikeEcho('好的', '好的。'), isFalse);
+  });
 }

@@ -13,6 +13,7 @@ import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.github.ccch1mneyyy.dsh_app.nativemedia.ClipPlayer
+import io.github.ccch1mneyyy.dsh_app.speech.CallAudio
 import java.io.File
 import java.util.Locale
 
@@ -124,10 +125,12 @@ class CompanionVoicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val text = call.argument<String>("text") ?: return false
         engine.setSpeechRate((call.argument<Double>("rate") ?: 1.0).toFloat())
         engine.setPitch((call.argument<Double>("pitch") ?: 1.0).toFloat())
+        val attributes = if (CallAudio.active) CALL_SPEECH else SPEECH
+        engine.setAudioAttributes(attributes)
         val queue = if (call.argument<Boolean>("flush") == true) TextToSpeech.QUEUE_FLUSH else TextToSpeech.QUEUE_ADD
         if (queue == TextToSpeech.QUEUE_FLUSH) speaking.clear()
         // Others duck before her first word.
-        requestFocus()
+        requestFocus(attributes)
         if (engine.speak(text, queue, Bundle(), id) != TextToSpeech.SUCCESS) {
             if (speaking.isEmpty()) abandonFocus()
             return false
@@ -149,12 +152,17 @@ class CompanionVoicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
 
     private val release = Runnable { if (speaking.isEmpty()) abandonFocus() }
 
-    private fun requestFocus() {
+    private fun requestFocus(attributes: AudioAttributes) {
+        // A call holds voice-communication focus and routes its own audio.
+        if (attributes.usage == AudioAttributes.USAGE_VOICE_COMMUNICATION) {
+            abandonFocus()
+            return
+        }
         if (focus != null) return
         val am = audio ?: return
         lateinit var request: AudioFocusRequest
         request = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            .setAudioAttributes(SPEECH)
+            .setAudioAttributes(attributes)
             .setOnAudioFocusChangeListener { change ->
                 if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                     // A late event for an already-abandoned request leaves a newer line alone.
@@ -206,7 +214,8 @@ class CompanionVoicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         // The one before ends here; nothing more comes from it.
         playing?.let { send("stopped", it) }
         playing = id
-        return clips.play(file).also { if (!it) playing = null }
+        val attributes = if (CallAudio.active) CALL_SPEECH else SPEECH
+        return clips.play(file, attributes).also { if (!it) playing = null }
     }
 
     private fun send(type: String, id: String?, start: Int? = null, end: Int? = null) {
@@ -238,6 +247,12 @@ class CompanionVoicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         /** The same as an external voice's sentences (ClipPlayer): speech on the media volume. */
         private val SPEECH: AudioAttributes = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_MEDIA)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+            .build()
+
+        /** During a call: the voice-communication route the echo canceller references. */
+        private val CALL_SPEECH: AudioAttributes = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
             .build()
     }

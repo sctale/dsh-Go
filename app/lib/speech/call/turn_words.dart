@@ -43,3 +43,22 @@ OverWords overWords(String text) {
   }
   return OverWords.backchannel;
 }
+
+final _echoNoise = RegExp(r'[^\p{L}\p{N}]', unicode: true);
+
+/// Whether [said] (recognized) sounds like the microphone hearing [spoken]
+/// (what the app is reading aloud): most of its two-character pairs appear in
+/// [spoken], ignoring case, punctuation and spaces. Very short sounds and
+/// unrelated words are not echoes.
+bool looksLikeEcho(String said, String spoken) {
+  final a = said.toLowerCase().replaceAll(_echoNoise, '');
+  final b = spoken.toLowerCase().replaceAll(_echoNoise, '');
+  if (a.length < 4 || b.isEmpty) return false;
+  final grams = <String>{};
+  for (var i = 0; i + 1 < a.length; i++) {
+    grams.add(a.substring(i, i + 2));
+  }
+  if (grams.isEmpty) return false;
+  final hits = grams.where(b.contains).length;
+  return hits / grams.length >= 0.6;
+}

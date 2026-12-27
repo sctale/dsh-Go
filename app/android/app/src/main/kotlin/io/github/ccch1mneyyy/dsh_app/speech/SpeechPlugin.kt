@@ -255,6 +255,7 @@ class SpeechPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
             return "microphone"
         }
         capture = c
+        CallAudio.active = true
         callTitle = title
         keepScreenOn(true)
         syncPlaying()
@@ -367,6 +368,7 @@ class SpeechPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
 
     @Suppress("DEPRECATION")
     private fun endCall() {
+        CallAudio.active = false
         VoiceCallService.stop()
         abandonCallFocus()
         callTitle = null

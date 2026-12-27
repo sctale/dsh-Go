@@ -229,7 +229,10 @@ class VoiceCallController extends ChangeNotifier {
   /// words (not agreement) are enough: the person is taking the turn.
   void live(String text) {
     if (_phase == CallPhase.ended) return;
-    _live = text.trim();
+    final words = text.trim();
+    // Her own voice through the microphone: not the person speaking over her.
+    if (_over && looksLikeEcho(words, _reply)) return;
+    _live = words;
     if (_over && _live.runes.length >= 4 && overWords(_live) == OverWords.speech) _cutIn();
     notifyListeners();
   }
@@ -361,15 +364,15 @@ class VoiceCallController extends ChangeNotifier {
         final out = _out;
         if ((over || _phase == CallPhase.speaking) && out != null) {
           _over = true;
-          // The system voice cannot be turned down: she stops at once.
-          if (!out.canDuck) {
-            _cutIn();
-            return;
-          }
+          _overTimer?.cancel();
+          // A voice that can't be turned down (Edge TTS, the phone's voice, a
+          // service) can come back through the microphone as its own echo. A
+          // level trigger alone can't tell the person from that echo: wait for
+          // recognized words that aren't an echo before taking the turn.
+          if (!out.canDuck) return;
           // Over her voice: quieter (the native side already turned her down)
           // until what was said is known, or the person keeps talking.
           out.duck(true);
-          _overTimer?.cancel();
           // The chosen pause's extra quiet doesn't count as talking on: a short
           // 嗯嗯 still arrives as an utterance before this confirms.
           _overFor
@@ -452,6 +455,11 @@ class VoiceCallController extends ChangeNotifier {
       return;
     }
     if (_phase == CallPhase.ended || mine != _recognizing) return;
+    if (_over && looksLikeEcho(text, _reply)) {
+      // Her own voice coming back: nothing was said over her, she carries on.
+      _carryOn();
+      return;
+    }
     final taken = over ? overWords(text) : OverWords.speech;
     if (taken == OverWords.backchannel && _over) {
       _carryOn();
@@ -577,13 +585,7 @@ class VoiceCallController extends ChangeNotifier {
       if (!identical(_out, out) || _phase == CallPhase.ended) return;
       switch (event) {
         case SpeechOutStarted():
-          if (_over) {
-            if (!out.canDuck) {
-              _cutIn();
-              return;
-            }
-            out.duck(true);
-          }
+          if (_over && out.canDuck) out.duck(true);
           _voiced = true;
           _cueTimer?.cancel();
           if (_phase == CallPhase.thinking || _phase == CallPhase.listening) _set(CallPhase.speaking);
@@ -594,11 +596,17 @@ class VoiceCallController extends ChangeNotifier {
         case SpeechOutDone():
           _said = out.heard;
           _clearVoice(out);
+          // Her voice stopped (finished or skipped): an overlap no longer means
+          // anything, even when no utterance came back from it.
+          _overTimer?.cancel();
+          _over = false;
           if (_phase == CallPhase.speaking || (_phase == CallPhase.thinking && turn == _turn && _replyDone)) {
             _set(CallPhase.listening);
           }
         case SpeechOutFailed(:final error):
           _clearVoice(out);
+          _overTimer?.cancel();
+          _over = false;
           _voiced = false;
           _error = error;
           _errorListening = false;
@@ -732,6 +740,8 @@ class VoiceCallController extends ChangeNotifier {
     // Thinking may still be making out what was said: that reply stays quiet too.
     if (_phase == CallPhase.thinking) _hushed = _recognizing;
     _cueTimer?.cancel();
+    _overTimer?.cancel();
+    _over = false;
     _stopVoice();
     // The rest is there to read.
     _voiced = false;

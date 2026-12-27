@@ -40,15 +40,18 @@ class ClipPlayer(context: Context, private val listener: Listener) {
     val active get() = player != null
     var playing = false
         private set
+    private var audioAttributes: AudioAttributes = ATTRIBUTES
 
-    /** Starts [file] (already checked by [ClipPath]); false when it could not even be opened. */
-    fun play(file: File): Boolean {
+    /** Starts [file] (already checked by [ClipPath]); false when it could not even be opened.
+     * [attributes] overrides the media attributes (a call plays its voice as voice communication). */
+    fun play(file: File, attributes: AudioAttributes? = null): Boolean {
         release()
         val gen = ++generation
+        audioAttributes = attributes ?: ATTRIBUTES
         val p = MediaPlayer()
         player = p
         return try {
-            p.setAudioAttributes(ATTRIBUTES)
+            p.setAudioAttributes(audioAttributes)
             p.setOnPreparedListener {
                 if (gen != generation) return@setOnPreparedListener
                 prepared = true
@@ -125,12 +128,15 @@ class ClipPlayer(context: Context, private val listener: Listener) {
     }
 
     private fun requestFocus(): Boolean {
+        // A call already holds voice-communication focus; requesting another one would
+        // fight it, and the call's route is the one this clip should follow.
+        if (audioAttributes.usage == AudioAttributes.USAGE_VOICE_COMMUNICATION) return true
         val am = audio ?: return true
         // A focus event can outlive abandon/re-request. Bind both the listener identity
         // and its generation to this clip, rather than rebinding an old event to a new one.
         val gen = generation
         val request = focus ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-            .setAudioAttributes(ATTRIBUTES)
+            .setAudioAttributes(audioAttributes)
             .setOnAudioFocusChangeListener { change ->
                 if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
                     if (player != null) finish(gen) { listener.onStopped("interrupted") }

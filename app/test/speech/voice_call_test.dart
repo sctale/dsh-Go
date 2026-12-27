@@ -229,7 +229,7 @@ void main() {
     });
   }
 
-  test('a replacement that cannot duck yields to an ongoing interruption', () async {
+  test('a replacement that cannot duck keeps playing until real words take the turn', () async {
     var number = 0;
     final rig = await speaking(
       makeVoice: () => _OpeningVoice()..canDuck = number++ == 0,
@@ -240,11 +240,77 @@ void main() {
     rig.conversation.reply('新声音刚开始。');
     final replacement = rig.outs.last;
     replacement.emit(const SpeechOutStarted());
+    expect(replacement.stopped, isFalse, reason: 'cannot be turned down; waits for words');
+    expect(rig.call.phase, CallPhase.speaking);
+    expect(rig.conversation.interrupts, 0);
+
+    rig.cloud.text = '换个话题';
+    rig.audio.emit(Utterance(_Rig.second, const Duration(milliseconds: 600)));
+    await pumpEventQueue();
     expect(replacement.stopped, isTrue);
-    expect(rig.call.phase, CallPhase.hearing);
+    expect(rig.call.phase, CallPhase.thinking, reason: 'the person took the turn');
     expect(rig.conversation.interrupts, 1);
-    rig.conversation.reply('同一轮迟到的话。');
-    expect(rig.outs, hasLength(2));
+  });
+
+  test('a voice that cannot duck is not cut by its own echo', () async {
+    final rig = await speaking(
+      makeVoice: () => FakeOut()..canDuck = false,
+      confirmAfter: const Duration(milliseconds: 40),
+    );
+    addTearDown(rig.call.dispose);
+    rig.audio.emit(const SpeechStart(over: true));
+    // No timed cut for a voice that cannot be turned down.
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    expect(rig.outs.single.ducks, isEmpty);
+    expect(rig.outs.single.stopped, isFalse);
+    expect(rig.call.phase, CallPhase.speaking);
+
+    rig.cloud.text = '我来详细说一说';
+    rig.audio.emit(Utterance(_Rig.second, const Duration(milliseconds: 600)));
+    await pumpEventQueue();
+    expect(rig.outs.single.stopped, isFalse);
+    expect(rig.conversation.interrupts, 0);
+    expect(rig.conversation.sent, hasLength(1));
+    expect(rig.call.phase, CallPhase.speaking);
+
+    // Real words over it still take the turn.
+    rig.cloud.text = '换个话题吧';
+    rig.audio.emit(const SpeechStart(over: true));
+    rig.audio.emit(Utterance(_Rig.second, const Duration(milliseconds: 600)));
+    await pumpEventQueue();
+    expect(rig.outs.single.stopped, isTrue);
+    expect(rig.conversation.interrupts, 1);
+    expect(rig.call.phase, CallPhase.thinking);
+    expect(rig.conversation.sent.last, contains('换个话题吧'));
+
+    rig.call.hangUp();
+  });
+
+  test('a stop word over a voice that cannot duck stops her without sending', () async {
+    final rig = await speaking(makeVoice: () => FakeOut()..canDuck = false);
+    addTearDown(rig.call.dispose);
+    rig.cloud.text = '等一下';
+    rig.audio.emit(const SpeechStart(over: true));
+    rig.audio.emit(Utterance(_Rig.second, const Duration(milliseconds: 600)));
+    await pumpEventQueue();
+    expect(rig.outs.single.stopped, isTrue);
+    expect(rig.conversation.interrupts, 1);
+    expect(rig.conversation.sent, hasLength(1));
+    expect(rig.call.phase, CallPhase.listening);
+    rig.call.hangUp();
+  });
+
+  test('live words from her own echo are ignored; live words from the person take the turn', () async {
+    final rig = await speaking(makeVoice: () => FakeOut()..canDuck = false);
+    addTearDown(rig.call.dispose);
+    rig.audio.emit(const SpeechStart(over: true));
+    rig.call.live('我来详细说一说');
+    expect(rig.outs.single.stopped, isFalse);
+    expect(rig.conversation.interrupts, 0);
+    rig.call.live('换个话题');
+    expect(rig.outs.single.stopped, isTrue);
+    expect(rig.conversation.interrupts, 1);
+    expect(rig.call.phase, CallPhase.hearing);
   });
 
   Future<void> over(_Rig rig, String said) async {
