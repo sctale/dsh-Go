@@ -1,6 +1,8 @@
 {
   "speechReadAloud": "Leer en voz alta",
   "speechReadAloudStop": "Detener lectura",
+  "speechAutoRead": "Leer en voz alta las respuestas nuevas",
+  "speechAutoReadHint": "Con este chat en pantalla, lee en voz alta la respuesta final al terminar cada turno. Desactivado de forma predeterminada",
   "speechReadSection": "Lectura en voz alta",
   "speechReadFooter": "Se usa en el botón de lectura bajo las respuestas, la Sala del compañero y las llamadas de voz.",
   "speechVoiceTitle": "Voz de lectura",

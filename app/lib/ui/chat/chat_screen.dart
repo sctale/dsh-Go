@@ -28,12 +28,15 @@ import '../../runtime/local_footprint.dart' show RuntimeMissing;
 import '../../runtime/runtime_bridge.dart' show RuntimePhase;
 import '../../runtime/runtime_state.dart' show localRuntimeProvider;
 import '../../speech/read_aloud.dart';
+import '../../speech/speech_settings.dart';
 import '../remote/agents_page.dart' show AgentsPage;
+import '../speech/speech_ui.dart' show speechErrorText;
 import '../speech/voice_call_page.dart';
 import '../../state/agents_state.dart' show subagentParentProvider;
 import '../../state/attachments.dart';
 import '../../state/balance_state.dart';
 import '../../state/chat_error_text.dart';
+import '../../state/chat_reveal.dart';
 import '../../state/chat_state.dart';
 import '../../state/commands_state.dart';
 import '../../state/compose_inbox.dart';
@@ -124,7 +127,10 @@ import 'media/media_format.dart' show chatTitleShown;
 import 'mention/mention_controller.dart';
 import 'mention/mention_picker.dart';
 import 'mention/mention_text_controller.dart';
+import 'dsh_ui/dsh_ui_model.dart' show dshUiPlainText;
 import 'model_sheet.dart';
+import 'secret_mask.dart';
+import 'session_find_sheet.dart';
 import 'run_info.dart';
 import 'slash_palette.dart';
 import 'trajectory_sheet.dart';
@@ -448,6 +454,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
   /// 没有会话时的错误(建会话失败),会话内的错误走 ChatState.error。
   ChatError? _localError;
 
+  ProviderSubscription<ChatState>? _autoReadSub;
+
   @override
   void initState() {
     super.initState();
@@ -458,6 +466,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _voiceFlag = ref.read(voiceInputActiveProvider.notifier);
     _voice.addListener(_reportVoice);
     _draftKey = ref.read(currentSessionProvider) ?? 'new';
+    _watchAutoRead(ref.read(currentSessionProvider));
     _draftStore = ref.read(draftStoreProvider.notifier);
     // Start reading what earlier sessions still owe before the first send.
     ref.read(owedSetupsProvider.notifier);
@@ -467,6 +476,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     ref.listenManual(currentSessionProvider, (previous, next) {
       // Another conversation: nothing of this one is read aloud any more.
       ref.read(readAloudProvider.notifier).stop();
+      _watchAutoRead(next);
       _switchDraft(next);
       if (next != null && next != previous) {
         emitNativeSessionOpened(ref, sessionId: next, backend: 'dsh');
@@ -516,6 +526,45 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       }
       if (mounted && ref.read(readyComposeProvider) != null) _takeCompose();
     });
+  }
+
+  /// 自动朗读新回复: listens to the conversation on screen; a running edge
+  /// (true → false) is one finished turn, whose last complete reply is read
+  /// aloud when 设置 › 语音 › 朗读 has 自动朗读新回复 on.
+  void _watchAutoRead(String? sessionId) {
+    _autoReadSub?.close();
+    _autoReadSub = null;
+    if (sessionId == null) return;
+    _autoReadSub = ref.listenManual<ChatState>(chatProvider(sessionId), (previous, next) {
+      if (previous == null || !previous.running || next.running) return;
+      unawaited(_autoReadFinished(sessionId, next));
+    });
+  }
+
+  Future<void> _autoReadFinished(String sessionId, ChatState chat) async {
+    final settings = await ref.read(speechVoiceSettingsProvider.notifier).ready();
+    if (!settings.on || !mounted) return;
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
+    if ((ModalRoute.of(context)?.isCurrent ?? true) == false) return;
+    if (ref.read(currentSessionProvider) != sessionId || ref.read(chatProvider(sessionId)).running) return;
+    final items = chat.items;
+    if (items.isEmpty) return;
+    final last = items.last;
+    if (last is! AssistantChatItem || last.streaming || last.interrupted || last.screenLine) return;
+    final text = dshUiPlainText(last.text).trim();
+    if (text.isEmpty) return;
+    final reading = ref.read(readAloudProvider);
+    if (reading.id == last.key && reading.phase != ReadAloudPhase.idle) return;
+    unawaited(
+      ref.read(readAloudProvider.notifier).toggle(
+        last.key,
+        maskSecrets(text, mark: ''),
+        onError: (error) {
+          if (mounted) showBriefNotice(context, speechErrorText(context.l10n, error));
+        },
+      ),
+    );
   }
 
   void _takeRepairDraft() {
@@ -624,6 +673,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _creating = null;
     _syncWait = null;
     _composerToastWait?.cancel();
+    _autoReadSub?.close();
+    _autoReadSub = null;
     _input.removeListener(_updateSlashDraft);
     _slashDraft.dispose();
     _input.removeListener(_saveDraft);
@@ -1701,6 +1752,20 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
             ref.read(currentSessionProvider.notifier).select(null);
           case 'model':
             await _showModelSheet();
+          case 'find':
+            final sessionId = ref.read(currentSessionProvider);
+            if (sessionId == null) {
+              _toast(appL10n.chatOpenChatFirst);
+              return;
+            }
+            final match = await showSessionFindSheet(
+              context,
+              sessionId,
+              initialQuery: parseSlashInput(line)?.rest?.trim() ?? '',
+            );
+            if (match != null && mounted && ref.read(currentSessionProvider) == sessionId) {
+              ref.read(chatRevealProvider.notifier).reveal(sessionId, messageId: match.messageId, toTurn: true);
+            }
           case 'features':
             await Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const AllFeaturesPage()));
           case 'terminal':

@@ -1,6 +1,8 @@
 {
   "speechReadAloud": "読み上げ",
   "speechReadAloudStop": "読み上げを停止",
+  "speechAutoRead": "新しい返信を自動で読み上げる",
+  "speechAutoReadHint": "このチャット画面を表示中、各ターンが終わるたびに最後の返信を読み上げます。既定ではオフ",
   "speechReadSection": "読み上げ",
   "speechReadFooter": "返信の下の読み上げボタン、コンパニオンルーム、音声通話すべてでこの声を使用します。",
   "speechVoiceTitle": "読み上げの声",

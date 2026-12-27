@@ -6920,6 +6920,18 @@ class L10nRu extends L10n {
   String get chatOpenChatFirst => 'Сначала откройте чат';
 
   @override
+  String get chatFindTitle => 'Поиск в чате';
+
+  @override
+  String get chatFindHint => 'Поиск по загруженным вопросам и ответам';
+
+  @override
+  String get chatFindEmpty => 'Подходящих сообщений нет';
+
+  @override
+  String get chatFindMe => 'Я';
+
+  @override
   String get chatTurnCompleted => 'Ход завершён';
 
   @override
@@ -9644,10 +9656,53 @@ class L10nRu extends L10n {
   String get companionVoiceSystemHint => 'Системный синтез речи, работает без интернета';
 
   @override
-  String get companionVoiceEdge => 'Edge TTS (Xiaoxiao)';
+  String get companionVoiceEdge => 'Edge TTS';
 
   @override
-  String get companionVoiceEdgeHint => 'Онлайн-голос Microsoft Edge · Xiaoxiao, без ключа, нужен интернет';
+  String get companionVoiceEdgeHint =>
+      'Онлайн-голос Microsoft Edge · без ключа, нужен интернет; можно выбрать голос и скорость';
+
+  @override
+  String get companionEdgeVoiceXiaoxiao => 'Xiaoxiao';
+
+  @override
+  String get companionEdgeVoiceXiaoxiaoHint => 'Женский · тёплый и естественный';
+
+  @override
+  String get companionEdgeVoiceXiaoyi => 'Xiaoyi';
+
+  @override
+  String get companionEdgeVoiceXiaoyiHint => 'Женский · живой';
+
+  @override
+  String get companionEdgeVoiceYunxi => 'Yunxi';
+
+  @override
+  String get companionEdgeVoiceYunxiHint => 'Мужской · юношеский';
+
+  @override
+  String get companionEdgeVoiceYunyang => 'Yunyang';
+
+  @override
+  String get companionEdgeVoiceYunyangHint => 'Мужской · диктор новостей';
+
+  @override
+  String get companionEdgeVoiceYunjian => 'Yunjian';
+
+  @override
+  String get companionEdgeVoiceYunjianHint => 'Мужской · спокойный и сильный';
+
+  @override
+  String get companionEdgeVoiceYunxia => 'Yunxia';
+
+  @override
+  String get companionEdgeVoiceYunxiaHint => 'Мужской · звонкий юношеский';
+
+  @override
+  String get companionVoiceEdgeRate => 'Скорость';
+
+  @override
+  String get companionVoiceEdgeRateHint => 'Чем выше скорость, тем быстрее закончится чтение ответа.';
 
   @override
   String get companionVoiceOpenai => 'OpenAI-совместимый API';
@@ -32283,6 +32338,13 @@ class L10nRu extends L10n {
   String get speechReadAloudStop => 'Остановить озвучивание';
 
   @override
+  String get speechAutoRead => 'Автоматически озвучивать новые ответы';
+
+  @override
+  String get speechAutoReadHint =>
+      'Пока открыт этот чат, по окончании каждого хода озвучивает итоговый ответ. По умолчанию выключено';
+
+  @override
   String get speechReadSection => 'Озвучивание';
 
   @override
@@ -33152,6 +33214,15 @@ class L10nRu extends L10n {
 
   @override
   String get stateCommandModelDescription => 'Сменить модель и глубину размышления';
+
+  @override
+  String get stateCommandFindLabel => 'Найти';
+
+  @override
+  String get stateCommandFindDescription => 'Искать вопросы и ответы в этом чате';
+
+  @override
+  String get stateCommandFindHint => 'ключевые слова';
 
   @override
   String get stateCommandExportLabel => 'Экспорт журналов';

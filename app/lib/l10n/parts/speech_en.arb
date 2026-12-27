@@ -1,6 +1,8 @@
 {
   "speechReadAloud": "Read aloud",
   "speechReadAloudStop": "Stop reading",
+  "speechAutoRead": "Read new replies aloud",
+  "speechAutoReadHint": "While this chat is on screen, reads the final reply aloud when each turn finishes. Off by default",
   "speechReadSection": "Read aloud",
   "speechReadFooter": "Used by the read-aloud key under replies, the companion room and voice calls.",
   "speechVoiceTitle": "Reading voice",

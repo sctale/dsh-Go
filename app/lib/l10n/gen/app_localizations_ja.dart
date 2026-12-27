@@ -6352,6 +6352,18 @@ class L10nJa extends L10n {
   String get chatOpenChatFirst => '先にチャットを開いてください';
 
   @override
+  String get chatFindTitle => 'チャット内を検索';
+
+  @override
+  String get chatFindHint => '読み込まれた質問と回答から検索';
+
+  @override
+  String get chatFindEmpty => '一致するメッセージはありません';
+
+  @override
+  String get chatFindMe => '自分';
+
+  @override
   String get chatTurnCompleted => 'このターンは完了しました';
 
   @override
@@ -8757,10 +8769,52 @@ class L10nJa extends L10n {
   String get companionVoiceSystemHint => 'システムのテキスト読み上げ機能。オフラインでも使えます';
 
   @override
-  String get companionVoiceEdge => 'Edge TTS（Xiaoxiao）';
+  String get companionVoiceEdge => 'Edge TTS';
 
   @override
-  String get companionVoiceEdgeHint => 'Microsoft Edge のオンライン音声 · Xiaoxiao、キー不要、ネット接続が必要';
+  String get companionVoiceEdgeHint => 'Microsoft Edge のオンライン音声 · キー不要、ネット接続が必要。声と速さを選べます';
+
+  @override
+  String get companionEdgeVoiceXiaoxiao => 'Xiaoxiao';
+
+  @override
+  String get companionEdgeVoiceXiaoxiaoHint => '女性 · 温かく自然';
+
+  @override
+  String get companionEdgeVoiceXiaoyi => 'Xiaoyi';
+
+  @override
+  String get companionEdgeVoiceXiaoyiHint => '女性 · 元気';
+
+  @override
+  String get companionEdgeVoiceYunxi => 'Yunxi';
+
+  @override
+  String get companionEdgeVoiceYunxiHint => '男性 · 少年';
+
+  @override
+  String get companionEdgeVoiceYunyang => 'Yunyang';
+
+  @override
+  String get companionEdgeVoiceYunyangHint => '男性 · ニュース読み';
+
+  @override
+  String get companionEdgeVoiceYunjian => 'Yunjian';
+
+  @override
+  String get companionEdgeVoiceYunjianHint => '男性 · 落ち着いて力強い';
+
+  @override
+  String get companionEdgeVoiceYunxia => 'Yunxia';
+
+  @override
+  String get companionEdgeVoiceYunxiaHint => '男性 · 明るい少年';
+
+  @override
+  String get companionVoiceEdgeRate => '速さ';
+
+  @override
+  String get companionVoiceEdgeRateHint => '速くすると返信を読み終えるまでの時間が短くなります。';
 
   @override
   String get companionVoiceOpenai => 'OpenAI互換API';
@@ -29661,6 +29715,12 @@ class L10nJa extends L10n {
   String get speechReadAloudStop => '読み上げを停止';
 
   @override
+  String get speechAutoRead => '新しい返信を自動で読み上げる';
+
+  @override
+  String get speechAutoReadHint => 'このチャット画面を表示中、各ターンが終わるたびに最後の返信を読み上げます。既定ではオフ';
+
+  @override
   String get speechReadSection => '読み上げ';
 
   @override
@@ -30499,6 +30559,15 @@ class L10nJa extends L10n {
 
   @override
   String get stateCommandModelDescription => 'モデルと思考の深さを切り替え';
+
+  @override
+  String get stateCommandFindLabel => '検索';
+
+  @override
+  String get stateCommandFindDescription => 'このチャット内の質問と回答を検索';
+
+  @override
+  String get stateCommandFindHint => 'キーワード';
 
   @override
   String get stateCommandExportLabel => 'ログ出力';

@@ -244,9 +244,14 @@ class CompanionSpeaker {
   /// A preview or another caller can stop a sentence before native playback knows its ID.
   Stream<void> get stops => _stops.stream;
 
-  /// The settings to speak with from now on; a different source cuts what is under way.
+  /// The settings to speak with from now on; a different source, Edge voice or
+  /// speed cuts what is under way.
   set settings(CompanionVoiceSettings next) {
-    if (next.source != _settings.source) stop();
+    if (next.source != _settings.source ||
+        next.edgeVoice != _settings.edgeVoice ||
+        next.edgeRate != _settings.edgeRate) {
+      stop();
+    }
     _settings = next;
   }
 

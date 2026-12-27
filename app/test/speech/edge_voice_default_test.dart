@@ -2,7 +2,7 @@
 // phone-voice (system) choice migrates to it once.
 
 import 'package:dsh_app/companion/companion_voice_source.dart';
-import 'package:dsh_app/companion/edge_tts.dart' show edgeVoice;
+import 'package:dsh_app/companion/edge_tts.dart' show edgeRates, edgeVoice, edgeVoices;
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/speech/speech_settings.dart';
 import 'package:dsh_app/ui/settings/voice_settings_page.dart';
@@ -51,12 +51,41 @@ void main() {
     expect(settings.openaiBase, 'https://example.test/v1');
   });
 
-  test('the reading-voice row names Edge TTS', () {
+  test('the reading-voice row names Edge TTS and its voice', () {
     final l10n = lookupL10n(AppLocale.zhCN);
     expect(
       speechVoiceLabel(l10n, const CompanionVoiceSettings(source: CompanionVoiceSource.edge)),
-      l10n.companionVoiceEdge,
+      '${l10n.companionVoiceEdge} · ${l10n.companionEdgeVoiceXiaoxiao}',
     );
     expect(l10n.companionVoiceEdge, contains('Edge TTS'));
+  });
+
+  test('Edge voice and speed default to Xiaoxiao at 1.0x, persist, and fall back from bad values', () async {
+    expect(edgeVoices.first, edgeVoice);
+    expect(edgeRates, contains(0));
+    SharedPreferences.setMockInitialValues({});
+    final first = ProviderContainer();
+    addTearDown(first.dispose);
+    final initial = await first.read(speechVoiceSettingsProvider.notifier).ready();
+    expect(initial.edgeVoice, edgeVoice);
+    expect(initial.edgeRate, 0);
+
+    await first.read(speechVoiceSettingsProvider.notifier).update(
+      initial.copyWith(edgeVoice: 'zh-CN-YunxiNeural', edgeRate: 50),
+    );
+    final second = ProviderContainer();
+    addTearDown(second.dispose);
+    final saved = await second.read(speechVoiceSettingsProvider.notifier).ready();
+    expect(saved.edgeVoice, 'zh-CN-YunxiNeural');
+    expect(saved.edgeRate, 50);
+
+    SharedPreferences.setMockInitialValues({
+      'speech_voice_v1': '{"source":"edge","edgeVoice":"bad","edgeRate":7}',
+    });
+    final third = ProviderContainer();
+    addTearDown(third.dispose);
+    final fallback = await third.read(speechVoiceSettingsProvider.notifier).ready();
+    expect(fallback.edgeVoice, edgeVoice);
+    expect(fallback.edgeRate, 0);
   });
 }

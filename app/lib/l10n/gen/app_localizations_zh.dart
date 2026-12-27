@@ -6342,6 +6342,18 @@ class L10nZh extends L10n {
   String get chatOpenChatFirst => '先打开一个对话';
 
   @override
+  String get chatFindTitle => '查找消息';
+
+  @override
+  String get chatFindHint => '在已加载的提问和回答中查找';
+
+  @override
+  String get chatFindEmpty => '没有匹配的消息';
+
+  @override
+  String get chatFindMe => '我';
+
+  @override
   String get chatTurnCompleted => '这一轮已完成';
 
   @override
@@ -8744,10 +8756,52 @@ class L10nZh extends L10n {
   String get companionVoiceSystemHint => '系统的文字转语音，不联网也能用';
 
   @override
-  String get companionVoiceEdge => 'Edge TTS（晓晓）';
+  String get companionVoiceEdge => 'Edge TTS';
 
   @override
-  String get companionVoiceEdgeHint => '微软 Edge 在线语音 · 晓晓，免 Key，需联网';
+  String get companionVoiceEdgeHint => '微软 Edge 在线语音 · 免 Key，需联网，可选声音与语速';
+
+  @override
+  String get companionEdgeVoiceXiaoxiao => '晓晓';
+
+  @override
+  String get companionEdgeVoiceXiaoxiaoHint => '女声 · 温暖自然';
+
+  @override
+  String get companionEdgeVoiceXiaoyi => '晓伊';
+
+  @override
+  String get companionEdgeVoiceXiaoyiHint => '女声 · 活泼';
+
+  @override
+  String get companionEdgeVoiceYunxi => '云希';
+
+  @override
+  String get companionEdgeVoiceYunxiHint => '男声 · 少年';
+
+  @override
+  String get companionEdgeVoiceYunyang => '云扬';
+
+  @override
+  String get companionEdgeVoiceYunyangHint => '男声 · 新闻播报';
+
+  @override
+  String get companionEdgeVoiceYunjian => '云健';
+
+  @override
+  String get companionEdgeVoiceYunjianHint => '男声 · 沉稳有力';
+
+  @override
+  String get companionEdgeVoiceYunxia => '云夏';
+
+  @override
+  String get companionEdgeVoiceYunxiaHint => '男声 · 阳光少年';
+
+  @override
+  String get companionVoiceEdgeRate => '语速';
+
+  @override
+  String get companionVoiceEdgeRateHint => '语速越快，听完一段回复用时越短。';
 
   @override
   String get companionVoiceOpenai => 'OpenAI 兼容接口';
@@ -29565,6 +29619,12 @@ class L10nZh extends L10n {
   String get speechReadAloudStop => '停止朗读';
 
   @override
+  String get speechAutoRead => '自动朗读新回复';
+
+  @override
+  String get speechAutoReadHint => '在这个对话页前台时，每轮回答完成后自动朗读最后一条回复；默认关闭';
+
+  @override
   String get speechReadSection => '朗读';
 
   @override
@@ -30401,6 +30461,15 @@ class L10nZh extends L10n {
 
   @override
   String get stateCommandModelDescription => '切换模型与思考深度';
+
+  @override
+  String get stateCommandFindLabel => '查找';
+
+  @override
+  String get stateCommandFindDescription => '在当前对话里查找提问和回答';
+
+  @override
+  String get stateCommandFindHint => '关键词';
 
   @override
   String get stateCommandExportLabel => '导出日志';

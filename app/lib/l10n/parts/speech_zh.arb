@@ -1,6 +1,8 @@
 {
   "speechReadAloud": "朗读",
   "speechReadAloudStop": "停止朗读",
+  "speechAutoRead": "自动朗读新回复",
+  "speechAutoReadHint": "在这个对话页前台时，每轮回答完成后自动朗读最后一条回复；默认关闭",
   "speechReadSection": "朗读",
   "speechReadFooter": "回复下方的朗读键、伙伴小屋和语音通话都用这个声音。",
   "speechVoiceTitle": "朗读的声音",

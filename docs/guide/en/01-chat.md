@@ -34,7 +34,7 @@ When signed in to DeepSeek or using an API key, DeepSeek's recognizer is used by
 
 ## Read aloud and voice calls
 
-Under each reply there is a **Read aloud** key: tap to hear the reply, tap again to stop. It's also in the reply's long-press menu and on Tavern character messages. Code blocks, tables and raw URLs are skipped. DeepSeek's voice is used by default (billed to your signed-in DeepSeek account, or the API key in Settings when signed out). To switch to the phone's own voice or another service:
+Under each reply there is a **Read aloud** key: tap to hear the reply, tap again to stop. It's also in the reply's long-press menu and on Tavern character messages. Code blocks, tables and raw URLs are skipped. The default is the built-in Edge TTS (Microsoft's online voice, Xiaoxiao; no sign-in or API key needed, needs network). In Reading voice you can choose Xiaoxiao, Xiaoyi, Yunxi, Yunyang, Yunjian or Yunxia and a 0.8×–2.0× speed, or switch to DeepSeek, the phone's own voice, popular services or your own endpoint. Turn on **Read new replies aloud** to have the final reply of each finished turn read while this chat is on screen (off by default). To change the voice, speed or auto-read:
 
 <!-- nav: commonSettings,voiceSettingsTitle,speechVoiceTitle -->
 `Settings › Voice › Reading voice` · [Open](dshgo://open/voice-reading)
@@ -62,6 +62,7 @@ Type `/` in the composer for commands, or `@` to reference a file or another cha
 
 - `/compact`: compact earlier turns to free up context.
 - `/export`: export this chat's full history as a ZIP to share or save to Downloads.
+- `/find`: find prompts and final answers in this chat and jump to a match (or type `/find keywords`).
 - `/plan`: enter or leave Plan mode.
 - `/goal`: set or view the goal for a long-running task.
 - `/permission`: switch the permission preset.

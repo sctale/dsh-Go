@@ -1,6 +1,8 @@
 {
   "speechReadAloud": "읽어주기",
   "speechReadAloudStop": "읽기 중지",
+  "speechAutoRead": "새 답변 자동 읽어주기",
+  "speechAutoReadHint": "이 대화 화면이 앞에 있을 때 턴이 끝나면 마지막 답변을 읽어줘요. 기본은 꺼짐",
   "speechReadSection": "읽어주기",
   "speechReadFooter": "답변 아래 읽어주기 버튼, 컴패니언 하우스, 음성 통화에서 모두 이 목소리를 사용해요.",
   "speechVoiceTitle": "읽어주기 목소리",

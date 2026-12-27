@@ -16,6 +16,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../companion/companion_voice.dart';
 import '../../companion/companion_voice_source.dart';
+import '../../companion/edge_tts.dart' show edgeRates, edgeVoices;
 import '../../l10n/l10n.dart';
 import '../../speech/deepseek_speech.dart';
 import '../../speech/speech_settings.dart';
@@ -26,6 +27,7 @@ import '../settings/settings_widgets.dart';
 import '../shell/page_frame.dart';
 import '../theme/app_icons.dart';
 import '../theme/semantic_colors.dart';
+import 'edge_voice_text.dart';
 
 class CompanionVoicePage extends ConsumerStatefulWidget {
   const CompanionVoicePage({super.key, this.shared = false, this.beforePreview});
@@ -418,6 +420,40 @@ class _CompanionVoicePageState extends ConsumerState<CompanionVoicePage> {
               ),
           ],
         ),
+        if (!following && chosen == CompanionVoiceSource.edge) ...[
+          SettingsSection(
+            title: l10n.companionVoiceVoice,
+            children: [
+              for (final id in edgeVoices)
+                SettingsTile(
+                  key: ValueKey('voice-edge-$id'),
+                  title: edgeVoiceName(l10n, id),
+                  subtitle: edgeVoiceHint(l10n, id),
+                  chevron: false,
+                  trailing: s.edgeVoice == id ? const Icon(AppIcons.selected, size: 20) : null,
+                  onTap: () {
+                    setState(() => _preview = null);
+                    unawaited(_set(s.copyWith(edgeVoice: id)));
+                  },
+                ),
+            ],
+          ),
+          SettingsSection(
+            children: [
+              SettingsSegmentTile<int>(
+                key: const ValueKey('voice-edge-rate'),
+                title: l10n.companionVoiceEdgeRate,
+                subtitle: l10n.companionVoiceEdgeRateHint,
+                segments: [for (final rate in edgeRates) PillSegment(rate, edgeRateLabel(rate))],
+                selected: s.edgeRate,
+                onChanged: (rate) {
+                  setState(() => _preview = null);
+                  unawaited(_set(s.copyWith(edgeRate: rate)));
+                },
+              ),
+            ],
+          ),
+        ],
         if (!following && chosen == CompanionVoiceSource.deepseek)
           SettingsSection(
             title: l10n.companionVoiceVoice,

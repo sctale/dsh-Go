@@ -20,7 +20,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../secrets/secure_storage.dart' show AppSecureStorage;
 import '../speech/deepseek_speech.dart';
-import 'edge_tts.dart';
+import 'edge_tts.dart' as edge;
 
 /// The order the voice page lists them in. [deepseek] is DeepSeek's own speech
 /// API, paid by the signed-in account or the API key (deepseek_speech.dart).
@@ -190,6 +190,8 @@ class CompanionVoiceSettings {
     this.follow = false,
     this.source = CompanionVoiceSource.system,
     this.deepseekVoice = 'stella',
+    this.edgeVoice = edge.edgeVoice,
+    this.edgeRate = 0,
     this.preset = 'mimo',
     this.presetKeys = const {},
     this.presetVoices = const {},
@@ -217,6 +219,11 @@ class CompanionVoiceSettings {
 
   /// [deepSeekVoices]: stella (海星) or tide (暗潮).
   final String deepseekVoice;
+
+  /// The Edge TTS voice ([edgeVoices], Xiaoxiao by default) and [edgeRates]
+  /// speed percentage for the built-in online voice.
+  final String edgeVoice;
+  final int edgeRate;
 
   /// The chosen [companionVoicePresets] id, and per preset its key (secure
   /// storage) and voice; one style for all that take one ('' for the default).
@@ -280,6 +287,8 @@ class CompanionVoiceSettings {
     bool? follow,
     CompanionVoiceSource? source,
     String? deepseekVoice,
+    String? edgeVoice,
+    int? edgeRate,
     String? preset,
     Map<String, String>? presetKeys,
     Map<String, String>? presetVoices,
@@ -301,6 +310,8 @@ class CompanionVoiceSettings {
     follow: follow ?? this.follow,
     source: source ?? this.source,
     deepseekVoice: deepseekVoice ?? this.deepseekVoice,
+    edgeVoice: edgeVoice ?? this.edgeVoice,
+    edgeRate: edgeRate ?? this.edgeRate,
     preset: preset ?? this.preset,
     presetKeys: presetKeys ?? this.presetKeys,
     presetVoices: presetVoices ?? this.presetVoices,
@@ -324,6 +335,8 @@ class CompanionVoiceSettings {
     'follow': follow,
     'source': source.name,
     'deepseekVoice': deepseekVoice,
+    'edgeVoice': edgeVoice,
+    'edgeRate': edgeRate,
     'preset': preset,
     'presetVoices': presetVoices,
     'presetStyle': presetStyle,
@@ -355,6 +368,10 @@ class CompanionVoiceSettings {
       follow: map['follow'] == true,
       source: CompanionVoiceSource.values.asNameMap()[map['source']] ?? d.source,
       deepseekVoice: deepSeekVoices.contains(map['deepseekVoice']) ? map['deepseekVoice'] as String : d.deepseekVoice,
+      edgeVoice: edge.edgeVoices.contains(map['edgeVoice']) ? map['edgeVoice'] as String : d.edgeVoice,
+      edgeRate: map['edgeRate'] is int && edge.edgeRates.contains(map['edgeRate'])
+          ? map['edgeRate'] as int
+          : d.edgeRate,
       preset: text('preset', d.preset),
       presetVoices: {
         if (voices is Map)
@@ -597,7 +614,7 @@ Future<CompanionVoiceAudio> fetchCompanionVoice(
   return CompanionVoiceAudio(bytes, kind);
 }
 
-/// One sentence from Microsoft Edge's online voice (Xiaoxiao), as MP3.
+/// One sentence from Microsoft Edge's online voice (the settings' voice and speed), as MP3.
 Future<CompanionVoiceAudio> fetchEdgeCompanionVoice(
   CompanionVoiceSettings settings,
   String text, {
@@ -605,9 +622,15 @@ Future<CompanionVoiceAudio> fetchEdgeCompanionVoice(
   Stream<void>? stopped,
 }) async {
   try {
-    final bytes = await edgeSynthesize(text, timeout: timeout, stopped: stopped);
+    final bytes = await edge.edgeSynthesize(
+      text,
+      voice: settings.edgeVoice,
+      ratePercent: settings.edgeRate,
+      timeout: timeout,
+      stopped: stopped,
+    );
     return CompanionVoiceAudio(bytes, companionAudioKind(bytes));
-  } on EdgeTtsError catch (error) {
+  } on edge.EdgeTtsError catch (error) {
     throw CompanionVoiceError('edge ${error.reason}');
   }
 }

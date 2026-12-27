@@ -15,6 +15,19 @@ import 'dart:typed_data';
 /// The built-in Edge voice: Chinese female Xiaoxiao.
 const edgeVoice = 'zh-CN-XiaoxiaoNeural';
 
+/// The Chinese voices the settings page offers, Xiaoxiao first (the default).
+const edgeVoices = [
+  edgeVoice,
+  'zh-CN-XiaoyiNeural',
+  'zh-CN-YunxiNeural',
+  'zh-CN-YunyangNeural',
+  'zh-CN-YunjianNeural',
+  'zh-CN-YunxiaNeural',
+];
+
+/// Reading speeds, as SSML `rate` percentages (0 = normal).
+const edgeRates = [-20, 0, 25, 50, 100];
+
 const _trustedClientToken = '6A5AA1D4EAFF4E9FB37E23D68491D6F4';
 const _chromiumFullVersion = '143.0.3650.75';
 const _secMsGecVersion = '2-$_chromiumFullVersion';
@@ -31,6 +44,7 @@ class EdgeTtsError implements Exception {
 Future<Uint8List> edgeSynthesize(
   String text, {
   String voice = edgeVoice,
+  int ratePercent = 0,
   Duration timeout = const Duration(seconds: 20),
   Stream<void>? stopped,
   DateTime? now,
@@ -66,7 +80,7 @@ Future<Uint8List> edgeSynthesize(
   var audioReceived = false;
   try {
     socket.add(_configMessage());
-    socket.add(_ssmlMessage(cleaned, voice));
+    socket.add(_ssmlMessage(cleaned, voice, ratePercent));
     await for (final frame in socket.timeout(timeout)) {
       if (frame is String) {
         final path = _headerOf(frame, 'Path');
@@ -134,12 +148,13 @@ String _configMessage() =>
     'Path:speech.config\r\n\r\n'
     '{"context":{"synthesis":{"audio":{"metadataoptions":{"sentenceBoundaryEnabled":"true","wordBoundaryEnabled":"false"},"outputFormat":"audio-24khz-48kbitrate-mono-mp3"}}}}\r\n';
 
-String _ssmlMessage(String text, String voice) {
+String _ssmlMessage(String text, String voice, int ratePercent) {
   final requestId = _hex(16).toLowerCase();
+  final rate = '${ratePercent < 0 ? '' : '+'}$ratePercent%';
   final ssml =
       "<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='en-US'>"
       "<voice name='$voice'>"
-      "<prosody pitch='+0Hz' rate='+0%' volume='+0%'>${_xmlEscape(text)}</prosody>"
+      "<prosody pitch='+0Hz' rate='$rate' volume='+0%'>${_xmlEscape(text)}</prosody>"
       '</voice></speak>';
   return 'X-RequestId:$requestId\r\n'
       'Content-Type:application/ssml+xml\r\n'

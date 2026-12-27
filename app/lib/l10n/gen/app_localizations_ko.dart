@@ -6368,6 +6368,18 @@ class L10nKo extends L10n {
   String get chatOpenChatFirst => '먼저 채팅을 열어 주세요';
 
   @override
+  String get chatFindTitle => '대화에서 찾기';
+
+  @override
+  String get chatFindHint => '불러온 질문과 답변에서 검색';
+
+  @override
+  String get chatFindEmpty => '일치하는 메시지가 없어요';
+
+  @override
+  String get chatFindMe => '나';
+
+  @override
   String get chatTurnCompleted => '이번 턴이 완료되었어요';
 
   @override
@@ -8778,10 +8790,52 @@ class L10nKo extends L10n {
   String get companionVoiceSystemHint => '시스템 텍스트 음성 변환으로 오프라인에서도 쓸 수 있어요';
 
   @override
-  String get companionVoiceEdge => 'Edge TTS(Xiaoxiao)';
+  String get companionVoiceEdge => 'Edge TTS';
 
   @override
-  String get companionVoiceEdgeHint => 'Microsoft Edge 온라인 음성 · Xiaoxiao, 키 불필요, 인터넷 필요';
+  String get companionVoiceEdgeHint => 'Microsoft Edge 온라인 음성 · 키 불필요, 인터넷 필요; 음색과 속도를 고를 수 있어요';
+
+  @override
+  String get companionEdgeVoiceXiaoxiao => 'Xiaoxiao';
+
+  @override
+  String get companionEdgeVoiceXiaoxiaoHint => '여성 · 따뜻하고 자연스러움';
+
+  @override
+  String get companionEdgeVoiceXiaoyi => 'Xiaoyi';
+
+  @override
+  String get companionEdgeVoiceXiaoyiHint => '여성 · 발랄함';
+
+  @override
+  String get companionEdgeVoiceYunxi => 'Yunxi';
+
+  @override
+  String get companionEdgeVoiceYunxiHint => '남성 · 소년';
+
+  @override
+  String get companionEdgeVoiceYunyang => 'Yunyang';
+
+  @override
+  String get companionEdgeVoiceYunyangHint => '남성 · 뉴스 앵커';
+
+  @override
+  String get companionEdgeVoiceYunjian => 'Yunjian';
+
+  @override
+  String get companionEdgeVoiceYunjianHint => '남성 · 차분하고 힘참';
+
+  @override
+  String get companionEdgeVoiceYunxia => 'Yunxia';
+
+  @override
+  String get companionEdgeVoiceYunxiaHint => '남성 · 밝은 소년';
+
+  @override
+  String get companionVoiceEdgeRate => '속도';
+
+  @override
+  String get companionVoiceEdgeRateHint => '빠를수록 답변을 다 읽는 시간이 짧아져요.';
 
   @override
   String get companionVoiceOpenai => 'OpenAI 호환 API';
@@ -29712,6 +29766,12 @@ class L10nKo extends L10n {
   String get speechReadAloudStop => '읽기 중지';
 
   @override
+  String get speechAutoRead => '새 답변 자동 읽어주기';
+
+  @override
+  String get speechAutoReadHint => '이 대화 화면이 앞에 있을 때 턴이 끝나면 마지막 답변을 읽어줘요. 기본은 꺼짐';
+
+  @override
   String get speechReadSection => '읽어주기';
 
   @override
@@ -30554,6 +30614,15 @@ class L10nKo extends L10n {
 
   @override
   String get stateCommandModelDescription => '모델 및 추론 깊이 변경';
+
+  @override
+  String get stateCommandFindLabel => '찾기';
+
+  @override
+  String get stateCommandFindDescription => '이 대화의 질문과 답변 찾기';
+
+  @override
+  String get stateCommandFindHint => '검색어';
 
   @override
   String get stateCommandExportLabel => '로그 내보내기';

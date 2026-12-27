@@ -11665,6 +11665,30 @@ abstract class L10n {
   /// **'先打开一个对话'**
   String get chatOpenChatFirst;
 
+  /// No description provided for @chatFindTitle.
+  ///
+  /// In zh, this message translates to:
+  /// **'查找消息'**
+  String get chatFindTitle;
+
+  /// No description provided for @chatFindHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在已加载的提问和回答中查找'**
+  String get chatFindHint;
+
+  /// No description provided for @chatFindEmpty.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有匹配的消息'**
+  String get chatFindEmpty;
+
+  /// No description provided for @chatFindMe.
+  ///
+  /// In zh, this message translates to:
+  /// **'我'**
+  String get chatFindMe;
+
   /// No description provided for @chatTurnCompleted.
   ///
   /// In zh, this message translates to:
@@ -16120,14 +16144,98 @@ abstract class L10n {
   /// No description provided for @companionVoiceEdge.
   ///
   /// In zh, this message translates to:
-  /// **'Edge TTS（晓晓）'**
+  /// **'Edge TTS'**
   String get companionVoiceEdge;
 
   /// No description provided for @companionVoiceEdgeHint.
   ///
   /// In zh, this message translates to:
-  /// **'微软 Edge 在线语音 · 晓晓，免 Key，需联网'**
+  /// **'微软 Edge 在线语音 · 免 Key，需联网，可选声音与语速'**
   String get companionVoiceEdgeHint;
+
+  /// No description provided for @companionEdgeVoiceXiaoxiao.
+  ///
+  /// In zh, this message translates to:
+  /// **'晓晓'**
+  String get companionEdgeVoiceXiaoxiao;
+
+  /// No description provided for @companionEdgeVoiceXiaoxiaoHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'女声 · 温暖自然'**
+  String get companionEdgeVoiceXiaoxiaoHint;
+
+  /// No description provided for @companionEdgeVoiceXiaoyi.
+  ///
+  /// In zh, this message translates to:
+  /// **'晓伊'**
+  String get companionEdgeVoiceXiaoyi;
+
+  /// No description provided for @companionEdgeVoiceXiaoyiHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'女声 · 活泼'**
+  String get companionEdgeVoiceXiaoyiHint;
+
+  /// No description provided for @companionEdgeVoiceYunxi.
+  ///
+  /// In zh, this message translates to:
+  /// **'云希'**
+  String get companionEdgeVoiceYunxi;
+
+  /// No description provided for @companionEdgeVoiceYunxiHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声 · 少年'**
+  String get companionEdgeVoiceYunxiHint;
+
+  /// No description provided for @companionEdgeVoiceYunyang.
+  ///
+  /// In zh, this message translates to:
+  /// **'云扬'**
+  String get companionEdgeVoiceYunyang;
+
+  /// No description provided for @companionEdgeVoiceYunyangHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声 · 新闻播报'**
+  String get companionEdgeVoiceYunyangHint;
+
+  /// No description provided for @companionEdgeVoiceYunjian.
+  ///
+  /// In zh, this message translates to:
+  /// **'云健'**
+  String get companionEdgeVoiceYunjian;
+
+  /// No description provided for @companionEdgeVoiceYunjianHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声 · 沉稳有力'**
+  String get companionEdgeVoiceYunjianHint;
+
+  /// No description provided for @companionEdgeVoiceYunxia.
+  ///
+  /// In zh, this message translates to:
+  /// **'云夏'**
+  String get companionEdgeVoiceYunxia;
+
+  /// No description provided for @companionEdgeVoiceYunxiaHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'男声 · 阳光少年'**
+  String get companionEdgeVoiceYunxiaHint;
+
+  /// No description provided for @companionVoiceEdgeRate.
+  ///
+  /// In zh, this message translates to:
+  /// **'语速'**
+  String get companionVoiceEdgeRate;
+
+  /// No description provided for @companionVoiceEdgeRateHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'语速越快，听完一段回复用时越短。'**
+  String get companionVoiceEdgeRateHint;
 
   /// No description provided for @companionVoiceOpenai.
   ///
@@ -54071,6 +54179,18 @@ abstract class L10n {
   /// **'停止朗读'**
   String get speechReadAloudStop;
 
+  /// No description provided for @speechAutoRead.
+  ///
+  /// In zh, this message translates to:
+  /// **'自动朗读新回复'**
+  String get speechAutoRead;
+
+  /// No description provided for @speechAutoReadHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'在这个对话页前台时，每轮回答完成后自动朗读最后一条回复；默认关闭'**
+  String get speechAutoReadHint;
+
   /// No description provided for @speechReadSection.
   ///
   /// In zh, this message translates to:
@@ -55702,6 +55822,24 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'切换模型与思考深度'**
   String get stateCommandModelDescription;
+
+  /// No description provided for @stateCommandFindLabel.
+  ///
+  /// In zh, this message translates to:
+  /// **'查找'**
+  String get stateCommandFindLabel;
+
+  /// No description provided for @stateCommandFindDescription.
+  ///
+  /// In zh, this message translates to:
+  /// **'在当前对话里查找提问和回答'**
+  String get stateCommandFindDescription;
+
+  /// No description provided for @stateCommandFindHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'关键词'**
+  String get stateCommandFindHint;
 
   /// No description provided for @stateCommandExportLabel.
   ///

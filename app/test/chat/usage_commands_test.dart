@@ -80,6 +80,7 @@ void main() {
       expect(withPlugin.map((c) => c.name), [
         'new',
         'model',
+        'find',
         'compact',
         'permission',
         'plan',

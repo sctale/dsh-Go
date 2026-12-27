@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dsh_app/l10n/l10n.dart';
+import 'package:dsh_app/speech/speech_settings.dart';
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/streaming_asr_state.dart';
@@ -176,6 +177,9 @@ void main() {
         await tester.pumpAndSettle();
         final rows = [for (final mode in VoiceMode.values) find.byKey(ValueKey('voice-mode-${mode.name}'))];
         for (final row in rows) {
+          if (row.evaluate().isEmpty) {
+            await tester.scrollUntilVisible(row, 120, scrollable: find.byType(Scrollable).first);
+          }
           await tester.ensureVisible(row);
           await tester.pumpAndSettle();
           expect(tester.getSize(row).height, greaterThanOrEqualTo(48));
@@ -244,4 +248,59 @@ void main() {
       expect(find.byKey(const ValueKey('live-system-retry')), findsOneWidget);
     });
   });
+
+  group('朗读自动开关', () {
+    Future<ProviderContainer> page(WidgetTester tester) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(390, 1400);
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        testApp(
+          const VoiceSettingsPage(),
+          overrides: [
+            operatingSystemProvider.overrideWithValue('android'),
+            activeHostProvider.overrideWith(() => FixedActiveHost(HostRef.local)),
+            hostsProvider.overrideWith(FixedHosts.new),
+            voiceBridgeProvider.overrideWithValue(
+              FakeVoiceBridge(caps: const VoiceCapabilities(recognizer: true, recorder: true, languages: [])),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+      return ProviderScope.containerOf(tester.element(find.byType(VoiceSettingsPage)));
+    }
+
+    testWidgets('defaults off and saves the auto-read switch', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      for (final name in const ['dev.fluttercommunity.plus/connectivity_status', 'dsh/runtime/events']) {
+        final channel = MethodChannel(name);
+        messenger.setMockMethodCallHandler(channel, (call) async => null);
+        addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      }
+      final container = await page(tester);
+      for (var i = 0; i < 20 && container.read(speechVoiceSettingsProvider) == null; i++) {
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+        await tester.pump();
+      }
+      expect(container.read(speechVoiceSettingsProvider), isNotNull);
+      await tester.pumpAndSettle();
+      final row = find.byKey(const ValueKey('speech-auto-read'));
+      expect(row, findsOneWidget);
+      unawaited(Scrollable.ensureVisible(tester.element(row), alignment: 0.5));
+      await tester.pumpAndSettle();
+      expect(container.read(speechVoiceSettingsProvider)?.on ?? false, isFalse);
+
+      await tester.tap(row);
+      for (var i = 0; i < 20 && container.read(speechVoiceSettingsProvider)?.on != true; i++) {
+        await tester.pump();
+        await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 10)));
+      }
+      await tester.pumpAndSettle();
+      expect(container.read(speechVoiceSettingsProvider)?.on, isTrue);
+      expect((await SharedPreferences.getInstance()).getBool('speech_voice_enabled'), isTrue);
+    });
+  });
+
 }

@@ -81,6 +81,13 @@ List<SlashCommand> appSlashCommands({bool harmony = false}) => [
     kind: SlashCommandKind.app,
   ),
   SlashCommand(
+    name: 'find',
+    label: appL10n.stateCommandFindLabel,
+    description: appL10n.stateCommandFindDescription,
+    hint: appL10n.stateCommandFindHint,
+    kind: SlashCommandKind.app,
+  ),
+  SlashCommand(
     name: 'export',
     label: appL10n.stateCommandExportLabel,
     description: harmony
@@ -146,7 +153,7 @@ const _hiddenCommands = {'export'};
 
 /// Palette order: app commands, then the first-party ones in this order,
 /// then anything else in catalog order.
-const _order = ['new', 'model', 'compact', 'permission', 'plan', 'goal', 'feedback', 'export', 'terminal', 'features'];
+const _order = ['new', 'model', 'find', 'compact', 'permission', 'plan', 'goal', 'feedback', 'export', 'terminal', 'features'];
 
 /// Parses one `CommandDescriptor` (`commands/list` item); null when unusable.
 SlashCommand? slashCommandFromJson(Object? json) {

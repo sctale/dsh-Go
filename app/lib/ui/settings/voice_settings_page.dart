@@ -18,6 +18,7 @@ import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
 import '../common/app_dialog.dart';
 import '../companion/companion_voice_page.dart';
+import '../companion/edge_voice_text.dart';
 import '../providers/provider_widgets.dart';
 import '../speech/call/call_backdrop.dart';
 import '../shell/page_frame.dart';
@@ -41,7 +42,8 @@ String speechVoiceLabel(L10n l10n, CompanionVoiceSettings? voice) => switch (voi
     '${l10n.speechVoiceDeepseek} · ${l10n.speechVoiceTideShort}',
   CompanionVoiceSettings(source: CompanionVoiceSource.deepseek) =>
     '${l10n.speechVoiceDeepseek} · ${l10n.speechVoiceStellaShort}',
-  CompanionVoiceSettings(source: CompanionVoiceSource.edge) => l10n.companionVoiceEdge,
+  CompanionVoiceSettings(source: CompanionVoiceSource.edge) =>
+    '${l10n.companionVoiceEdge} · ${edgeVoiceName(l10n, voice.edgeVoice)}',
   CompanionVoiceSettings(source: CompanionVoiceSource.system) => l10n.companionVoiceSystem,
   CompanionVoiceSettings(source: CompanionVoiceSource.preset) => voice.presetInfo.name,
   CompanionVoiceSettings(source: CompanionVoiceSource.openai) => l10n.companionVoiceOpenai,
@@ -118,6 +120,13 @@ class VoiceSettingsPage extends ConsumerStatefulWidget {
 }
 
 class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
+  Future<void> _setAutoRead(bool on) async {
+    final store = ref.read(speechVoiceSettingsProvider.notifier);
+    final saved = await store.ready();
+    if (!mounted) return;
+    await store.update(saved.copyWith(on: on));
+  }
+
   @override
   void initState() {
     super.initState();
@@ -149,6 +158,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
     final chineseOnly = languages != null && languages.isNotEmpty && languages.every((l) => l.startsWith('zh'));
     final call = ref.watch(callSettingsProvider);
     final calls = ref.read(callSettingsProvider.notifier);
+    final autoRead = ref.watch(speechVoiceSettingsProvider)?.on ?? false;
     return AppPage.list(
       title: l10n.voiceSettingsTitle,
       children: [
@@ -165,6 +175,13 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
               onTap: () =>
                   Navigator.of(context)
                       .push(MaterialPageRoute<void>(builder: (_) => const CompanionVoicePage(shared: true))),
+            ),
+            SettingsSwitchTile(
+              key: const ValueKey('speech-auto-read'),
+              title: l10n.speechAutoRead,
+              subtitle: l10n.speechAutoReadHint,
+              value: autoRead,
+              onChanged: (on) => unawaited(_setAutoRead(on)),
             ),
           ],
         ),
