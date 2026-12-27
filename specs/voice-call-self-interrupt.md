@@ -25,7 +25,7 @@
   - 效果：Edge TTS/手机 TTS 等声音进入通信音频路径，系统 AEC 可以把它当参考信号，同时跟随通话的听筒/免提/耳机路由。
 - [x] 指南：`docs/guide/zh|en/01-chat.md`（及 `10-settings.md` 如有必要）说明不可降音量的声音（Edge 等）会先确认不是回声再打断；版本 2.4.8。
 - [x] 测试：`turn_words` 新增 `looksLikeEcho` 用例；`voice_call_test` 更新「不可 duck 的替换语音」用例并新增：Edge 类不可 duck 声音遇回声不打断、识别回声继续读、识别真人语音才打断、live 回声被忽略、可 duck 行为不变。
-- [ ] 版本 2.4.8+1、门禁、analyze、受影响测试、arm64 release 构建校验、提交/推送/tag v2.4.8、GitHub Release 与工坊同步、线上验收、回填 SPEC/review。
+- [x] 版本 2.4.8+1、门禁、analyze、受影响测试、arm64 release 构建校验、提交/推送/tag v2.4.8、GitHub Release 与工坊同步、线上验收、回填 SPEC/review。
 
 ## 非目标
 
@@ -35,7 +35,7 @@
 ## 验收
 
 - [x] `flutter analyze --no-pub` 无问题；`turn_words_test`、`voice_call_test` 等通过；门禁通过。
-- [ ] 版本 2.4.8+1；arm64 release 构建与校验；GitHub Release v2.4.8 与工坊线上验收。
+- [x] 版本 2.4.8+1；arm64 release 构建与校验；GitHub Release v2.4.8 与工坊线上验收。
 
 ## 验证记录
 
@@ -47,3 +47,16 @@
   SHA256 `93c5daab30b800ca7fd578cd10ac6947ea6c467592badee7f0bffe1e9c2512b1`）；`check_apk_jni.py` 通过、
   aapt2 `arm64-v8a`、apksigner v2 通过（Android Debug 证书 SHA-256 `99bf40…`，与 2.4.0–2.4.7 同证书，可直接覆盖升级）。
 - 未验证：真实声学回声消除/通话音频路由效果无法在模拟器验证，需在真机（S25）上实测确认。
+
+## 发布记录（2026-12-27）
+
+- 代码提交 `caa743786`（19 files），push `main`，tag `v2.4.8`。
+- GitHub Release v2.4.8：`https://github.com/sctale/dsh-Go/releases/tag/v2.4.8`，资产 `dsh-go-v2.4.8-arm64.apk`
+  （287,912,512 字节 = 274.6 MB，digest `sha256:93c5daab…1e9c2512b1`），`publishedAt 2026-12-27T10:39:51Z`。
+- 工坊：`sctale-workshop/site-data.js` 的 `dsh-go` 条目升 2.4.8（SPEC `specs/2026-12-27-dsh-go-2.4.8.md`）；
+  `sync-dist.sh` 重建 dist；`verify-site.mjs` 9 个作品 / dist / 直接下载 200、gh-proxy.com 9/9 可用、ghfast.top
+  本机已知不可达保留节点；
+  Qoder Sites actionId `eab4467f-0fb7-4165-a1ee-724667976382`（prepare pending → 同参重试 written → publish）
+  → `published: true` / `readiness: publication_completed` / `operation.state: succeeded`。
+- 线上验收：`/` 200；线上 `site-data.js` 的 `dsh-go` 已为 `2.4.8 / 2026-12-27 / 2026-12-27T10:39:51Z / 274.6 MB /
+  .../download/v2.4.8/dsh-go-v2.4.8-arm64.apk / releases/tag/v2.4.8`，notes 为 2.4.8 内容；GitHub 直链 200。
