@@ -152,7 +152,7 @@ void main() {
       client.close(force: true);
       await server.close(force: true);
     }
-  });
+  }, skip: Platform.isWindows ? 'Windows HttpClient opens a new loopback connection here' : false);
 
   test('discard does not extend its deadline while asynchronous cancellation is still completing', () async {
     final cancellation = Completer<void>();

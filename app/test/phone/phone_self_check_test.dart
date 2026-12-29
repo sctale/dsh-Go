@@ -472,7 +472,8 @@ void main() {
     });
     final exporter = PhoneSelfCheckReport(cacheRoot: () async => root);
     await expectLater(exporter.save(PhoneSelfCheckSnapshot.parse(_reply('done'))), throwsA(isA<PlatformException>()));
-    expect(await root.list().map((f) => f.path).toList(), [sibling.path]);
+    expect([for (final f in await root.list().toList()) f.uri.pathSegments.last], ['keep.txt']);
+    expect(await sibling.exists(), isTrue);
     await root.delete(recursive: true);
   });
 

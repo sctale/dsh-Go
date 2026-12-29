@@ -38,6 +38,7 @@
   "voicePolishTitle": "音声認識の整形",
   "voicePolishHint": "文字起こし後に口語の間延び・繰り返しを除き、句読点を整え、よく使う単語で固有名詞を修正します",
   "voicePolishFooter": "整形は文字起こしを現在のモデル（DeepSeek API キーまたは OpenAI 互換のカスタムプロバイダー）に一度だけ送って行われます。使えるモデルがないときは基本整理のみです。オフにすると送信しません。",
+  "voicePolishUnavailable": "現在は整形に使えるモデル経路がありません（DeepSeek API キー未設定、またはローカルのカスタムプロバイダーが利用不可）。ローカルの基本整理のみ行います。",
   "voiceHotwordsTitle": "よく使う単語",
   "voiceHotwordsHint": "製品名・プロジェクト名・人名の正しい表記。整形時にこの表記へ直します",
   "voiceHotwordsCount": "{count} 件",

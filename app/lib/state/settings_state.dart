@@ -281,6 +281,11 @@ class SettingsController extends Notifier<AppSettings> {
     );
   }
 
+  /// Completes once stored settings and credentials are loaded.
+  Future<void> ready() async {
+    if (!state.loaded) await _loaded;
+  }
+
   /// Takes the keys in again once the saved credentials were cleared
   /// (credential_recovery.dart). Only the keys: invalidating this provider would
   /// drop [AppSettings.loaded] and the whole app back to the splash.

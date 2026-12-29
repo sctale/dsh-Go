@@ -317,6 +317,26 @@ void main() {
     expect(rig.input.text, '嗯，先看一下');
   });
 
+  testWidgets('all-filler dictation keeps the heard text and skips model polish', (tester) async {
+    var refined = 0;
+    final rig = _Rig(
+      polisher: () => VoicePolisher(
+        prepare: (raw) => tidySpeech(raw),
+        refine: (text) async {
+          refined++;
+          return '不该出现';
+        },
+      ),
+    );
+    await rig.pump(tester);
+    await tester.tap(_mic);
+    await _settle(tester);
+    rig.bridge.emit(const VoiceFinal('嗯，呃，嗯。'));
+    await _settle(tester);
+    expect(rig.input.text, '嗯，呃，嗯。');
+    expect(refined, 0);
+  });
+
   testWidgets('cancel in the expanding composer restores the draft and selection', (tester) async {
     final rig = _Rig();
     const draft = TextEditingValue(text: '一二三', selection: TextSelection.collapsed(offset: 1));

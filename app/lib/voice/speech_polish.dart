@@ -4,6 +4,7 @@
 // audio; failures keep the tidy text.
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
@@ -50,6 +51,8 @@ String tidySpeech(String raw, {List<String> hotwords = const []}) {
   text = text.replaceAllMapped(RegExp(r'([（「『【])[ \t]+'), (m) => m[1]!);
   text = text.replaceAllMapped(RegExp(r'([，。！？；：、])[ \t]+'), (m) => m[1]!);
   text = text.replaceAllMapped(RegExp(r'([，。！？；：、])\1+'), (m) => m[1]!);
+  // Only filler and punctuation left: nothing worth keeping.
+  if (!RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(text)) return '';
   return applyHotwords(text, hotwords).trim();
 }
 
@@ -122,8 +125,24 @@ String? cleanPolishedText(String raw, {required int sourceLength}) {
   return s;
 }
 
+/// Very short replies ("好的", "嗯") are not worth a model round trip.
+const polishMinChars = 6;
+
+/// Upper bound on a polish answer body; anything larger is refused before
+/// decoding so a misbehaving endpoint cannot grow memory without bound.
+const polishMaxResponseBytes = 64 * 1024;
+
+/// Only HTTPS endpoints, or HTTP on loopback (a local test server). Plain HTTP
+/// to any other host would leak the transcript and API key in clear text.
+bool polishEndpointAllowed(Uri uri) {
+  if (uri.scheme == 'https') return uri.host.isNotEmpty;
+  if (uri.scheme != 'http') return false;
+  return const {'localhost', '127.0.0.1', '::1'}.contains(uri.host.toLowerCase());
+}
+
 /// One short polish request. Returns the cleaned text, or null when the
-/// request failed, was refused, or the answer was unusable.
+/// text is too short, the request failed, was refused, or the answer was
+/// unusable.
 Future<String?> refineSpeechWithClient(
   http.Client client,
   VoicePolishTarget target,
@@ -131,21 +150,25 @@ Future<String?> refineSpeechWithClient(
   List<String> hotwords = const [],
   Duration timeout = const Duration(seconds: 9),
 }) async {
+  if (text.trim().runes.length < polishMinChars) return null;
+  if (!polishEndpointAllowed(target.endpoint)) return null;
+  final request = http.Request('POST', target.endpoint)
+    ..headers.addAll({
+      'content-type': 'application/json',
+      'accept': 'application/json',
+      ...target.headers,
+      if (target.apiKey.isNotEmpty) 'authorization': 'Bearer ${target.apiKey}',
+    })
+    ..body = jsonEncode(buildVoicePolishBody(target, text, hotwords: hotwords));
   try {
-    final response = await client
-        .post(
-          target.endpoint,
-          headers: {
-            'content-type': 'application/json',
-            'accept': 'application/json',
-            ...target.headers,
-            if (target.apiKey.isNotEmpty) 'authorization': 'Bearer ${target.apiKey}',
-          },
-          body: jsonEncode(buildVoicePolishBody(target, text, hotwords: hotwords)),
-        )
-        .timeout(timeout);
-    if (response.statusCode != 200) return null;
-    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    final response = await client.send(request).timeout(timeout);
+    if (response.statusCode != 200) {
+      await response.stream.listen((_) {}).cancel();
+      return null;
+    }
+    final bytes = await _readBounded(response.stream, polishMaxResponseBytes).timeout(timeout);
+    if (bytes == null) return null;
+    final decoded = jsonDecode(utf8.decode(bytes));
     if (decoded is! Map) return null;
     final choices = decoded['choices'];
     if (choices is! List || choices.isEmpty || choices.first is! Map) return null;
@@ -155,4 +178,21 @@ Future<String?> refineSpeechWithClient(
   } on Object {
     return null;
   }
+}
+
+Future<Uint8List?> _readBounded(http.ByteStream stream, int limit) async {
+  final chunks = <List<int>>[];
+  var length = 0;
+  await for (final chunk in stream) {
+    length += chunk.length;
+    if (length > limit) return null;
+    chunks.add(chunk);
+  }
+  final out = Uint8List(length);
+  var offset = 0;
+  for (final chunk in chunks) {
+    out.setAll(offset, chunk);
+    offset += chunk.length;
+  }
+  return out;
 }

@@ -18,6 +18,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../l10n/l10n.dart';
 import '../state/android_features.dart';
+import '../update/update_config.dart' show inAppUpdateEnabled;
 import '../ui/companion/companion_page.dart';
 import '../ui/features/feature_catalog.dart';
 import '../ui/settings/index/settings_pages.dart';
@@ -31,6 +32,14 @@ const pageLinkHost = 'open';
 /// Settings pages and rows answer through the settings index
 /// ([SettingsIndex.linkIds]).
 const catalogPageLinks = <String>{'schedules', 'cordis', 'agent-team', 'forum', 'community', 'ds-bot', 'workspaces'};
+
+/// 全部功能 pages the community fork hides from links and routing: forum and
+/// community are unreachable upstream services there.
+const _forkHiddenCatalogPageLinks = {'forum', 'community'};
+
+Set<String> get _activeCatalogPageLinks => inAppUpdateEnabled
+    ? catalogPageLinks
+    : catalogPageLinks.difference(_forkHiddenCatalogPageLinks);
 
 /// 伙伴小屋: the home-screen widget opens it (android companion/CompanionWidget.kt).
 const companionPageLink = 'companion';
@@ -49,7 +58,7 @@ void registerPageLink(String id, Widget Function() page) => _registeredPages[id]
 /// Every page a link may name.
 Set<String> get pageLinkIds => {
   ...SettingsIndex.linkIds,
-  ...catalogPageLinks,
+  ..._activeCatalogPageLinks,
   companionPageLink,
   ..._registeredPages.keys,
 };
@@ -71,7 +80,7 @@ Widget? pageForId(String id, String? sessionId) {
   if (settingsPageForLink(id, sessionId: sessionId) case final page?) return page;
   if (id == companionPageLink) return const CompanionPage(sections: true);
   if (_registeredPages[id] case final page?) return page();
-  if (!catalogPageLinks.contains(id)) return null;
+  if (!_activeCatalogPageLinks.contains(id)) return null;
   for (final section in featureSections) {
     for (final item in section.items) {
       if (item.id != id || item.needsSession || item.action != null) continue;

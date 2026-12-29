@@ -1,7 +1,7 @@
-// Community-fork builds (DSH_SELF_UPDATE=false) keep only the built-in DSH
-// agent engine: external backends are neither chosen nor listed. Run with
-//   flutter test --dart-define=DSH_SELF_UPDATE=false test/agents/dsh_only_test.dart
-// In ordinary dev/test builds these cases are skipped.
+// Community-fork builds (the default: DSH_FORK=true) keep only the built-in
+// DSH agent engine: external backends are neither chosen nor listed. These
+// cases run under the default `flutter test`; upstream builds
+// (`--dart-define=DSH_FORK=false`) skip them.
 
 import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/state/agent_backend_state.dart';

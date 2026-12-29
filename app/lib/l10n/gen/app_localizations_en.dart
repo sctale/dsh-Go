@@ -20393,7 +20393,7 @@ class L10nEn extends L10n {
 
   @override
   String get performanceRefreshHint =>
-      'Auto: fastest while drawing, handed back when still; System: the system decides.';
+      'Auto: fastest while drawing (Samsung keeps the top mode in front: smoother, more battery); System: the system decides, best for battery.';
 
   @override
   String get performanceRefreshHintOhos =>
@@ -39864,6 +39864,10 @@ class L10nEn extends L10n {
   @override
   String get voicePolishFooter =>
       'Polish sends the transcript to the current model once (DeepSeek API key or an OpenAI-compatible custom provider); without a usable model only the local tidy runs. Nothing is sent when this is off.';
+
+  @override
+  String get voicePolishUnavailable =>
+      'Polish has no usable model route right now (no DeepSeek API key, or the local custom provider is unavailable), so only the local tidy runs.';
 
   @override
   String get voiceHotwordsTitle => 'Hotwords';

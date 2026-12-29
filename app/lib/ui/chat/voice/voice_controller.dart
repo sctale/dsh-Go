@@ -797,8 +797,11 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     final polisher = _polisher?.call();
-    final prepared = polisher == null ? heard : polisher.prepare(heard).trim();
-    if (prepared.isEmpty || !_apply(prepared, provisional: false)) {
+    final tidied = polisher == null ? heard : polisher.prepare(heard).trim();
+    // All-filler dictation still puts what was heard in the draft instead of
+    // vanishing silently, but it is not sent off for a model polish.
+    final prepared = tidied.isEmpty ? heard : tidied;
+    if (!_apply(prepared, provisional: false)) {
       _finish();
       return;
     }
@@ -806,7 +809,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
     final start = _appliedStart;
     final end = _appliedEnd;
     final draft = input.text;
-    final refine = polisher?.refine;
+    final refine = tidied.isEmpty ? null : polisher?.refine;
     _finish();
     if (refine != null) unawaited(_refinePolish(prepared, start, end, draft, refine));
   }

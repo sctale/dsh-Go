@@ -19560,7 +19560,8 @@ class L10nJa extends L10n {
   String get performanceRefreshSystem => 'システム';
 
   @override
-  String get performanceRefreshHint => '自動：描画中のみ最大リフレッシュレートを使い、静止時はシステムに戻します。システム：すべてシステムに任せます。';
+  String get performanceRefreshHint =>
+      '自動：動作中は最大リフレッシュレート（Samsung は前面表示中ずっと最大のまま。滑らかですが電池を多く使います）。システム：すべてシステムに任せ、省電力です。';
 
   @override
   String get performanceRefreshHintOhos =>
@@ -38120,6 +38121,10 @@ class L10nJa extends L10n {
   @override
   String get voicePolishFooter =>
       '整形は文字起こしを現在のモデル（DeepSeek API キーまたは OpenAI 互換のカスタムプロバイダー）に一度だけ送って行われます。使えるモデルがないときは基本整理のみです。オフにすると送信しません。';
+
+  @override
+  String get voicePolishUnavailable =>
+      '現在は整形に使えるモデル経路がありません（DeepSeek API キー未設定、またはローカルのカスタムプロバイダーが利用不可）。ローカルの基本整理のみ行います。';
 
   @override
   String get voiceHotwordsTitle => 'よく使う単語';

@@ -29,6 +29,15 @@ void main() {
       expect(pageLinkId(Uri.parse('dshgo://open/appearance')), 'appearance');
     });
 
+    test('fork builds reject the hidden upstream forum and community pages', () {
+      expect(pageLinkId(Uri.parse('dshgo://open/forum')), isNull);
+      expect(pageLinkId(Uri.parse('dshgo://open/community')), isNull);
+      expect(pageForId('forum', null), isNull);
+      expect(pageForId('community', null), isNull);
+      expect(pageLinkIds, isNot(contains('forum')));
+      expect(pageLinkIds, isNot(contains('community')));
+    });
+
     test('rejects other schemes, extra parts and unknown pages', () {
       for (final link in [
         'https://open/engine',
@@ -81,12 +90,14 @@ void main() {
     // The ids before the settings index (0.9.6): none may stop working.
     const before = {
       'schedules', 'permission', 'agent-presets', 'models', 'subagent-settings', 'agent-loop', //
-      'shell-settings', 'web-search', 'plugins', 'plugin-inventory', 'cordis', 'agent-team', 'forum', //
-      'community', 'ds-bot', 'notifications', 'workspaces', 'general', 'account', 'remote', 'phone', //
+      'shell-settings', 'web-search', 'plugins', 'plugin-inventory', 'cordis', 'agent-team', //
+      'ds-bot', 'notifications', 'workspaces', 'general', 'account', 'remote', 'phone', //
       'engine', 'diagnostics', 'settings', 'appearance', 'pets', 'shared-links', 'engine-settings', //
       'all-features', 'background',
     };
     expect(pageLinkIds, containsAll(before));
+    expect(pageLinkIds, isNot(contains('forum')));
+    expect(pageLinkIds, isNot(contains('community')));
   });
 
   test('a row link opens the page the row is on, at the row', () {

@@ -19592,7 +19592,8 @@ class L10nKo extends L10n {
   String get performanceRefreshSystem => '시스템';
 
   @override
-  String get performanceRefreshHint => '자동: 화면이 움직일 때 최대 주사율을 쓰고 멈추면 시스템에 맡겨요. 시스템: 전적으로 시스템이 결정해요.';
+  String get performanceRefreshHint =>
+      '자동: 움직일 때 최대 주사율(삼성 기기는 앞에 있는 동안 계속 최대라 더 부드럽지만 배터리를 더 써요). 시스템: 전적으로 시스템이 결정하며 배터리를 아껴요.';
 
   @override
   String get performanceRefreshHintOhos =>
@@ -38179,6 +38180,10 @@ class L10nKo extends L10n {
   @override
   String get voicePolishFooter =>
       '다듬기는 받아쓴 글을 현재 모델(DeepSeek API 키 또는 OpenAI 호환 사용자 채널)로 한 번 보내 짧게 정리해요. 모델을 쓸 수 없으면 기본 정리만 하고, 끄면 아무것도 보내지 않아요.';
+
+  @override
+  String get voicePolishUnavailable =>
+      '지금은 다듬기에 쓸 수 있는 모델 경로가 없어요(DeepSeek API 키 미설정 또는 로컬 사용자 채널 사용 불가). 로컬 기본 정리만 적용돼요.';
 
   @override
   String get voiceHotwordsTitle => '자주 쓰는 단어';

@@ -18,12 +18,13 @@ dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin)
 | 桥/补丁 | `node --test runtime/tests/*.test.mjs` · `python3 -I runtime/tests/test_patch_dsh.py` |
 | 插件 SDK | `(cd sdk/plugin-kit && npm test)` |
 | 生成/门禁 | `python3 app/tool/l10n_merge.py --check && python3 app/tool/guide_sync.py --check && python3 app/tool/make_replay_viewer.py --check && node sdk/plugin-kit/scripts/sync-skill.mjs --check && python3 tooling/check_docs_hygiene.py` |
+| Fork 门禁 | `bash tooling/check-fork.sh`（固定 `DSH_FORK=true` / `DSH_SELF_UPDATE=false`；`FLUTTER` 可指定 flutter 路径；本分支未启用 GitHub Actions） |
 | iOS 通道 | `python3 -B tooling/ios/test-channel-contract.py` |
 | 鸿蒙 | `tooling/ohos/check-arkts.sh --sdk <SDK> --hms-stubs` · `bash tooling/ohos/run-gates.sh --config <in.json> --out <dir>` |
 
 ## 上游基线与跟进（重要）
 
-- 本 fork 基于上游 [`ccch1mneyyy/dsh-Go`](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（commit `da15c4d81`）定制；`upstream` remote 已指向上游。本地 `2.4.x` 是本 fork 自己的版本线，不代表上游版本。
+- 本 fork 基于上游 [`ccch1mneyyy/dsh-Go`](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（commit `da15c4d81`）定制；`upstream` remote 已指向上游。本地 `2.x` 是本 fork 自己的版本线，不代表上游版本。构建默认 fork 行为（`app/lib/update/update_config.dart`：`DSH_FORK=true`、关闭应用内更新、只保留内置 DSH 引擎）；只有显式 `--dart-define=DSH_FORK=false` 才构建上游行为。
 - **上游发布重要新功能 / 修复时，要评估是否跟进**：先 `git fetch upstream --tags`，对照 `da15c4d81..upstream/main`（或上游新 tag）的提交与 Release 说明，梳理收益、与本地定制的冲突和迁移成本，向用户给出「跟进 / 部分移植 / 暂不跟进」的评估结论后再动手；不要静默合并上游改动。
 - 确认跟进后，快进 `origin/main` 再建隔离分支合并或 cherry-pick 上游提交，保留本地定制（默认精简去花哨、关闭应用内自更新与默认关统计/桌宠、只保留内置 DSH 引擎、朗读默认 Edge TTS 晓晓、S25 高刷优化、应用名单按名称搜索等），写 `specs/` SPEC 并走完整验证/发布流程；完成后把这里的基线版本与 commit 更新为新的上游 tag。
 
@@ -33,7 +34,7 @@ dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin)
 
 1. 按改动升版本号（`app/pubspec.yaml` 与 `app/lib/state/app_info.dart` 默认值一致；同步 `docs/guide/README.md`、`docs/guide/harmony/README.md` 版本行并跑 `python3 app/tool/guide_sync.py`），在 `specs/` 记本轮 SPEC，跑 `flutter analyze`、受影响测试与门禁。
 2. 本地提交用 `git -c user.name=sctale -c user.email=18475722+sctale@users.noreply.github.com commit`（只列明确路径，禁 `git add .`/`-A`），push `main` 与 tag `v<版本>` 到 `origin`（`sctale/dsh-Go`）。
-3. 构建 Android arm64 release：`--dart-define=DSH_APP_VERSION=<版本>+<build-number>`、**`--dart-define=DSH_SELF_UPDATE=false`**；产物放项目根 `dsh-go-v<版本>-arm64.apk`；校验 `python -I tooling/check_apk_jni.py`、aapt2 的 versionName/ABI、apksigner v2、SHA-256。
+3. 构建 Android arm64 release：`--dart-define=DSH_APP_VERSION=<版本>+<build-number>`、**`--dart-define=DSH_FORK=true`**、**`--dart-define=DSH_SELF_UPDATE=false`**（`tooling/build-apk.sh` 已默认带入）；产物放项目根 `dsh-go-v<版本>-arm64.apk`；校验 `python -I tooling/check_apk_jni.py`、aapt2 的 versionName/ABI、apksigner v2、SHA-256。
 4. `gh release create v<版本>` 上传 APK 并写说明（注明 debug 签名、与上一版同证书、关闭应用内自更新），回读 `publishedAt` 与资产信息。
 5. 按 `sctale-workshop-publish` 同步 `D:\V-Coding\sctale-workshop`：更新 `site-data.js` 的 `dsh-go` 条目与 `specs/` 记录，`sync-dist.sh`、`verify-site.mjs`（`ghfast.top` 本机不可达为已知，保留两条镜像）；Qoder Sites `prepare_site`/`publish_site`/`get_publish_status`/`show_publish_confirmation`，并验收线上首页 200、线上 `site-data.js` 的版本与新直链。
 6. 回填 SPEC/review 的发布记录；最终回复给公开地址与 `deliveryMarkdown`（原样单独一行）。

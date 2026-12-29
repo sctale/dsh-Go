@@ -45,7 +45,7 @@ class SlimStepPage extends ConsumerStatefulWidget {
 class _SlimStepPageState extends ConsumerState<SlimStepPage> {
   bool _slim = true;
   bool _picking = false;
-  final _away = <SlimFeature>{...SlimFeature.values};
+  final _away = <SlimFeature>{...visibleSlimFeatures};
 
   void _continue() {
     if (_slim) return setState(() => _picking = true);
@@ -76,7 +76,7 @@ class _SlimStepPageState extends ConsumerState<SlimStepPage> {
             key: const ValueKey('slim-pick-card'),
             margin: EdgeInsets.zero,
             children: [
-              for (final feature in SlimFeature.values)
+              for (final feature in visibleSlimFeatures)
                 CheckRow(
                   inkKey: ValueKey('slim-feature-${feature.name}'),
                   checkKey: ValueKey('slim-check-${feature.name}'),

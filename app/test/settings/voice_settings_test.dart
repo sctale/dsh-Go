@@ -4,6 +4,7 @@ import 'package:dsh_app/l10n/l10n.dart';
 import 'package:dsh_app/speech/speech_settings.dart';
 import 'package:dsh_app/state/android_features.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/state/streaming_asr_state.dart';
 import 'package:dsh_app/state/voice_input_settings.dart';
 import 'package:dsh_app/state/voice_settings.dart';
@@ -19,6 +20,18 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../chat/support/composer_fakes.dart' show FakeVoiceBridge;
 import '../chat/support/harness.dart';
 import '../phone/support.dart' show FixedActiveHost, FixedHosts;
+
+class _FakeSettings extends SettingsController {
+  _FakeSettings(this.settings);
+
+  final AppSettings settings;
+
+  @override
+  AppSettings build() => settings;
+
+  @override
+  Future<void> ready() async {}
+}
 
 void main() {
   setUpAll(loadTestFonts);
@@ -262,6 +275,7 @@ void main() {
             operatingSystemProvider.overrideWithValue('android'),
             activeHostProvider.overrideWith(() => FixedActiveHost(HostRef.local)),
             hostsProvider.overrideWith(FixedHosts.new),
+            settingsProvider.overrideWith(() => _FakeSettings(const AppSettings(loaded: true))),
             voiceBridgeProvider.overrideWithValue(
               FakeVoiceBridge(caps: const VoiceCapabilities(recognizer: true, recorder: true, languages: [])),
             ),
@@ -317,6 +331,7 @@ void main() {
             operatingSystemProvider.overrideWithValue('android'),
             activeHostProvider.overrideWith(() => FixedActiveHost(HostRef.local)),
             hostsProvider.overrideWith(FixedHosts.new),
+            settingsProvider.overrideWith(() => _FakeSettings(const AppSettings(loaded: true))),
             voiceBridgeProvider.overrideWithValue(
               FakeVoiceBridge(caps: const VoiceCapabilities(recognizer: true, recorder: true, languages: [])),
             ),
@@ -343,6 +358,7 @@ void main() {
       unawaited(Scrollable.ensureVisible(tester.element(switchRow), alignment: 0.5));
       await tester.pumpAndSettle();
       expect(container.read(voiceInputSettingsProvider).polish, isTrue);
+      expect(find.byKey(const ValueKey('voice-polish-status')), findsOneWidget);
 
       await tester.tap(switchRow);
       await tester.pumpAndSettle();

@@ -294,6 +294,14 @@ apk.write_bytes(b'fake APK: shell flow only')
         self.assertEqual(self.calls(), [])
         self.assertEqual(result.stdout.count("flutter build apk"), 2)
 
+    def test_builds_default_to_fork_defines(self):
+        self.make_bundle("arm64", 2)
+        result = self.run_script()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        args = self.calls()[0]
+        self.assertIn("--dart-define=DSH_FORK=true", args)
+        self.assertIn("--dart-define=DSH_SELF_UPDATE=false", args)
+
     def test_public_release_builds_ask_for_a_star(self):
         star = "--dart-define-from-file=../tooling/star-prompt-on.json"
         self.assertEqual(json.loads((ROOT / "tooling/star-prompt-on.json").read_text()), {"DSH_STAR_PROMPT": "true"})

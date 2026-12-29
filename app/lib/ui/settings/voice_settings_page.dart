@@ -15,6 +15,7 @@ import '../../state/streaming_asr_model_state.dart';
 import '../../state/streaming_asr_state.dart' show SystemAsrReadiness, ohosStreamingAsrReadyProvider;
 import '../../state/voice_input_settings.dart';
 import '../../state/voice_model_state.dart';
+import '../../state/voice_polish.dart';
 import '../../state/voice_settings.dart';
 import '../../state/voice_state.dart';
 import '../common/app_dialog.dart';
@@ -174,6 +175,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
     final autoRead = ref.watch(speechVoiceSettingsProvider)?.on ?? false;
     final inputPolish = ref.watch(voiceInputSettingsProvider);
     final inputPolishStore = ref.read(voiceInputSettingsProvider.notifier);
+    final polishReady = inputPolish.polish ? ref.watch(voicePolishAvailableProvider).value : null;
     return AppPage.list(
       title: l10n.voiceSettingsTitle,
       children: [
@@ -242,7 +244,21 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
         if (!wordsForIos)
           SettingsSection(
             title: l10n.voicePolishSection,
-            footer: Text(l10n.voicePolishFooter),
+            footer: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (inputPolish.polish && polishReady == false)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      l10n.voicePolishUnavailable,
+                      key: const ValueKey('voice-polish-status'),
+                      style: const TextStyle(fontWeight: FontWeight.w500),
+                    ),
+                  ),
+                Text(l10n.voicePolishFooter),
+              ],
+            ),
             children: [
               SettingsSwitchTile(
                 key: const ValueKey('voice-polish-switch'),

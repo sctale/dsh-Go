@@ -32,9 +32,8 @@
          scanner opens; the photo and paste paths work without it. Never required. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-feature android:name="android.hardware.camera" android:required="false" />
-    <!-- TODO(targetSdk >= 30): package visibility hides recognition services from
-         SpeechRecognizer.isRecognitionAvailable unless declared; add to <queries>:
-         <intent><action android:name="android.speech.RecognitionService" /></intent> -->
+    <!-- Package visibility (targetSdk >= 30): SpeechRecognizer.isRecognitionAvailable,
+         launcher apps for phone control and TTS engines are declared in <queries> below. -->
     <!-- Phone control `intent kind=alarm/timer` (normal permission; some clock apps require it). -->
     <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <!-- Optional "访问手机文件" mode: shared storage is bind-mounted at /sdcard in the Linux env. -->
@@ -50,7 +49,9 @@
     <!-- App 外悬浮窗 (pet/PetOverlay.kt): the floating pet over other apps, off until the person turns it on. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
-    <!-- In-app update: installs the downloaded APK through a PackageInstaller session (update/). -->
+    <!-- In-app update only: installs the downloaded APK through a PackageInstaller session (update/).
+         Fork builds turn in-app updates off (inAppUpdateEnabled=false), so this permission stays
+         declared only for the shared upstream manifest; see README 权限与联网. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- libadb-android declares no targetSdk, so the merger implies READ_PHONE_STATE ("读取手机状态");
@@ -488,6 +489,15 @@
              target SDK reaches 30. Harmless at 28. -->
         <intent>
             <action android:name="android.intent.action.TTS_SERVICE"/>
+        </intent>
+        <!-- System speech recognition services (SpeechRecognizer.isRecognitionAvailable). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
+        </intent>
+        <!-- Launchable apps for phone control's app list (PhoneAppInfo.launchable). -->
+        <intent>
+            <action android:name="android.intent.action.MAIN"/>
+            <category android:name="android.intent.category.LAUNCHER"/>
         </intent>
     </queries>
 </manifest>

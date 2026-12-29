@@ -52,6 +52,12 @@ void main() {
       expect(tidySpeech(''), '');
       expect(tidySpeech('   '), '');
     });
+
+    test('filler-only transcripts become empty', () {
+      expect(tidySpeech('嗯，呃，嗯。'), '');
+      expect(tidySpeech('啊？'), '');
+      expect(tidySpeech('好的'), '好的');
+    });
   });
 
   group('polish prompt and response', () {
@@ -80,6 +86,18 @@ void main() {
       expect(cleanPolishedText('  “帮我看看。”  ', sourceLength: 6), '帮我看看。');
       expect(cleanPolishedText('  ', sourceLength: 6), isNull);
       expect(cleanPolishedText('很长的回答' * 100, sourceLength: 6), isNull);
+    });
+  });
+
+  group('polish endpoint policy', () {
+    test('allows HTTPS and loopback HTTP only', () {
+      expect(polishEndpointAllowed(Uri.parse('https://api.example.com/v1/chat')), isTrue);
+      expect(polishEndpointAllowed(Uri.parse('http://127.0.0.1:8080/v1/chat')), isTrue);
+      expect(polishEndpointAllowed(Uri.parse('http://localhost:8080/v1/chat')), isTrue);
+      expect(polishEndpointAllowed(Uri.parse('http://[::1]:8080/v1/chat')), isTrue);
+      expect(polishEndpointAllowed(Uri.parse('http://api.example.com/v1/chat')), isFalse);
+      expect(polishEndpointAllowed(Uri.parse('http://192.168.1.5:8080/v1/chat')), isFalse);
+      expect(polishEndpointAllowed(Uri.parse('ftp://example.com/chat')), isFalse);
     });
   });
 
@@ -126,10 +144,68 @@ void main() {
         http.Response('{"choices":[{"message":{"content":""}}]}', 200),
       ]) {
         final client = MockClient((_) async => response);
-        expect(await refineSpeechWithClient(client, target, '原文'), isNull);
+        expect(await refineSpeechWithClient(client, target, '原文内容测试'), isNull);
       }
       final throwing = MockClient((_) async => throw Exception('offline'));
-      expect(await refineSpeechWithClient(throwing, target, '原文'), isNull);
+      expect(await refineSpeechWithClient(throwing, target, '原文内容测试'), isNull);
+    });
+
+    test('very short transcripts skip the request entirely', () async {
+      var calls = 0;
+      final client = MockClient((_) async {
+        calls++;
+        return http.Response('{}', 200);
+      });
+      final target = VoicePolishTarget(endpoint: _endpoint, model: 'm');
+      expect(await refineSpeechWithClient(client, target, '好的'), isNull);
+      expect(await refineSpeechWithClient(client, target, ' 嗯 '), isNull);
+      expect(calls, 0);
+    });
+
+    test('plain HTTP endpoints are refused before sending', () async {
+      var calls = 0;
+      final client = MockClient((_) async {
+        calls++;
+        return http.Response('{}', 200);
+      });
+      final target = VoicePolishTarget(endpoint: Uri.parse('http://example.test/v1/chat'), model: 'm', apiKey: 'sk-test');
+      expect(await refineSpeechWithClient(client, target, '帮我看看日志'), isNull);
+      expect(calls, 0);
+    });
+
+    test('loopback HTTP is allowed for a local server', () async {
+      final client = MockClient((request) async {
+        expect(request.url.toString(), 'http://127.0.0.1:8080/chat/completions');
+        return http.Response(
+          jsonEncode({
+            'choices': [
+              {
+                'message': {'content': '帮我看看日志。'},
+              },
+            ],
+          }),
+          200,
+          headers: {'content-type': 'application/json; charset=utf-8'},
+        );
+      });
+      final target = VoicePolishTarget(endpoint: Uri.parse('http://127.0.0.1:8080/chat/completions'), model: 'm');
+      expect(await refineSpeechWithClient(client, target, '帮我看看日志'), '帮我看看日志。');
+    });
+
+    test('oversized response bodies are refused without decoding', () async {
+      final huge = 'x' * (polishMaxResponseBytes + 1);
+      final client = MockClient((_) async => http.Response(
+        jsonEncode({
+          'choices': [
+            {
+              'message': {'content': huge},
+            },
+          ],
+        }),
+        200,
+      ));
+      final target = VoicePolishTarget(endpoint: _endpoint, model: 'm');
+      expect(await refineSpeechWithClient(client, target, '帮我看看日志'), isNull);
     });
   });
 }

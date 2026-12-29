@@ -38,6 +38,7 @@ import '../../state/hosts_state.dart';
 import '../../state/sessions_state.dart';
 import '../../state/settings_state.dart';
 import '../../state/ui_mode_state.dart';
+import '../../update/update_config.dart' show inAppUpdateEnabled;
 import '../bots/bot_alerts.dart';
 import '../common/discard_guard.dart';
 import '../common/empty_view.dart';
@@ -219,7 +220,7 @@ class _WebHomeState extends ConsumerState<WebHome> {
           const BotAlertsHost(),
           const LinkHost(),
           const WebEntryHost(),
-          const ForumLinkHost(),
+          if (inAppUpdateEnabled) const ForumLinkHost(),
           const _PetHost(),
         ],
       ),

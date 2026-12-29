@@ -20625,7 +20625,7 @@ class L10nEs extends L10n {
 
   @override
   String get performanceRefreshHint =>
-      'Automático: máxima al moverse y vuelve al sistema al detenerse; Sistema: decide el sistema.';
+      'Automático: máxima al moverse (en Samsung se mantiene la máxima en primer plano: más fluido y más batería); Sistema: decide el sistema, mejor para la batería.';
 
   @override
   String get performanceRefreshHintOhos =>
@@ -40534,6 +40534,10 @@ class L10nEs extends L10n {
   @override
   String get voicePolishFooter =>
       'El pulido envía la transcripción una vez al modelo actual (clave API de DeepSeek o un proveedor personalizado compatible con OpenAI); sin un modelo disponible solo se hace la limpieza básica. Si está desactivado, no se envía nada.';
+
+  @override
+  String get voicePolishUnavailable =>
+      'No hay una ruta de modelo disponible para pulir (falta la clave API de DeepSeek o el proveedor personalizado local no está disponible); solo se hace la limpieza básica local.';
 
   @override
   String get voiceHotwordsTitle => 'Palabras clave';

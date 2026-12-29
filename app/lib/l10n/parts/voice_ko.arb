@@ -38,6 +38,7 @@
   "voicePolishTitle": "음성 인식 문장 다듬기",
   "voicePolishHint": "받아쓰기 후 말버릇·반복·군더더기를 지우고 문장 부호를 고치며, 자주 쓰는 단어로 고유 명사를 바로잡아요",
   "voicePolishFooter": "다듬기는 받아쓴 글을 현재 모델(DeepSeek API 키 또는 OpenAI 호환 사용자 채널)로 한 번 보내 짧게 정리해요. 모델을 쓸 수 없으면 기본 정리만 하고, 끄면 아무것도 보내지 않아요.",
+  "voicePolishUnavailable": "지금은 다듬기에 쓸 수 있는 모델 경로가 없어요(DeepSeek API 키 미설정 또는 로컬 사용자 채널 사용 불가). 로컬 기본 정리만 적용돼요.",
   "voiceHotwordsTitle": "자주 쓰는 단어",
   "voiceHotwordsHint": "제품명·프로젝트명·인명의 올바른 표기. 다듬을 때 이대로 교정해요",
   "voiceHotwordsCount": "{count}개",

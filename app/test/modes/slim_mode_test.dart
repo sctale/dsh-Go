@@ -175,9 +175,10 @@ void main() {
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(tester.element(find.byType(SlimModeSection)));
     expect(find.text('精简模式'), findsOneWidget);
-    for (final feature in SlimFeature.values) {
+    for (final feature in visibleSlimFeatures) {
       expect(find.byKey(ValueKey('slim-${feature.name}')), findsOneWidget);
     }
+    expect(find.byKey(const ValueKey('slim-community')), findsNothing);
 
     await tester.tap(find.byKey(const ValueKey('slim-tavern')));
     await tester.pumpAndSettle();

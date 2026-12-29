@@ -23,6 +23,7 @@ import '../../state/hive_state.dart' show hiveAcrossBridgeProvider;
 import '../../state/quick_panel_state.dart';
 import '../../state/agent_backend_state.dart';
 import '../../state/sessions_state.dart' show currentSessionProvider;
+import '../../update/update_config.dart' show inAppUpdateEnabled;
 import '../bots/bot_alerts.dart';
 import '../common/fluid_bits.dart' show FluidFadeIn;
 import '../chat/agent_chat_screen.dart';
@@ -355,7 +356,8 @@ class _HomeShellState extends ConsumerState<HomeShell> with TickerProviderStateM
     // Share sheet, launcher shortcuts, the tile: into the chat (draws nothing).
     SystemEntryHost(onReveal: _revealChat),
     // Forum links (sign-in return, topics): registers them with the router.
-    const ForumLinkHost(),
+    // Community-fork builds have no forum.
+    if (inAppUpdateEnabled) const ForumLinkHost(),
     // DS Bot: keeps its feed and notifications alive with the shell.
     const BotAlertsHost(),
   ];

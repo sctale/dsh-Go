@@ -29,7 +29,7 @@
   "performanceRefresh": "화면 주사율",
   "performanceRefreshMax": "최대",
   "performanceRefreshSystem": "시스템",
-  "performanceRefreshHint": "자동: 화면이 움직일 때 최대 주사율을 쓰고 멈추면 시스템에 맡겨요. 시스템: 전적으로 시스템이 결정해요.",
+  "performanceRefreshHint": "자동: 움직일 때 최대 주사율(삼성 기기는 앞에 있는 동안 계속 최대라 더 부드럽지만 배터리를 더 써요). 시스템: 전적으로 시스템이 결정하며 배터리를 아껴요.",
   "performanceRefreshHintOhos": "자동: 애니메이션과 스크롤 시 최대 주사율을 쓰고 멈추면 시스템에 맡겨요. 최대: 항상 최대 주사율을 유지하며 배터리 소모와 발열이 늘어요. 시스템: 별도로 요청하지 않아요.",
   "performanceFrameCache": "프레임 캐시",
   "performanceFrameCacheHint": "화면은 더 부드럽지만 터치 반응이 살짝 느려질 수 있어요",

@@ -35,10 +35,27 @@ final speechRefinerProvider = Provider<SpeechRefiner>((ref) {
   };
 });
 
+/// Whether dictation polish can reach a model right now; false means only the
+/// local tidy runs. Watches every input the target resolution reads.
+final voicePolishAvailableProvider = FutureProvider.autoDispose<bool>((ref) async {
+  ref.watch(settingsProvider.select((s) => s.apiKey));
+  ref.watch(activeHostProvider);
+  ref.watch(activeConnectionProvider);
+  ref.watch(pendingModelProvider);
+  ref.watch(currentSessionProvider);
+  try {
+    return await resolveVoicePolishTarget(ref) != null;
+  } on Object {
+    return false;
+  }
+});
+
 const _officialDeepSeek = 'deepseek-official';
 const _accountDeepSeek = 'deepseek-account';
 
 Future<VoicePolishTarget?> resolveVoicePolishTarget(Ref ref) async {
+  await ref.read(settingsProvider.notifier).ready();
+  if (!ref.mounted) return null;
   final settings = ref.read(settingsProvider);
   ModelSelection? selection;
   final session = ref.read(currentSessionProvider);
@@ -50,7 +67,8 @@ Future<VoicePolishTarget?> resolveVoicePolishTarget(Ref ref) async {
     }
   }
   selection ??= ref.read(pendingModelProvider);
-  final catalog = ref.read(modelCatalogProvider).value;
+  // A settings-only check (availability hint) must not start a catalog fetch.
+  final catalog = ref.exists(modelCatalogProvider) ? ref.read(modelCatalogProvider).value : null;
   selection ??= catalog?.defaultSelection;
   final provider = selection?.provider;
   String? model = selection?.model;
@@ -83,7 +101,7 @@ Future<VoicePolishTarget?> resolveVoicePolishTarget(Ref ref) async {
   final base = profile.baseUrl?.trim() ?? '';
   if (base.isEmpty) return null;
   final endpoint = phoneOperatorEndpoint(ProviderApi.openaiCompletions, base);
-  if (endpoint == null) return null;
+  if (endpoint == null || !polishEndpointAllowed(endpoint)) return null;
   final key = (await ref.read(providerKeyVaultProvider).readAll())[profile.route]?.trim() ?? '';
   if (key.isEmpty || !ref.mounted) return null;
   return VoicePolishTarget(endpoint: endpoint, model: model, apiKey: key, headers: profile.headers);

@@ -27,15 +27,19 @@ const updateRepo = 'ccch1mneyyy/dsh-go';
 const forkRepo = 'sctale/dsh-Go';
 final forkReleasesPage = Uri.parse('https://github.com/$forkRepo/releases/latest');
 
-/// In-app self-update switch. Community-fork builds pass
-/// `--dart-define=DSH_SELF_UPDATE=false`: no update check, download or install
-/// offer, so they never point at the upstream repository's releases.
-const inAppUpdateEnabled = bool.fromEnvironment('DSH_SELF_UPDATE', defaultValue: true);
+/// Whether this is the community-fork build (the default). Upstream builds
+/// pass `--dart-define=DSH_FORK=false`.
+const forkBuild = bool.fromEnvironment('DSH_FORK', defaultValue: true);
+
+/// In-app self-update switch. Fork builds default to off (no update check,
+/// download or install offer, so they never point at the upstream repository's
+/// releases); passing `DSH_FORK=false` turns the upstream behaviour back on.
+const inAppUpdateEnabled = bool.fromEnvironment('DSH_SELF_UPDATE', defaultValue: !forkBuild);
 
 /// This community fork keeps only the built-in DSH agent engine. Fork builds
-/// already pass `DSH_SELF_UPDATE=false`; they hide and disable every external
-/// agent engine's discovery, switching and management entry points.
-const dshOnlyAgents = !inAppUpdateEnabled;
+/// hide and disable every external agent engine's discovery, switching and
+/// management entry points; `DSH_SELF_UPDATE=false` also forces this.
+const dshOnlyAgents = forkBuild || !inAppUpdateEnabled;
 
 /// `releases/latest` of the REST API: tag, notes, assets with sizes and
 /// SHA-256 digests. Unauthenticated: 60 requests per hour per IP.

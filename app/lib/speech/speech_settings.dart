@@ -22,7 +22,7 @@ const speechVoiceKeys = VoiceSettingsKeys(
 );
 
 /// The 朗读 voice: built-in Edge TTS (Xiaoxiao) until the person picks another.
-/// Its `on` is unused (reading aloud is a button, not a switch).
+/// Its `on` is the「自动朗读新回复」switch (speech_voice_enabled).
 class SpeechVoiceSettingsController extends VoiceOutputSettingsController {
   static const edgeDefaultKey = 'speech_voice_edge_default_v1';
 

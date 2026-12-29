@@ -19509,7 +19509,7 @@ class L10nZh extends L10n {
   String get performanceRefreshSystem => '系统';
 
   @override
-  String get performanceRefreshHint => '自动：动时用最高刷新率，停下交回系统；系统：完全由系统决定。';
+  String get performanceRefreshHint => '自动：动时用最高刷新率（三星机型前台保持最高，更顺滑也更耗电）；系统：完全由系统决定，更省电。';
 
   @override
   String get performanceRefreshHintOhos => '自动：动画和滚动时用最高刷新率，停下交回系统；最高：一直最高，更耗电也更热；系统：不额外要求。';
@@ -38007,6 +38007,9 @@ class L10nZh extends L10n {
   @override
   String get voicePolishFooter =>
       '润色会把转写文字发给当前模型（DeepSeek API Key 或 OpenAI 兼容的自定义渠道）做一次简短整理；模型不可用时只做基础整理（去口头禅、重复与多余标点），关闭后不发送。';
+
+  @override
+  String get voicePolishUnavailable => '当前渠道无法使用润色（未配置 DeepSeek API Key，或本机自定义渠道不可用），只会做本地基础整理。';
 
   @override
   String get voiceHotwordsTitle => '常用词';

@@ -1,6 +1,6 @@
 # dsh-go 使用说明 · User guide
 
-> dsh-go 2.4.9
+> dsh-go 2.5.0
 
 ## 中文
 
@@ -14,7 +14,7 @@
 - [分享与回放](zh/07-sharing.md)：一个面板分享链接、图片、文件或文字，回放与接着聊
 - [插件](zh/08-plugins.md)：安装、开关、更新与卸载、连接器与 MCP、原生设置与网页版编辑、原生界面
 - [外观](zh/09-appearance.md)：明暗、配色、图标、启动画面、壁纸、主题包与主题工作室、对话字号
-- [设置](zh/10-settings.md)：设置页每一项的作用、动效细节、检查更新
+- [设置](zh/10-settings.md)：设置页每一项的作用、动效细节、手动更新
 - [常见问题](zh/11-faq.md)：连不上、后台被关、引擎启动、手机操控、宠物、插件、App 发送的数据
 - [DS Bot](zh/12-bots.md)：手机端支持、引用片段、工作目录、复制 Bot
 - [酒馆](zh/13-tavern.md)：导入角色卡、第三方渠道、书架与对话、舞台、群聊、玩法包与脚本、排版和备份
@@ -36,7 +36,7 @@
 - [Sharing and replay](en/07-sharing.md): one panel for a link, an image, a file or text; replay and continue
 - [Plugins](en/08-plugins.md): installing, turning on and off, updating and uninstalling, connectors and MCP, native settings and web editing, native UI
 - [Appearance](en/09-appearance.md): light and dark, colors, icons, launch screen, wallpaper, theme packs and Theme Studio, chat text size
-- [Settings](en/10-settings.md): what each setting does, motion details, checking for updates
+- [Settings](en/10-settings.md): what each setting does, motion details, manual updates
 - [Troubleshooting](en/11-faq.md): connection, background, engine start, phone control, pets, plugins, what the app sends
 - [DS Bot](en/12-bots.md): mobile support, quoting passages, working directories, duplicating a Bot
 - [Tavern](en/13-tavern.md): importing character cards, third-party channels, shelf and chats, stage, group chats, play packs and scripts, layout and backups

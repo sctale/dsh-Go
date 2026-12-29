@@ -1,187 +1,80 @@
 <p align="center">
-  <a href="README.md">English</a> · <b>简体中文</b> · <a href="README.ja.md">日本語</a> · <a href="README.ru.md">Русский</a> · <a href="README.ko.md">한국어</a> · <a href="README.es.md">Español</a>
+  <a href="README.md">English</a> · <b>简体中文</b>
 </p>
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/hero-zh-dark.webp">
-    <img src="docs/assets/hero-zh-light.webp" alt="DSH Go：你的 AI Agent，手机和电脑一起用" width="100%">
-  </picture>
-</p>
+# DSH Go（sctale 社区分支）
 
-<p align="center">
-  基于 DeepSeek Harness 的社区客户端，也支持接入其他编码 Agent，覆盖 <b>Android · iOS · 鸿蒙 · Windows · macOS · Linux</b>（<a href="docs/guide/README.md">使用指南</a> · <a href="docs/architecture.md">架构地图</a>）。<br>
-  <b>本社区分支只保留内置 DSH 引擎，不提供外部 Agent 后端切换；朗读默认使用内置 Edge TTS（晓晓）。</b>
-</p>
+基于 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（`da15c4d81`）源码的社区分支，发布 **Android arm64** 版本。Flutter 界面 + 内置补丁版 DeepSeek Harness 运行时（PRoot Ubuntu，runtime `0.3.0-rc.2`）。
 
-<p align="center">
-  <a href="https://github.com/ccch1mneyyy/dsh-go/releases/latest"><img alt="Android 8+" src="https://img.shields.io/badge/Android-8%2B-4B67B4?style=flat-square&logo=android&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ios/README.md"><img alt="iOS 15+" src="https://img.shields.io/badge/iOS-15%2B-4B67B4?style=flat-square&logo=apple&logoColor=white&labelColor=2B3245"></a>
-  <a href="app/ohos/README.md"><img alt="HarmonyOS 7+" src="https://img.shields.io/badge/HarmonyOS-7%2B-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-4B67B4?style=flat-square&logo=windows&logoColor=white&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="macOS 13+" src="https://img.shields.io/badge/macOS-13%2B-4B67B4?style=flat-square&logo=apple&logoColor=white&labelColor=2B3245"></a>
-  <a href="docs/design/desktop.md"><img alt="Linux x64" src="https://img.shields.io/badge/Linux-x64-4B67B4?style=flat-square&logo=linux&logoColor=white&labelColor=2B3245"></a>
-  <a href="LICENSE"><img alt="许可证 AGPL-3.0" src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-AGPL--3.0-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="https://forum.chimneys.ai"><img alt="论坛" src="https://img.shields.io/badge/%E8%AE%BA%E5%9D%9B-forum.chimneys.ai-4B67B4?style=flat-square&labelColor=2B3245"></a>
-  <a href="https://qm.qq.com/q/OEy2RqZnqY"><img alt="QQ 群 1132118290" src="https://img.shields.io/badge/QQ%20%E7%BE%A4-1132118290-4B67B4?style=flat-square&logo=tencentqq&logoColor=white&labelColor=2B3245"></a>
-</p>
+本分支面向日常使用和三星 Galaxy S25（One UI 9）做了针对性调整。代码以 AGPL-3.0 发布；DSH Go 名称、标识与吉祥物等品牌素材归原作者所有，不在 AGPL 授权范围内，见 [ASSETS.md](ASSETS.md)。
 
-<p align="center">
-  <a href="https://trendshift.io/repositories/319451"><img src="https://trendshift.io/api/badge/trendshift/repositories/319451/daily" alt="DSH Go：Trendshift 全语言日榜第一（2026-10-30）" width="240" height="53"></a>
-</p>
+## 下载
 
-<a id="download"></a>
-<p align="center">
-  <a href="https://github.com/ccch1mneyyy/dsh-go/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%E5%AE%89%E8%A3%85%E5%8C%85-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://go.chimneys.ai/download"><img alt="从官网下载" src="https://img.shields.io/badge/go.chimneys.ai-%E5%AE%98%E7%BD%91%E4%B8%8B%E8%BD%BD-4B67B4?style=for-the-badge&labelColor=2B3245"></a>&emsp;<a href="https://github.com/ccch1mneyyy/dsh-go/stargazers"><img alt="GitHub Star 数" src="https://img.shields.io/github/stars/ccch1mneyyy/dsh-go?style=for-the-badge&logo=github&label=Star&color=4B67B4&labelColor=2B3245"></a>
-</p>
+- **GitHub Releases：** [sctale/dsh-Go releases](https://github.com/sctale/dsh-Go/releases/latest) — APK 文件名 `dsh-go-v<版本>-arm64.apk`。
+- **SCTale 工坊：** [https://pocket-workshop-oepevwxacy6.qoder.zone](https://pocket-workshop-oepevwxacy6.qoder.zone)（GitHub 慢时可走工坊，含备用镜像）。
+- **仅 Android 8+ / arm64-v8a。** APK 使用本机 Android Debug 证书签名（2.4.0 起同证书，可直接互相覆盖升级）。如果手机上装过官方 DSH Go（签名不同），需先卸载再安装；卸载会清空对话、本机环境和设置。
 
-<p align="center">
-  <sub>Android arm64 APK（支持应用内更新） · iOS 未签名 IPA · 鸿蒙 未签名 HAP · Windows x64 安装包与便携包 · macOS dmg（Apple 芯片与 Intel） · Linux x64 一键运行 AppImage 与 tar.gz。</sub>
-</p>
+## 本分支的改动
 
-<br>
+- **只保留内置 DSH 引擎：** 隐藏并禁用了外部 Agent 后端（Claude Code、Codex、Pi 等），移除了应用内自更新与论坛/社区入口；新版本通过发布页手动下载。
+- **界面更干净：** 去掉启动画面、点 Star 提示、鲸屿卡片和花哨动效；首次启动的**精简模式**可收起伙伴小屋、酒馆与桌宠（数据保留，随时可再打开）。
+- **语音：** 朗读默认使用内置 Edge TTS（晓晓），可选六种中文声音和五档语速；新增**自动朗读新回复**开关；`/find` 对话内查找；语音通话修复回声与自打断，并在通话中把声音切到通话音频通道；语音输入对齐 Qoder——常驻麦克风、实时上屏、**语音识别润色**与**常用词**。
+- **三星 / One UI 9：** 自动刷新率在 App 前台保持最高模式，避免停下/再滚动时切档卡顿（代价是更耗电；省电可在 设置 › 性能 › 刷新率 选**系统**）。
+- **手机操控：** 应用名单支持按应用名称和包名搜索添加。
+- **分支默认值内置：** 本分支默认 `DSH_FORK=true`、关闭应用内更新、只保留内置 DSH 引擎；需要上游行为时显式传 `--dart-define=DSH_FORK=false`。
 
-<h3 align="center">DSH 和其他 Agent，一个 App 全用上</h3>
+每个页面和设置项的说明见[使用指南](docs/guide/README.md)，代码结构见 [docs/architecture.md](docs/architecture.md)。
 
-<p align="center">
-  手机上直接用原生界面和 DSH 聊，也能随时切到电脑上的 Claude Code、Codex、Antigravity、Gemini CLI、OpenCode、Qwen Code、Goose、Pi 以及自定义 ACP。<br>
-  在<b>模型渠道</b>里填一次 API Key，就能共享给兼容的各个后端；电脑没装 DSH 也没关系，SSH 连上去就能跑独立 Agent 主机。
-</p>
+## 仍会连接上游服务的功能
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-agents-zh-dark.webp">
-    <img src="docs/assets/f-agents-zh-light.webp" width="100%" alt="五部手机扇形展示原生界面：Pi、Codex、DSH 对话、Claude Code、Antigravity">
-  </picture>
-</p>
+本分支已去掉论坛/社区和应用内更新请求，但以下可选功能仍会访问原作者的公共服务：
 
-<br>
+- **插件市场与下载统计**使用 `go.chimneys.ai` / `dl.chimneys.ai`（市场索引与统计）。
+- **托管分享链接**（分享配置）会把加密后的内容上传到 `go.chimneys.ai`，解密密钥只留在链接片段里；导出为文件或二维码在本地完成，不上传。
+- **伙伴门廊邀请码**使用 `go.chimneys.ai/f`。
+- **插件详情链接**指向 `go.chimneys.ai/p/<名称>`。
 
-<h3 align="center">蜂巢</h3>
+如果不安装插件、不用托管分享或门廊邀请，App 只会连接你配置的模型/API 与引擎主机。匿名统计默认关闭。
 
-<p align="center">
-  把手机、Windows、Mac 和 Linux 主机上的 Agent 放在同一张图里，没有固定主从，大家平起平坐互相传话。<br>
-  拉个房间就能<b>分工做</b>（共享任务看板、自动认领推进）或者<b>各想各的</b>（各自作答再汇总），每个席位单独管权限，需要拍板的命令统一收口到<b>等你决定</b>。
-</p>
+## 权限说明
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-hive-zh-dark.webp">
-    <img src="docs/assets/f-hive-zh-light.webp" width="100%" alt="跨设备蜂巢地图、多 Agent 协作群与任务看板、集中审批">
-  </picture>
-</p>
+Manifest 与上游共享，下面这些权限只在对应功能启用时才会用到：
 
-<br>
+- 麦克风：语音输入、语音通话与实时字幕。相机：扫码配对/扫描。通知：任务完成与实时活动。
+- 存储 / 所有文件访问：可选的**访问手机文件**模式，把手机存储挂载到本机引擎的 `/sdcard`。
+- 位置、日历、闹钟：可选的手机操控动作与后台保护。无障碍 / Shizuku / ADB：可选的手机操控。在其他应用上层显示：悬浮宠物。忽略电池优化：保持本机引擎后台运行。
+- `WRITE_SECURE_SETTINGS` 通过可选的特权通道使用；`REQUEST_INSTALL_PACKAGES` 仅因与上游共享 Manifest 而保留，本分支构建已关闭应用内更新。
 
-<h3 align="center">伙伴小屋、门廊和鲸屿</h3>
+## 从源码构建
 
-<p align="center">
-  全屏 Live2D 空间，记忆留在手机本地。平时闲聊，干活时也能直接让她帮你在蜂巢里拉人处理，做完再叫你。<br>
-  去<b>门廊</b>串门收发手账明信片、领一座自己的 3D <b>鲸屿</b>；用不上的功能随时在<b>精简模式</b>里关掉就行。
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-companion-zh-dark.webp">
-    <img src="docs/assets/f-companion-zh-light.webp" width="100%" alt="门廊明信片、Live2D 伙伴小屋与蜂巢任务卡、3D 鲸屿盒庭">
-  </picture>
-</p>
-
-<br>
-
-<h3 align="center">主题配色和桌宠</h3>
-
-<p align="center">
-  六套主题色、壁纸取色、四款桌面图标和三种图标风格。Deepy 和鲸娘干活时敲代码、做完翻跟头、闲下来打盹，打开「App 外显示」还能跟你到桌面。
-</p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/f-theme-zh-dark.webp">
-    <img src="docs/assets/f-theme-zh-light.webp" width="100%" alt="主题设置、配色与功能图标风格">
-  </picture>
-</p>
-
-<p align="center">
-  <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-deepy-typing-zh-dark.gif"><img src="docs/assets/pet-deepy-typing-zh-light.gif" width="144" alt="Deepy 敲代码"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-deepy-happy-zh-dark.gif"><img src="docs/assets/pet-deepy-happy-zh-light.gif" width="144" alt="Deepy 完成"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-girl-typing-zh-dark.gif"><img src="docs/assets/pet-girl-typing-zh-light.gif" width="144" alt="鲸娘 敲代码"></picture> <picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/pet-girl-happy-zh-dark.gif"><img src="docs/assets/pet-girl-happy-zh-light.gif" width="144" alt="鲸娘 完成"></picture>
-  <br><sub>互动动画：<a href="https://github.com/wp3171216237">淡定吃糖</a></sub>
-</p>
-
-<br>
-
-## 还有这些功能
-
-- **本机或远程都能跑**：移动端内置 DSH `0.3.0-rc.2` 引擎，覆盖 Android（Ubuntu）、iOS（NodeMobile + 可选 Alpine Linux）和鸿蒙（Node + 可选 Linux）；Windows / macOS / Linux 桌面端自带 Node 22 与加密局域网网关，也随时可经 SSH 或 [DSHarness Remote](https://github.com/liguobao/ds-harness-remote) 切到远程电脑。
-- **原生聊天体验**：干活中途随时插话或排队，同一个会话在原生界面和官方网页版之间一键互切，支持流式交互卡片、HTML 小应用、语音输入和实时语音通话。
-- **插件、连接器和 MCP**：内置插件市场，支持飞书、企业微信、钉钉、Notion、Linear 等连接器，也提供自定义 MCP 服务器的原生配置（可从 Codex / Claude Code 导入）。
-- **手机操控**：按需开启本机辅助操作（Android 无障碍 / Shizuku、iOS CoreDevice / XCTest、鸿蒙系统操作），密码、支付等敏感界面默认拦截交还本人。
-- **分享、酒馆和六国语言**：支持分享卡、端到端加密对话回放链接、内置 SillyTavern 兼容**酒馆**，界面原生支持 English、简体中文、日本語、Русский、한국어 和 Español。
-
-## 安装
-
-- **Android（8.0+）**：在 [GitHub Releases](https://github.com/ccch1mneyyy/dsh-go/releases/latest) 或[官网下载页](https://go.chimneys.ai/download)下 `arm64` APK（支持应用内更新）。
-- **iOS（15.0+）**：在 Releases 下 `*-ios-unsigned.ipa` 自签安装，或按 [app/ios/README.md](app/ios/README.md) 自己编。
-- **鸿蒙（7.0 / API 26+）**：在 Releases 下 `*-ohos-unsigned.hap` 签名旁加载（[首次上机指南](docs/design/harmonyos/first-device.md) · [app/ohos/README.md](app/ohos/README.md)）。
-- **Windows（x64）**：在 Releases 下 `dsh-go-windows-x64-*.zip`，解压就能跑（自带 Node 22 和 VC++ 运行库，手机扫码即可局域网配对）。
-- **macOS（13 及以上）**：下载 `dsh-go-macos-arm64-*.dmg`（Apple 芯片）或 `dsh-go-macos-x64-*.dmg`（Intel），把 DSH Go 拖进「应用程序」。安装包没有经过 Apple 公证：第一次打开被拦后，到「系统设置 › 隐私与安全性」点**仍要打开**。自带 Node 22 与 npm，支持应用内更新。
-- **Linux（x64）**：下载单文件一键运行包 `dsh-go-linux-x64-*.AppImage`（赋予可执行权限后双击或直接运行，自带 Node 22 与托盘/密钥运行库，无需 `libfuse2`）；或解压 `dsh-go-linux-x64-*.tar.gz` 运行 `./dsh_go`（可选 `./install-linux.sh` 安装应用菜单启动器与图标）。
-
-首次打开可以选**本机运行**、**连远程主机**或**只用酒馆**，后两种不用装本机环境。
-
-<details>
-<summary><b>从源码构建</b></summary>
-<br>
-
-- **Android**（Linux x86_64，前置依赖看 [CONTRIBUTING.md](CONTRIBUTING.md)）：
+前置：Flutter 3.47.7、Android SDK/NDK，以及全新克隆后需要的运行时产物 `runtime/out/arm64-v8a`（不入库，约 193 MB）。先构建或恢复它：
 
 ```bash
-git clone https://github.com/ccch1mneyyy/dsh-go.git && cd dsh-go
+git clone https://github.com/sctale/dsh-Go.git && cd dsh-Go
 bash tooling/setup-toolchain.sh && source tooling/env.sh
-bash runtime/build-runtime.sh arm64-v8a
-bash tooling/build-apk.sh -f arm64 --no-companion
+bash runtime/build-runtime.sh arm64-v8a          # 需要 Linux x86_64 + 网络
+python -I tooling/check_runtime_bundle.py arm64  # 按 manifest 校验 runtime/out
+bash tooling/check-fork.sh                      # 本分支本地门禁（analyze、测试、生成器检查）
+bash tooling/build-apk.sh -f arm64              # 默认已带 DSH_FORK=true + DSH_SELF_UPDATE=false
 ```
 
-- **iOS**（macOS + Xcode）：先跑 `tooling/ios/prepare-engine.sh`，再到 `app/` 下构建（[app/ios/README.md](app/ios/README.md)）。
-- **鸿蒙**：见 [app/ohos/README.md](app/ohos/README.md) 和[首次上机指南](docs/design/harmonyos/first-device.md)。
-- **Windows 桌面端**：见 `tooling/build-desktop.ps1` 和 [docs/design/desktop.md](docs/design/desktop.md)。
-- **macOS 桌面端**：装好 Flutter 3.47.7 与 Xcode 后运行 `tooling/build-desktop-macos.sh --out dist`，每种芯片各出一个 `.dmg`（详见 [docs/design/desktop.md](docs/design/desktop.md)）。
-- **Linux 桌面端（x64）**：按 [CONTRIBUTING.md](CONTRIBUTING.md) 安装 GTK3 等构建依赖后运行 `tooling/build-desktop-linux.sh --out dist`，直接运行 `dsh-go-linux-x64-*.AppImage`（或解压 `.tar.gz` 运行 `./dsh_go`；详见 [docs/design/desktop.md](docs/design/desktop.md)）。
+本分支发布用的实际命令为 `flutter build apk --release --flavor arm64 --target-platform android-arm64 --build-name <版本> --build-number <N> --dart-define=DSH_APP_VERSION=<版本>+<N> --dart-define=DSH_FORK=true --dart-define=DSH_SELF_UPDATE=false --no-pub`。请备份 `runtime/out` 及其 manifest；重建需要 Linux 环境。
 
-</details>
+## 仓库结构
 
-<details>
-<summary><b>常见问题</b></summary>
-<br>
+- `app/` — Flutter 界面、Dart 客户端胶水、Android/iOS/鸿蒙原生外壳。
+- `packages/` — `dsh_client`、`dsh_remote`、`dsh_tavern` 与 vendored `dartssh2`。
+- `runtime/` — PRoot/Node 运行时、桥、补丁及构建产物 `runtime/out`（已忽略）。
+- `tooling/` — 构建、校验和发布脚本。
+- `docs/` — [使用指南](docs/guide/README.md)、[架构](docs/architecture.md)、设计文档。
 
-- **是 DeepSeek 官方出的吗？收费吗？** 不是。DSH Go 是免费开源的社区客户端，基于 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 开发；模型请求直连你自己配的提供方，按提供方计费。
-- **一定要装本机引擎吗？** 不用。可以直接通过 SSH、DSH Remote 或 Windows / macOS / Linux 桌面端局域网网关连电脑；电脑没装 DSH 也能经 SSH 直接部署独立 Agent 主机。
-- **用不上伙伴小屋、酒馆或桌宠怎么办？** 去 **设置 › 界面 › 精简模式** 按项关掉就行，本地数据和记忆不会丢，想用再开。
-- **隐私和统计怎么处理？** 模型请求只发给你自己配的提供方。匿名聚合统计默认关闭，可在首次引导或 **设置 › 隐私与分享** 随时开启或关闭（鸿蒙不上报），绝不含对话、提示词、密钥或文件。更多看[常见问题](docs/guide/zh/11-faq.md)。
+## 问题反馈与上游
 
-</details>
+- 本分支问题反馈：[sctale/dsh-Go issues](https://github.com/sctale/dsh-Go/issues)；不接受外部 PR。
+- 上游项目：[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（基线 v2.3.3）；上游重要更新逐次评估是否跟进，见 [AGENTS.md](AGENTS.md)。
 
-## 隐私与风险提示
+## 许可与致谢
 
-AI 回答和工具执行可能会出错，也可能被外部网页或文件里的内容误导；命令和手机操控都会动到真实文件和账号。请在有支付或重要数据的设备上保留默认拦截（[手机操控指南](docs/guide/zh/04-phone-control.md)），分享前先看预览，重要资料记得备份。软件按「现状」提供，无担保条款见 [LICENSE](LICENSE) 第 15–17 条。
-
-## 社区与参与贡献
-
-目前暂不收外部 PR，有 bug 或建议欢迎去 [Issues](https://github.com/ccch1mneyyy/dsh-go/issues) 提（[CONTRIBUTING.md](CONTRIBUTING.md)）。写插件可以看[插件教程](docs/plugins/README.md)和 [SDK](sdk/plugin-kit/README.md)；安全问题请按 [SECURITY.md](SECURITY.md) 私密报告。
-
-<a id="community"></a>
-
-- **论坛**：[forum.chimneys.ai](https://forum.chimneys.ai) · **QQ 群**：`1132118290`（[点此加群](https://qm.qq.com/q/OEy2RqZnqY)） · **微信群**：扫下方二维码（每周更新）
-- **姊妹项目**：**[DSH-TUI](https://tui.chimneys.ai/)**（[GitHub](https://github.com/ccch1mneyyy/dsh-TUI)）—— 同一作者的 DeepSeek Harness 终端界面。
-
-<p align="center">
-  <a href="https://qm.qq.com/q/OEy2RqZnqY"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-qq-zh-dark.webp"><img src="docs/assets/qr-qq-zh-light.webp" width="260" alt="QQ 群 DSH-Go！！，群号 1132118290"></picture></a>&emsp;&emsp;<picture><source media="(prefers-color-scheme: dark)" srcset="docs/assets/qr-wechat-zh-dark.webp"><img src="docs/assets/qr-wechat-zh-light.webp" width="260" alt="微信群 DSHGo 2群"></picture>
-</p>
-
-## 授权与致谢
-
-- **代码许可**：主体采用 [AGPL-3.0](LICENSE)，`sdk/` 和 `examples/` 采用 **MIT**，第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-- **品牌与素材**：DSH Go 名称、标识及 Deepy / 鲸娘形象不在 AGPL 授权范围内，发修改版请换用自己的名称和素材（[ASSETS.md](ASSETS.md)）。
-- **衍生发布**：欢迎 fork 学习或自用；若要发布衍生产品，请提前通过 [Issues](https://github.com/ccch1mneyyy/dsh-go/issues) 或[社区](#community)联系原作者 [ccch1mneyyy](https://github.com/ccch1mneyyy) 并标注本仓库。
-- **致谢**：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[DSH-TUI](https://github.com/ccch1mneyyy/dsh-TUI)、[ds-harness-remote](https://github.com/liguobao/ds-harness-remote)。
-
-<p align="center"><sub>DSH Go 是社区开发的非官方客户端，与 DeepSeek 没有关联，也不代表 DeepSeek。</sub></p>
+- 代码：[AGPL-3.0](LICENSE)，`sdk/` 与 `examples/` 为 MIT；第三方声明见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- 品牌与素材：DSH Go 名称、标识、吉祥物和内置伙伴素材按 [ASSETS.md](ASSETS.md) 处理。
+- 致谢：[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)、[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)、[ccch1mneyyy/dsh-TUI](https://github.com/ccch1mneyyy/dsh-TUI)、[ds-harness-remote](https://github.com/liguobao/ds-harness-remote)。

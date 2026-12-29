@@ -38,6 +38,7 @@
   "voicePolishTitle": "Pulir el texto reconocido",
   "voicePolishHint": "Limpia pausas, repeticiones y puntuación tras la transcripción y corrige términos con tus palabras clave",
   "voicePolishFooter": "El pulido envía la transcripción una vez al modelo actual (clave API de DeepSeek o un proveedor personalizado compatible con OpenAI); sin un modelo disponible solo se hace la limpieza básica. Si está desactivado, no se envía nada.",
+  "voicePolishUnavailable": "No hay una ruta de modelo disponible para pulir (falta la clave API de DeepSeek o el proveedor personalizado local no está disponible); solo se hace la limpieza básica local.",
   "voiceHotwordsTitle": "Palabras clave",
   "voiceHotwordsHint": "Ortografía correcta de productos, proyectos y personas; se usa al pulir",
   "voiceHotwordsCount": "{count} palabras",

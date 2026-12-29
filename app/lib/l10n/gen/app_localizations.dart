@@ -35930,7 +35930,7 @@ abstract class L10n {
   /// No description provided for @performanceRefreshHint.
   ///
   /// In zh, this message translates to:
-  /// **'自动：动时用最高刷新率，停下交回系统；系统：完全由系统决定。'**
+  /// **'自动：动时用最高刷新率（三星机型前台保持最高，更顺滑也更耗电）；系统：完全由系统决定，更省电。'**
   String get performanceRefreshHint;
 
   /// No description provided for @performanceRefreshHintOhos.
@@ -69072,6 +69072,12 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'润色会把转写文字发给当前模型（DeepSeek API Key 或 OpenAI 兼容的自定义渠道）做一次简短整理；模型不可用时只做基础整理（去口头禅、重复与多余标点），关闭后不发送。'**
   String get voicePolishFooter;
+
+  /// No description provided for @voicePolishUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'当前渠道无法使用润色（未配置 DeepSeek API Key，或本机自定义渠道不可用），只会做本地基础整理。'**
+  String get voicePolishUnavailable;
 
   /// No description provided for @voiceHotwordsTitle.
   ///

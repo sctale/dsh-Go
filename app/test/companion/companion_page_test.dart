@@ -811,7 +811,14 @@ void main() {
     late Directory root;
 
     setUp(() => root = Directory.systemTemp.createTempSync('companion-page'));
-    tearDown(() => root.deleteSync(recursive: true));
+    tearDown(() async {
+      try {
+        await root.delete(recursive: true);
+      } on FileSystemException {
+        // Windows can hold a handle briefly after a widget test; a leftover
+        // temp folder must not fail the test.
+      }
+    });
 
     CompanionPackStore installedStore() {
       Directory('${root.path}/pack/runtime').createSync(recursive: true);

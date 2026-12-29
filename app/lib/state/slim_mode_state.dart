@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../companion/companion_residency.dart';
 import '../companion/social/social_models.dart' show companionSocialProvider;
+import '../update/update_config.dart' show inAppUpdateEnabled;
 import 'app_mode_state.dart';
 
 /// What 精简模式 can put away, in the order it lists them.
@@ -31,6 +32,13 @@ enum SlimFeature {
   /// 社区: the forum and the groups.
   community,
 }
+
+/// Features 精简模式 offers on this build. Community-fork builds have no
+/// upstream community entry, so its switch is left out.
+List<SlimFeature> get visibleSlimFeatures => [
+  for (final feature in SlimFeature.values)
+    if (inAppUpdateEnabled || feature != SlimFeature.community) feature,
+];
 
 class SlimModeState {
   const SlimModeState({this.hidden = const {}, this.loaded = false});
