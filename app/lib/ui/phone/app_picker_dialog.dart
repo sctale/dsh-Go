@@ -90,6 +90,8 @@ class _AppPickerDialogState extends ConsumerState<_AppPickerDialog> {
     final theme = Theme.of(context);
     final matches = _matches;
     final package = _package;
+    // Rows never shrink below their 64 px two-line minimum; larger text scales grow them.
+    final rowHeight = 64.0 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 4.0);
     return AlertDialog(
       title: Text(l10n.phoneAppRulesAdd),
       content: SizedBox(
@@ -115,11 +117,10 @@ class _AppPickerDialogState extends ConsumerState<_AppPickerDialog> {
             ),
             if (matches.isNotEmpty) ...[
               const SizedBox(height: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxHeight: 280),
+              SizedBox(
+                height: (matches.length * rowHeight).clamp(0.0, 280.0).toDouble(),
                 child: ListView.builder(
                   key: const ValueKey('app-picker-list'),
-                  shrinkWrap: true,
                   itemCount: matches.length,
                   itemBuilder: (context, index) {
                     final app = matches[index];

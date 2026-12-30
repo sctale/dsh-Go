@@ -375,6 +375,28 @@ void main() {
       expect(find.descendant(of: groupTitled('不碰'), matching: find.text('淘宝')), findsOneWidget);
     });
 
+    testWidgets('a large installed-app list is bounded and scrolls to later matches', (tester) async {
+      final native = FakePhoneNative()
+        ..installedApps = [
+          for (var i = 0; i < 120; i++) {'package': 'com.example.app$i', 'label': '应用 $i'},
+        ];
+      await pumpPhone(tester, const PhoneAppRulesPage(), native: native);
+      await tester.tap(find.text('添加 App'));
+      await tester.pumpAndSettle();
+      final list = find.byKey(const ValueKey('app-picker-list'));
+      expect(list, findsOneWidget);
+      expect(tester.getSize(list).height, 280);
+      expect(find.byKey(const ValueKey('pick-app-com.example.app0')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pick-app-com.example.app100')), findsNothing);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('pick-app-com.example.app100')),
+        400,
+        scrollable: find.descendant(of: list, matching: find.byType(Scrollable)),
+      );
+      expect(find.byKey(const ValueKey('pick-app-com.example.app100')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('unreadable list says so', (tester) async {
       await pumpPhone(tester, const PhoneAppRulesPage(), missingNative: true);
       expect(find.text('读不到应用名单'), findsOneWidget);

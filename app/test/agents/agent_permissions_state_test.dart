@@ -10,6 +10,7 @@ import 'package:dsh_app/state/agent_settings_state.dart';
 import 'package:dsh_app/state/agent_transcript_cache.dart';
 import 'package:dsh_app/state/connection_state.dart';
 import 'package:dsh_app/state/hosts_state.dart';
+import 'package:dsh_app/update/update_config.dart' show dshOnlyAgents;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -130,6 +131,10 @@ Map<String, Object?> _attachment(
 };
 
 void main() {
+  if (dshOnlyAgents) {
+    test('external-agent permission modes are upstream-only', () {}, skip: 'run with --dart-define=DSH_FORK=false');
+    return;
+  }
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('mode helpers cover dsh, codex, advertised modes, and bypass detection', () {

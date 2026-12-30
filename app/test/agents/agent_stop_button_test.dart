@@ -16,6 +16,7 @@ import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
 import 'package:dsh_app/ui/chat/agent_chat_screen.dart';
 import 'package:dsh_app/ui/theme/app_icons.dart';
+import 'package:dsh_app/update/update_config.dart' show dshOnlyAgents;
 import 'package:dsh_client/dsh_client.dart';
 import 'package:dsh_client/src/hive/node.dart';
 import 'package:flutter/widgets.dart';
@@ -163,6 +164,10 @@ class _NoEngineSettings extends EngineSettingsController {
 AgentTranscriptCache _memoryCache() => AgentTranscriptCache(root: () => Future.error('memory-only'));
 
 void main() {
+  if (dshOnlyAgents) {
+    test('external-agent stop controls are upstream-only', () {}, skip: 'run with --dart-define=DSH_FORK=false');
+    return;
+  }
   TestWidgetsFlutterBinding.ensureInitialized();
 
   test('settleAgentEvents drops Claude assistant.delta after canonical assistant.message', () {

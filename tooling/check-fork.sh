@@ -50,10 +50,21 @@ step 'fork core tests'
   test/speech \
   test/chat/composer_voice_test.dart \
   test/chat/usage_commands_test.dart \
+  test/chat/artifact_path_whitespace_test.dart \
+  test/chat/artifact_download_race_test.dart \
+  test/chat/image_snapshot_export_test.dart \
+  test/common/ask_ai_test.dart \
   test/share_code/replay_viewer_sync_test.dart \
+  test/phone/phone_pages_test.dart \
+  test/phone/phone_always_allow_test.dart \
   test/phone/phone_self_check_test.dart)
 
-step 'upstream update subsystem (DSH_FORK=false)'
-(cd app && "$FLUTTER_CMD" test --no-pub --dart-define=DSH_FORK=false test/update)
+step 'upstream-only surfaces (DSH_FORK=false)'
+(cd app && "$FLUTTER_CMD" test \
+  --no-pub \
+  --dart-define=DSH_FORK=false \
+  test/update \
+  test/agents/agent_permissions_state_test.dart \
+  test/agents/agent_stop_button_test.dart)
 
 printf '\ncheck-fork: OK\n'
