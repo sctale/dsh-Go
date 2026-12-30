@@ -13,6 +13,9 @@ class FakeAudio extends SpeechAudio {
   FakeAudio({this.start = CallStart.ok}) : super(const MethodChannel('test/speech'));
 
   CallStart start;
+
+  /// When set, startCall waits for it (the microphone is still opening).
+  Completer<CallStart>? startHold;
   final calls = <String>[];
   final written = <String, List<int>>{};
   final _events = StreamController<SpeechAudioEvent>.broadcast(sync: true);
@@ -54,15 +57,21 @@ class FakeAudio extends SpeechAudio {
   Future<CallStart> startCall({
     required bool bargeIn,
     CallPause pause = CallPause.normal,
+    bool muted = false,
     bool background = false,
     String? title,
   }) async {
     calls.add('callStart:bargeIn=$bargeIn');
     calls.add('callStart:pause=${pause.name}');
+    if (muted) calls.add('callStart:muted=true');
     if (background) calls.add('callStart:background=true');
     if (title != null && title.isNotEmpty) calls.add('callStart:title=$title');
+    if (startHold case final hold?) return hold.future;
     return start;
   }
+
+  @override
+  Future<void> bargeIn(bool on) async => calls.add('callBargeIn:$on');
 
   @override
   Future<bool> callBackground(bool on, {String? title}) async {

@@ -48,7 +48,7 @@ class _SessionFindSheetState extends ConsumerState<_SessionFindSheet> {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final items = ref.watch(chatProvider(widget.sessionId).select((s) => s.items));
+    final items = ref.watch(chatProvider(widget.sessionId).select((s) => findableChatItems(s.items)));
     final query = _query.text.trim();
     final matches = findChatMatches(items, query);
     return Padding(

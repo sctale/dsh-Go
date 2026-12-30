@@ -302,6 +302,21 @@ apk.write_bytes(b'fake APK: shell flow only')
         self.assertIn("--dart-define=DSH_FORK=true", args)
         self.assertIn("--dart-define=DSH_SELF_UPDATE=false", args)
 
+    def test_channel_builds_keep_self_update_while_release_keeps_it_off(self):
+        token = self.root / "beta.token"
+        token.write_text("dshc_fixture\n")
+        token.chmod(0o600)
+        self.env["DSH_BETA_TOKEN_FILE"] = str(token)
+        for flag in ("--run", "--side", "--beta"):
+            with self.subTest(flag=flag):
+                result = self.run_script("--dry-run", "-f", "arm64", flag)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("--dart-define=DSH_SELF_UPDATE=true", result.stdout)
+                self.assertIn("--dart-define=DSH_FORK=true", result.stdout)
+        result = self.run_script("--dry-run", "-f", "arm64")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("--dart-define=DSH_SELF_UPDATE=false", result.stdout)
+
     def test_public_release_builds_ask_for_a_star(self):
         star = "--dart-define-from-file=../tooling/star-prompt-on.json"
         self.assertEqual(json.loads((ROOT / "tooling/star-prompt-on.json").read_text()), {"DSH_STAR_PROMPT": "true"})

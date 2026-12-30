@@ -141,7 +141,12 @@ commands=()
 for f in "${flavors[@]}"; do
   cmd=(flutter build apk "--$mode" --flavor "$f" --target-platform "$(platform_of "$f")"
     --build-name "$name" --build-number "$code" "--dart-define=DSH_APP_VERSION=$name+$code"
-    "--dart-define=DSH_FORK=true" "--dart-define=DSH_SELF_UPDATE=false")
+    "--dart-define=DSH_FORK=true")
+  if ((run || side || beta)); then
+    cmd+=("--dart-define=DSH_SELF_UPDATE=true")
+  else
+    cmd+=("--dart-define=DSH_SELF_UPDATE=false")
+  fi
   [[ -n $target ]] && cmd+=(-t "$target")
   ((run)) && cmd+=("--dart-define=DSH_UPDATE_CHANNEL=run")
   ((beta)) && cmd+=("--dart-define-from-file=$beta_json")

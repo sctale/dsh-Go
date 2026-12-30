@@ -13,6 +13,8 @@ import 'dart:io' show Platform;
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:flutter/widgets.dart';
+
 import '../diagnostics/diagnostics_channel.dart';
 import '../companion/companion_voice.dart';
 import '../companion/companion_voice_source.dart';
@@ -97,29 +99,49 @@ final _displayMath = RegExp(r'\$\$[\s\S]*?(\$\$|$)');
 final _image = RegExp(r'!\[[^\]]*\]\([^)]*\)');
 final _link = RegExp(r'\[([^\]]+)\]\([^)]*\)');
 final _bareUrl = RegExp(r'https?://\S+');
-final _html = RegExp(r'<[^>\n]{1,80}>');
+// Real HTML-like tags only: keep comparison "< 200ms", "List<String>" and maths.
+final _html = RegExp(
+  r'</?(?:br|p|div|span|a|b|i|u|strong|em|code|pre|img|hr|li|ul|ol|h[1-6]|table|thead|tbody|tr|td|th|'
+  r'blockquote|del|s|sub|sup|kbd|small|mark|details|summary)(?:\s[^<>]*)?/?>',
+  caseSensitive: false,
+);
 final _inlineCode = RegExp(r'`([^`\n]*)`');
-final _emphasis = RegExp(r'(\*\*|__|\*|_|~~)(?=\S)(.+?)(?<=\S)\1');
+final _bold = RegExp(r'(\*\*|__|~~)(?=\S)(.+?)(?<=\S)\1');
+// Single _ only at word boundaries (voice_input_settings is an identifier);
+// single * not between alphanumerics (2*3*4 is arithmetic).
+final _italic = RegExp(
+  r'(?<![A-Za-z0-9_])_(?=\S)(.+?)(?<=\S)_(?![A-Za-z0-9_])|'
+  r'(?<![A-Za-z0-9*])\*(?=\S)(.+?)(?<=\S)\*(?![A-Za-z0-9*])',
+);
 final _lineMarks = RegExp(r'^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+|\d{1,3}[.)]\s+)', multiLine: true);
 final _tableRow = RegExp(r'^\s*\|.*\|\s*$', multiLine: true);
 final _rule = RegExp(r'^\s*([-*_]\s*){3,}$', multiLine: true);
+final _codeMark = RegExp('\uE000(\\d+)\uE001');
 
 /// [markdown] as it should sound: no code blocks, tables, images, links'
 /// addresses or formatting marks. (DeepSeek also filters on its side; other
 /// voices would read the marks out.)
 String speakable(String markdown) {
+  final code = <String>[];
   var s = markdown
       .replaceAll(_fence, '\n')
       .replaceAll(_displayMath, ' ')
       .replaceAll(_image, '')
       .replaceAllMapped(_link, (m) => m[1]!)
-      .replaceAll(_bareUrl, '')
+      .replaceAll(_bareUrl, '');
+  // Inline code is verbatim: protect it from emphasis/HTML cleanup.
+  s = s.replaceAllMapped(_inlineCode, (m) {
+    code.add(m[1]!);
+    return '\uE000${code.length - 1}\uE001';
+  });
+  s = s
       .replaceAll(_html, '')
       .replaceAll(_tableRow, '')
       .replaceAll(_rule, '')
-      .replaceAllMapped(_inlineCode, (m) => m[1]!)
       .replaceAll(_lineMarks, '');
-  s = s.replaceAllMapped(_emphasis, (m) => m[2]!);
+  s = s.replaceAllMapped(_bold, (m) => m[2]!);
+  s = s.replaceAllMapped(_italic, (m) => m[1] ?? m[2]!);
+  s = s.replaceAllMapped(_codeMark, (m) => code[int.parse(m[1]!)]);
   return s.replaceAll(RegExp(r'\n{2,}'), '\n').trim();
 }
 
@@ -129,6 +151,19 @@ final _pause = RegExp(r'[，,、：:）)」』]');
 /// Where the first piece may end before its sentence does: a comma or a colon
 /// (an ASCII one only before a space, so 1,000 and 3:30 stay whole).
 final _firstPause = RegExp(r'[，、：；]|[,:](?=\s)');
+
+/// The largest grapheme boundary at or before [index], so a cut never splits
+/// a surrogate pair, a combining sequence or an emoji.
+int _graphemeFloor(String text, int index) {
+  if (index <= 0 || index >= text.length) return index;
+  var units = 0;
+  for (final cluster in text.characters) {
+    final next = units + cluster.length;
+    if (next > index) return units;
+    units = next;
+  }
+  return text.length;
+}
 
 /// Cuts text arriving in pieces into what can be spoken: whole sentences,
 /// the first one short (to start soon: it may end at a comma once it has
@@ -167,6 +202,9 @@ class SpeechChunker {
         if (!final_) break;
         cut = rest.length;
       }
+      cut = _graphemeFloor(rest, cut);
+      // A single grapheme longer than max still has to make progress.
+      if (cut <= 0) cut = rest.characters.first.length;
       final piece = rest.substring(0, cut).trim();
       rest = rest.substring(cut);
       if (piece.isNotEmpty && RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(piece)) {
@@ -504,6 +542,83 @@ class DeepSeekOut implements SpeechOut {
 
 int _lines = 0;
 
+final _sentences = RegExp(r'[。！？!?；;…~～]+|[.](?=\s|$)');
+final _fenceLine = RegExp(r'^\s{0,3}(`{3,}|~{3,})');
+
+/// Length of a prefix of [text] that can be cleaned and spoken now: complete
+/// normal lines or sentence ends outside code fences, with balanced inline
+/// markdown. 0 means wait for more text.
+int _safeMarkdownSplit(String text) {
+  var fenceChar = '';
+  var fenceLen = 0;
+  var lastSafe = 0;
+  var i = 0;
+  while (i < text.length) {
+    final nl = text.indexOf('\n', i);
+    final end = nl >= 0 ? nl + 1 : text.length;
+    final line = text.substring(i, nl >= 0 ? nl : text.length);
+    final fence = _fenceLine.firstMatch(line);
+    if (fence != null) {
+      final marker = fence[1]!;
+      if (fenceChar.isEmpty) {
+        fenceChar = marker[0];
+        fenceLen = marker.length;
+        i = end;
+        continue;
+      }
+      if (marker[0] == fenceChar && marker.length >= fenceLen && line.trim() == marker) {
+        fenceChar = '';
+        fenceLen = 0;
+        lastSafe = end;
+      }
+      i = end;
+      continue;
+    }
+    if (fenceChar.isNotEmpty) {
+      i = end;
+      continue;
+    }
+    if (nl >= 0) {
+      lastSafe = end;
+      i = end;
+      continue;
+    }
+    // Trailing line without a newline: sentence ends give earlier speech,
+    // unless it is a table row (which only becomes safe at its newline).
+    if (!line.trimLeft().startsWith('|')) {
+      for (final m in _sentences.allMatches(line)) {
+        lastSafe = i + m.end;
+      }
+    }
+    break;
+  }
+  if (lastSafe <= 0) return 0;
+  return _inlineComplete(text.substring(0, lastSafe)) ? lastSafe : 0;
+}
+
+bool _inlineComplete(String text) {
+  var ticks = 0;
+  for (var i = 0; i < text.length; i++) {
+    if (text.codeUnitAt(i) == 0x60) ticks++;
+  }
+  if (ticks.isOdd) return false;
+  if (RegExp(r'\*\*').allMatches(text).length.isOdd) return false;
+  if (RegExp(r'~~').allMatches(text).length.isOdd) return false;
+  var brackets = 0;
+  for (var i = 0; i < text.length; i++) {
+    final c = text.codeUnitAt(i);
+    if (c == 0x5B) {
+      brackets++;
+    } else if (c == 0x5D && brackets > 0) {
+      brackets--;
+    }
+  }
+  if (brackets != 0) return false;
+  final link = text.lastIndexOf('](');
+  if (link >= 0 && !text.substring(link + 2).contains(')')) return false;
+  return true;
+}
+
 /// Another voice (the phone's own, a preset service, an OpenAI-compatible or
 /// custom API) through [speaker], which the caller has set up with its settings.
 class SpeakerOut implements SpeechOut {
@@ -517,6 +632,7 @@ class SpeakerOut implements SpeechOut {
   /// more strictly while the voice plays).
   final void Function(bool playing)? onPlaying;
   final _chunker = SpeechChunker(first: 8, target: 60, max: 200);
+  final _raw = StringBuffer();
   final _events = StreamController<SpeechOutEvent>.broadcast();
   late final StreamSubscription<CompanionVoiceEvent> _sub;
   final _open = <String>{};
@@ -543,7 +659,21 @@ class SpeakerOut implements SpeechOut {
   @override
   void add(String text) {
     if (_finished || _ended) return;
-    _chunker.add(text);
+    _raw.write(text);
+    _flushSafe();
+  }
+
+  /// Clean finished sentences/lines before they reach the chunker: markdown
+  /// code blocks, tables, links and marks must not be read aloud, and a
+  /// half-arrived `**` or [` must wait for its closing partner.
+  void _flushSafe() {
+    final raw = _raw.toString();
+    final split = _safeMarkdownSplit(raw);
+    if (split <= 0) return;
+    _raw
+      ..clear()
+      ..write(raw.substring(split));
+    _chunker.add(speakable(raw.substring(0, split)));
     _say(_chunker.take());
   }
 
@@ -551,6 +681,10 @@ class SpeakerOut implements SpeechOut {
   void finish() {
     if (_finished || _ended) return;
     _finished = true;
+    if (_raw.isNotEmpty) {
+      _chunker.add(speakable(_raw.toString()));
+      _raw.clear();
+    }
     _say(_chunker.take(final_: true));
     if (_open.isEmpty && _held.isEmpty) {
       _close(_said > 0 && _failed == _said ? const SpeechOutFailed('voice') : const SpeechOutDone());

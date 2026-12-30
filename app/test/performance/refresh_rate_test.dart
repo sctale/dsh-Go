@@ -221,6 +221,20 @@ void main() {
       expect(calls, ['setRefreshRateMode auto', 'setRefreshRateMode max', 'setRefreshRateMode system']);
     });
 
+    testWidgets('a stored mode set before start is sent once, never auto first', (tester) async {
+      final calls = record();
+      final service = RefreshRateService.instance;
+      await service.setMode(RefreshRateMode.system);
+      await tester.pump();
+      expect(calls, isEmpty);
+      await service.setMode(RefreshRateMode.max);
+      await tester.pump();
+      expect(calls, isEmpty);
+      service.start();
+      await tester.pump();
+      expect(calls, ['setRefreshRateMode max']);
+    });
+
     testWidgets('passive-only tickers and passive wallpaper frames never activate 120 Hz', (tester) async {
       final calls = record();
       final service = RefreshRateService.instance..start();

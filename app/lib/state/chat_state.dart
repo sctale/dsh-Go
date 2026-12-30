@@ -104,6 +104,7 @@ class PendingPrompt {
     this.sourceKind = 'user',
     this.sourceForm,
     this.failureSeq,
+    this.own = true,
   });
 
   final String requestId;
@@ -133,6 +134,11 @@ class PendingPrompt {
   /// A claimed submission ended without an echo or a restored inbox item.
   /// Keep its local bytes editable on older Hosts instead of losing them.
   final int? failureSeq;
+
+  /// Sent from this device (or taken over here); prompts waiting in the inbox
+  /// from another client or an earlier run must not pull a reading user back
+  /// to the bottom when they appear.
+  final bool own;
   bool get failed => failureSeq != null;
 
   bool get isBackgroundTask => sourceKind == 'tool-jobs';
@@ -159,6 +165,7 @@ class PendingPrompt {
     sourceKind: sourceKind,
     sourceForm: sourceForm,
     failureSeq: failureSeq,
+    own: own,
   );
 
   /// The same input under another request id: sent again, it is a new one.
@@ -174,6 +181,7 @@ class PendingPrompt {
     sourceKind: sourceKind,
     sourceForm: sourceForm,
     failureSeq: failureSeq,
+    own: own,
   );
 
   PendingPrompt failedAt(int seq, {String? editedText}) => PendingPrompt(
@@ -186,6 +194,7 @@ class PendingPrompt {
     sourceKind: sourceKind,
     sourceForm: sourceForm,
     failureSeq: seq,
+    own: own,
   );
 
   /// Equal prompts publish as equal lists, so the chat keeps its rows (see
@@ -203,11 +212,12 @@ class PendingPrompt {
       other.resendable == resendable &&
       other.sourceKind == sourceKind &&
       other.sourceForm == sourceForm &&
-      other.failureSeq == failureSeq;
+      other.failureSeq == failureSeq &&
+      other.own == own;
 
   @override
   int get hashCode =>
-      Object.hash(requestId, text, time, mode, inboxId, slot, resendable, sourceKind, sourceForm, failureSeq);
+      Object.hash(requestId, text, time, mode, inboxId, slot, resendable, sourceKind, sourceForm, failureSeq, own);
 
   static bool _sameAttachments(List<DraftAttachment> a, List<DraftAttachment> b) {
     if (identical(a, b)) return true;
@@ -234,6 +244,7 @@ class PendingPrompt {
             final String form => form,
             _ => null,
           },
+    own: own,
   );
 }
 
@@ -1412,6 +1423,7 @@ class ChatController extends Notifier<ChatState> {
               final String form => form,
               _ => null,
             },
+            own: false,
           ),
     ];
     return List.unmodifiable(placed.where((p) => !p.isEngineNote));
@@ -2166,6 +2178,7 @@ class ChatController extends Notifier<ChatState> {
           mode: prompt.mode,
           sourceKind: prompt.sourceKind,
           sourceForm: prompt.sourceForm,
+          own: prompt.own,
         ),
       ]);
       // The selected queue card can outlive its echo arriving from the Host.

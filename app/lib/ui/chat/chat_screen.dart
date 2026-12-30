@@ -202,6 +202,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
       _sendToolbar = null;
       _endInteraction?.call();
       _endInteraction = null;
+      // The page is covered: a dictation no longer visible must not keep the mic.
+      // Cancel after this build: restoring the draft and reporting voice state
+      // touch providers, which is forbidden during didChangeDependencies.
+      if (_voice.active) scheduleMicrotask(() => unawaited(_voice.cancel()));
     }
   }
 
@@ -428,7 +432,12 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _input.restoreDraft(draft?.text ?? '');
   }
 
-  void _reportVoice() => _voiceFlag.set(_voice.active);
+  void _reportVoice() {
+    final active = _voice.active;
+    _voiceFlag.set(active);
+    // Hearing her own read-aloud is not dictation: stop any reading first.
+    if (active) ref.read(readAloudProvider.notifier).stop();
+  }
 
   void _switchDraft(String? sessionId) {
     final key = sessionId ?? 'new';
@@ -547,6 +556,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle != null && lifecycle != AppLifecycleState.resumed) return;
     if ((ModalRoute.of(context)?.isCurrent ?? true) == false) return;
+    if (ref.read(voiceInputActiveProvider)) return;
     if (ref.read(currentSessionProvider) != sessionId || ref.read(chatProvider(sessionId)).running) return;
     final items = chat.items;
     if (items.isEmpty) return;
@@ -675,15 +685,27 @@ class _ChatScreenState extends ConsumerState<ChatScreen> with WidgetsBindingObse
     _composerToastWait?.cancel();
     _autoReadSub?.close();
     _autoReadSub = null;
-    _input.removeListener(_updateSlashDraft);
-    _slashDraft.dispose();
-    _input.removeListener(_saveDraft);
-    _mentions.dispose();
     _voice.removeListener(_reportVoice);
+    // Put back any provisional dictation words before the draft listeners go.
+    // Cancel synchronously restores the composer text; the restored draft is
+    // written after disposal because the provider tree may still be locking.
+    final restoringVoice = _voice.active;
+    _input.removeListener(_updateSlashDraft);
+    _input.removeListener(_saveDraft);
+    if (restoringVoice) unawaited(_voice.cancel());
+    final restoredText = _input.text;
+    final draftKey = _draftKey;
+    final draftStore = _draftStore;
+    final draftAttachments = _drafts;
+    _slashDraft.dispose();
+    _mentions.dispose();
     _voice.dispose();
     // The page is gone, and its dictation with it.
     final flag = _voiceFlag;
-    scheduleMicrotask(() => flag.set(false));
+    scheduleMicrotask(() {
+      flag.set(false);
+      if (restoringVoice) draftStore.save(draftKey, restoredText, draftAttachments);
+    });
     _input.dispose();
     _focus.dispose();
     _edges.dispose();

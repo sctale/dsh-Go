@@ -375,6 +375,55 @@ void main() {
       expect(find.descendant(of: groupTitled('不碰'), matching: find.text('淘宝')), findsOneWidget);
     });
 
+    testWidgets('adding a default-denied app as 每一步都确认 asks the high-risk confirmation', (tester) async {
+      final h = await pumpPhone(tester, const PhoneAppRulesPage());
+      Future<void> openPicked() async {
+        await tester.tap(find.text('添加 App'));
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byKey(const ValueKey('app-picker-search')), '支付宝');
+        await tester.pump();
+        await tester.tap(find.byKey(const ValueKey('pick-app-com.eg.android.AlipayGphone')));
+        await tester.pump();
+        await tester.tap(
+          find.descendant(of: find.byType(AlertDialog), matching: find.text('每一步都确认')),
+        );
+        await tester.pump();
+        await tester.tap(find.widgetWithText(FilledButton, '添加'));
+        await tester.pumpAndSettle();
+      }
+
+      await openPicked();
+      expect(find.text('让 DSH 操作「支付宝」？'), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byType(SheetHeader), matching: find.byType(SheetIconButton)));
+      await tester.pumpAndSettle();
+      expect(h.native!.callsOf('setPolicies'), isEmpty);
+
+      await openPicked();
+      await tester.tap(find.text('我知道风险，仍然修改'));
+      await tester.pumpAndSettle();
+      final args = h.native!.callsOf('setPolicies').single.arguments as Map;
+      expect(args['confirmEveryWritePackages'], contains('com.eg.android.AlipayGphone'));
+      expect(args['denyPackages'], isNot(contains('com.eg.android.AlipayGphone')));
+      expect(find.descendant(of: groupTitled('每一步都确认'), matching: find.text('支付宝')), findsOneWidget);
+    });
+
+    testWidgets('a searched app keeps its label after it is added', (tester) async {
+      final native = FakePhoneNative()..installedApps.add({'package': 'com.example.unique', 'label': '独特应用'});
+      final h = await pumpPhone(tester, const PhoneAppRulesPage(), native: native);
+      await tester.tap(find.text('添加 App'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('app-picker-search')), '独特');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('pick-app-com.example.unique')));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, '添加'));
+      await tester.pumpAndSettle();
+      expect((h.native!.callsOf('setPolicies').single.arguments as Map)['denyPackages'], contains('com.example.unique'));
+      final group = groupTitled('不碰');
+      expect(find.descendant(of: group, matching: find.text('独特应用')), findsOneWidget);
+      expect(find.descendant(of: group, matching: find.text('com.example.unique')), findsOneWidget);
+    });
+
     testWidgets('a large installed-app list is bounded and scrolls to later matches', (tester) async {
       final native = FakePhoneNative()
         ..installedApps = [

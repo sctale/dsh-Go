@@ -142,7 +142,8 @@ class MainActivity : FlutterActivity() {
      * max: pinned. system: never declared.
      */
     private fun applyRefreshRate() {
-        val want = if (RefreshRatePolicy.wantsMax(refreshMode, inForeground, framesActive, Build.MANUFACTURER)) {
+        val mode = refreshMode
+        val want = if (mode != null && RefreshRatePolicy.wantsMax(mode, inForeground, framesActive, Build.MANUFACTURER)) {
             maxDisplayMode()
         } else null
         val target = want?.modeId ?: 0
@@ -279,8 +280,8 @@ class MainActivity : FlutterActivity() {
                 // to this activity closes the tab and shows the app again.
                 // 设置 → 性能 → 刷新率: auto | max | system, and whether Flutter is drawing.
                 "setRefreshRateMode" -> {
-                    when (call.argument<String>("mode")) {
-                        "auto", "max", "system" -> refreshMode = call.argument<String>("mode")!!
+                    when (val mode = call.argument<String>("mode")) {
+                        "auto", "max", "system" -> refreshMode = mode
                     }
                     applyRefreshRate()
                     result.success(null)
@@ -324,8 +325,8 @@ class MainActivity : FlutterActivity() {
         private const val ENGINE_ID = "dsh-main"
         private const val CALENDAR_PERMISSION_REQUEST = 441
 
-        /** 设置 › 性能 › 刷新率; the Flutter side owns the stored choice. */
-        private var refreshMode = "auto"
+        /** 设置 › 性能 › 刷新率; null until Flutter sends the stored choice, so cold start never guesses. */
+        private var refreshMode: String? = null
 
         /** Number of started [MainActivity] instances (between onStart and onStop). */
         @Volatile var startedCount = 0

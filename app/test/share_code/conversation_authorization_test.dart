@@ -50,12 +50,43 @@ void main() {
       'Authorization:\tBearer\topaque123\nX-Request-ID: 42': 'Authorization:\tBearer\t••••••\nX-Request-ID: 42',
       'Authorization: Bearer sk-${'0123456789abcdef' * 2}': 'Authorization: Bearer ••••••',
       'Authorization: Bearer xxx-real-opaque-token': 'Authorization: Bearer ••••••',
+      'Authorization: Digest username="bob", response="abcdef123456"': 'Authorization: Digest ••••••',
+      'Authorization: Token abcdef123456': 'Authorization: Token ••••••',
+      'Cookie: session=abcdef123456; theme=dark': 'Cookie: ••••••',
+      'Set-Cookie: sid=abcdef123456; HttpOnly': 'Set-Cookie: ••••••',
+      '"Cookie": "sid=abcdef123456"': '"Cookie": "••••••"',
     };
     for (final entry in cases.entries) {
       final redacted = redactText(entry.key);
       expect(redacted, entry.value);
       expect(redactText(redacted), redacted);
     }
+  });
+
+  test('exported thinking also strips markdown images so replay loads no remote URL', () {
+    final source = ConversationSource(
+      title: '思考里的图片',
+      items: [
+        UserChatItem(seq: 2, time: at(200), text: '看这个', images: const [], files: const []),
+        AssistantChatItem(
+          id: 'a3',
+          seq: 3,
+          time: at(1000),
+          text: '回答 ![公开图](https://evil.example/text.png)',
+          reasoning: '先核对 ![追踪像素](https://evil.example/pixel.png) 再答',
+          model: 'deepseek-v4-pro',
+        ),
+      ],
+      turns: fixtureTurns,
+      events: fixtureEvents,
+    );
+    final exported = ConversationExport(source).build(now: at(40000));
+    final reply = exported.entries.whereType<ReplyEntry>().single;
+    expect(reply.text, isNot(contains('evil.example')));
+    expect(reply.thinking, contains('〔追踪像素〕'));
+    expect(reply.thinking, isNot(contains('evil.example')));
+    expect(reply.thinking, isNot(contains('![')));
+    expect(jsonEncode(exported.toJson()), isNot(contains('evil.example')));
   });
 
   test('placeholders, already hidden values and ordinary prose stay unchanged', () {

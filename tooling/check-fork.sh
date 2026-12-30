@@ -53,8 +53,19 @@ step 'fork core tests'
   test/chat/artifact_path_whitespace_test.dart \
   test/chat/artifact_download_race_test.dart \
   test/chat/image_snapshot_export_test.dart \
+  test/chat/draft_store_test.dart \
+  test/chat/stream_derived_views_test.dart \
+  test/chat/pending_own_scroll_test.dart \
   test/common/ask_ai_test.dart \
   test/share_code/replay_viewer_sync_test.dart \
+  test/share_code/conversation_authorization_test.dart \
+  test/share_code/guest_fs_symlink_test.dart \
+  test/share_code/share_image_privacy_test.dart \
+  test/share/share_project_link_test.dart \
+  test/settings/search/settings_search_test.dart \
+  test/settings/update_fork_test.dart \
+  test/performance/refresh_rate_test.dart \
+  test/performance/refresh_rate_cold_start_test.dart \
   test/phone/phone_pages_test.dart \
   test/phone/phone_always_allow_test.dart \
   test/phone/phone_self_check_test.dart)

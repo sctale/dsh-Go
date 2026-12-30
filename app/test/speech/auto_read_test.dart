@@ -5,6 +5,7 @@ import 'package:dsh_app/companion/companion_voice_source.dart';
 import 'package:dsh_app/speech/read_aloud.dart';
 import 'package:dsh_app/speech/speech_settings.dart';
 import 'package:dsh_app/state/chat_state.dart';
+import 'package:dsh_app/state/voice_state.dart';
 import 'package:dsh_app/ui/chat/chat_screen.dart';
 import 'package:dsh_client/dsh_client.dart';
 import 'package:flutter/material.dart';
@@ -136,6 +137,18 @@ void main() {
       tester,
       chat,
       last: _state([_prompt(1), _reply(2, '历史回答'), _prompt(7), _reply(8, '同一条回复')]),
+    );
+    expect(speech.toggled, isEmpty);
+  });
+
+  testWidgets('does not read while dictation is active', (tester) async {
+    final (speech, chat) = await _mount(tester, autoRead: true);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
+    container.read(voiceInputActiveProvider.notifier).set(true);
+    await _finishTurn(
+      tester,
+      chat,
+      last: _state([_prompt(1), _reply(2, '历史回答'), _prompt(3), _reply(4, '听写中的回复')]),
     );
     expect(speech.toggled, isEmpty);
   });

@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:dsh_app/state/attachments.dart';
 import 'package:dsh_app/state/draft_store.dart';
+import 'package:dsh_app/speech/read_aloud.dart';
 import 'package:dsh_app/state/sessions_state.dart';
 import 'package:dsh_app/state/voice_state.dart';
 import 'package:dsh_app/ui/chat/composer.dart';
@@ -17,6 +18,35 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'support/harness.dart';
 import 'support/composer_fakes.dart';
+
+class _ReadAloud extends ReadAloudController {
+  int stops = 0;
+
+  @override
+  ReadAloudState build() => const ReadAloudState(id: 'old-reply', phase: ReadAloudPhase.playing);
+
+  @override
+  void stop() {
+    stops++;
+    super.stop();
+  }
+}
+
+class _Shell extends StatefulWidget {
+  const _Shell({super.key});
+
+  @override
+  State<_Shell> createState() => _ShellState();
+}
+
+class _ShellState extends State<_Shell> {
+  bool showChat = true;
+
+  void hideChat() => setState(() => showChat = false);
+
+  @override
+  Widget build(BuildContext context) => showChat ? const ChatScreen() : const SizedBox.shrink();
+}
 
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
@@ -196,6 +226,91 @@ void main() {
     expect(bridge.calls, contains('cancel'));
     expect(voice.active, isFalse);
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isEmpty);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 500));
+  });
+
+  testWidgets('starting dictation stops read-aloud', (tester) async {
+    usePhoneView(tester);
+    mockClipboard(tester);
+    final bridge = FakeVoiceBridge();
+    final harness = ChatHarness(session: 'a');
+    await tester.pumpWidget(
+      testApp(
+        const ChatScreen(),
+        overrides: [
+          ...harness.overrides,
+          voiceBridgeProvider.overrideWithValue(bridge),
+          readAloudProvider.overrideWith(_ReadAloud.new),
+        ],
+      ),
+    );
+    await pumpFrames(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
+    final reading = container.read(readAloudProvider.notifier) as _ReadAloud;
+    final voice = tester.widget<Composer>(find.byType(Composer)).voice!;
+    await voice.start();
+    await pumpFrames(tester);
+    expect(voice.active, isTrue);
+    expect(reading.stops, greaterThan(0));
+    expect(container.read(readAloudProvider).id, isNull);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 500));
+  });
+
+  testWidgets('a route covering the chat cancels its dictation', (tester) async {
+    usePhoneView(tester);
+    mockClipboard(tester);
+    final bridge = FakeVoiceBridge();
+    final harness = ChatHarness(session: 'a');
+    await tester.pumpWidget(
+      testApp(const ChatScreen(), overrides: [...harness.overrides, voiceBridgeProvider.overrideWithValue(bridge)]),
+    );
+    await pumpFrames(tester);
+    final voice = tester.widget<Composer>(find.byType(Composer)).voice!;
+    await voice.start();
+    bridge.emit(const VoicePartial('覆盖前的听写'));
+    await tester.pump();
+    await pumpFrames(tester);
+    expect(voice.active, isTrue);
+
+    final navigator = Navigator.of(tester.element(find.byType(ChatScreen)));
+    unawaited(navigator.push(MaterialPageRoute<void>(builder: (_) => const Scaffold(body: Text('covered')))));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+    await pumpFrames(tester, 4);
+    expect(bridge.calls, contains('cancel'));
+    expect(voice.active, isFalse);
+    await tester.pumpWidget(const SizedBox());
+    await tester.pump(const Duration(milliseconds: 500));
+  });
+
+  testWidgets('disposing the chat while dictating restores the original draft', (tester) async {
+    usePhoneView(tester);
+    mockClipboard(tester);
+    final bridge = FakeVoiceBridge();
+    final harness = ChatHarness(session: 'a');
+    final shell = GlobalKey<_ShellState>();
+    await tester.pumpWidget(
+      testApp(_Shell(key: shell), overrides: [...harness.overrides, voiceBridgeProvider.overrideWithValue(bridge)]),
+    );
+    await pumpFrames(tester);
+    final container = ProviderScope.containerOf(tester.element(find.byType(ChatScreen)));
+    await tester.enterText(find.byType(TextField), '原有草稿');
+    await tester.pump();
+    final voice = tester.widget<Composer>(find.byType(Composer)).voice!;
+    await voice.start();
+    bridge.emit(const VoicePartial('临时听写'));
+    await tester.pump();
+    await pumpFrames(tester);
+    expect(voice.active, isTrue);
+    expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, isNot('原有草稿'));
+
+    shell.currentState!.hideChat();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(bridge.calls, contains('cancel'));
+    expect(container.read(draftStoreProvider).drafts['a']?.text, '原有草稿');
     await tester.pumpWidget(const SizedBox());
     await tester.pump(const Duration(milliseconds: 500));
   });

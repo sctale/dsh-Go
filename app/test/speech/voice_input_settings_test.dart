@@ -11,9 +11,9 @@ void main() {
     expect(parseVoiceHotwords(' DSH Go \n TapArena，dsh go\n\nTapArena、星岛小队 '), [
       'DSH Go',
       'TapArena',
-      'dsh go',
       '星岛小队',
     ]);
+    expect(parseVoiceHotwords('dsh go\nDSH Go'), ['dsh go']);
     expect(parseVoiceHotwords(''), isEmpty);
     expect(parseVoiceHotwords(' , \n '), isEmpty);
   });

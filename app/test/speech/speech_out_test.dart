@@ -1,11 +1,15 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:dsh_app/companion/companion_voice.dart';
+import 'package:dsh_app/companion/companion_voice_source.dart';
 import 'package:dsh_app/speech/deepseek_speech.dart';
 import 'package:dsh_app/speech/speech_audio.dart';
 import 'package:dsh_app/speech/speech_out.dart';
 import 'package:flutter/services.dart' show MethodChannel;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
 
 import 'speech_fakes.dart';
 
@@ -44,6 +48,13 @@ print('不读');
     });
 
     test('nothing readable is empty', () => expect(speakable('```\ncode\n```'), isEmpty));
+
+    test('keeps identifiers, arithmetic and angle-bracket generics intact', () {
+      expect(speakable('打开 voice_input_settings 看看'), '打开 voice_input_settings 看看');
+      expect(speakable('计算 2*3*4 等于 24'), '计算 2*3*4 等于 24');
+      expect(speakable('返回 List<String>，x < 200ms'), '返回 List<String>，x < 200ms');
+      expect(speakable('这是**粗体**和 _斜体_ 以及 ~~删除~~'), '这是粗体和 斜体 以及 删除');
+    });
   });
 
   group('SpeechChunker', () {
@@ -97,6 +108,81 @@ print('不读');
       final chunker = SpeechChunker(first: 1);
       chunker.add('……\n好。');
       expect(chunker.take(final_: true), ['好。']);
+    });
+
+    test('never cuts through a grapheme cluster, surrogate pair or emoji sequence', () {
+      bool balanced(String s) {
+        for (var i = 0; i < s.length; i++) {
+          final c = s.codeUnitAt(i);
+          if (c >= 0xD800 && c <= 0xDBFF) {
+            if (i + 1 >= s.length) return false;
+            final next = s.codeUnitAt(i + 1);
+            if (next < 0xDC00 || next > 0xDFFF) return false;
+            i++;
+          } else if (c >= 0xDC00 && c <= 0xDFFF) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      for (final text in ['好😀世界', 'a😀b', '👨‍👩‍👧‍👦一家人', 'e\u0301测试']) {
+        final chunker = SpeechChunker(first: 1, target: 2, max: 2);
+        chunker.add(text);
+        final pieces = chunker.take(final_: true);
+        expect(pieces, isNotEmpty, reason: text);
+        for (final piece in pieces) {
+          expect(balanced(piece), isTrue, reason: '$text -> $pieces');
+          expect(piece.startsWith('\u0301'), isFalse, reason: '$text -> $pieces');
+        }
+      }
+      final combining = SpeechChunker(first: 1, target: 1, max: 1);
+      combining.add('e\u0301x');
+      expect(combining.take(final_: true), ['e\u0301', 'x']);
+    });
+  });
+
+  group('SpeakerOut', () {
+    test('streams clean markdown, holding incomplete marks until they close', () async {
+      final spoken = <String>[];
+      const channel = MethodChannel('test/companion_voice_speaker_out');
+      final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'speak') {
+          final args = call.arguments as Map;
+          spoken.add(args['text'] as String);
+        }
+        return true;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      final voice = CompanionVoice(channel);
+      addTearDown(voice.dispose);
+      final speaker = CompanionSpeaker(voice, http.Client.new, () async => Directory.systemTemp)
+        ..settings = const CompanionVoiceSettings(source: CompanionVoiceSource.system, on: true);
+      final out = SpeakerOut(speaker);
+      addTearDown(out.stop);
+
+      out.add('## 标题\n\n这是**未');
+      for (var i = 0; i < 10; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      expect(spoken, isEmpty, reason: 'an unterminated line/mark is held, not read raw');
+
+      out.add('完成**的句子，`inline` 和 [链接](https://example.com)。\n');
+      out.add('```\nsecret()\n```\n');
+      out.finish();
+      for (var i = 0; i < 40; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      final said = spoken.join(' ');
+      expect(said, contains('标题'));
+      expect(said, contains('这是未完成的句子'));
+      expect(said, contains('inline'));
+      expect(said, contains('链接'));
+      expect(said, isNot(contains('**')));
+      expect(said, isNot(contains('##')));
+      expect(said, isNot(contains('secret')));
+      expect(said, isNot(contains('example.com')));
     });
   });
 

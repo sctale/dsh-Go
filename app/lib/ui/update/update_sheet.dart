@@ -16,6 +16,7 @@ import '../../update/update_config.dart';
 import '../chat/render/markdown_body.dart';
 import '../common/app_dialog.dart';
 import '../common/app_sheet.dart';
+import '../common/external_link.dart';
 import '../common/risk_notice.dart';
 import '../common/sheet_title_bar.dart';
 import '../settings/settings_widgets.dart' show SettingsSection;
@@ -34,6 +35,10 @@ Future<void> showUpdateSheet(BuildContext context) =>
 /// Looks for an update on request (设置 → 关于): opens the sheet when there is
 /// one, otherwise says so in a snack bar.
 Future<void> checkForUpdates(BuildContext context, WidgetRef ref) async {
+  if (!ref.read(appUpdateProvider).checkable) {
+    await openExternalLink(context, ref, forkReleasesPage);
+    return;
+  }
   final controller = ref.read(appUpdateProvider.notifier);
   await controller.ready;
   if (!context.mounted) return;

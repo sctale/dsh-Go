@@ -252,6 +252,76 @@ void main() {
     expect(rig.conversation.interrupts, 1);
   });
 
+  test('her own echo arriving while she finishes is still ignored', () async {
+    final rig = _Rig(confirmAfter: const Duration(seconds: 30));
+    addTearDown(rig.call.dispose);
+    await rig.call.start();
+    await rig.say();
+    const reply = '北京今天晴天，最高二十度。';
+    rig.conversation.reply(reply);
+    rig.outs.single.emit(const SpeechOutStarted());
+    rig.audio.emit(const SpeechStart(over: true));
+    final gate = Completer<void>();
+    rig.cloud
+      ..text = reply
+      ..wait = gate.future;
+    rig.audio.emit(Utterance(_Rig.second, const Duration(seconds: 1)));
+    await pumpEventQueue();
+    // Her voice finishes while the recognizer is still working out the echo.
+    rig.outs.single.emit(const SpeechOutDone());
+    gate.complete();
+    await pumpEventQueue();
+    expect(rig.conversation.sent, hasLength(1), reason: 'the echo was not sent as a user turn');
+    expect(rig.call.phase, CallPhase.listening);
+  });
+
+  test('a stop during barge-in leaves no cut marker to swallow the next 好的', () async {
+    final rig = _Rig();
+    addTearDown(rig.call.dispose);
+    await rig.call.start();
+    await rig.say();
+    rig.conversation.reply('一段很长的回答。');
+    rig.outs.single.emit(const SpeechOutStarted());
+    rig.audio.emit(const SpeechStart(over: true));
+    rig.cloud.text = '停';
+    rig.audio.emit(Utterance(_Rig.second, const Duration(seconds: 1)));
+    await pumpEventQueue();
+    expect(rig.conversation.sent, hasLength(1));
+    expect(rig.call.phase, CallPhase.listening);
+
+    rig.cloud.text = '好的';
+    await rig.say();
+    expect(rig.conversation.sent, hasLength(2));
+    expect(rig.conversation.sent.last, endsWith('好的'));
+  });
+
+  test('muting while the microphone is still opening is sent once it opens', () async {
+    final rig = _Rig();
+    addTearDown(rig.call.dispose);
+    final gate = rig.audio.startHold = Completer<CallStart>();
+    final starting = rig.call.start();
+    await pumpEventQueue();
+    expect(rig.call.phase, CallPhase.starting);
+    rig.call.setMuted(true);
+    expect(rig.audio.calls, isNot(contains('callStart:muted=true')), reason: 'callStart already went out unmuted');
+    gate.complete(CallStart.ok);
+    await starting;
+    expect(rig.call.phase, CallPhase.listening);
+    expect(rig.audio.calls, contains('mute:true'));
+  });
+
+  test('changing barge-in during a call reaches the microphone once', () async {
+    final rig = _Rig();
+    addTearDown(rig.call.dispose);
+    await rig.call.start();
+    rig.call.setBargeIn(false);
+    rig.call.setBargeIn(false);
+    expect(rig.audio.calls.where((c) => c == 'callBargeIn:false'), hasLength(1));
+    rig.call.hangUp();
+    rig.call.setBargeIn(true);
+    expect(rig.audio.calls, isNot(contains('callBargeIn:true')));
+  });
+
   test('a voice that cannot duck is not cut by its own echo', () async {
     final rig = await speaking(
       makeVoice: () => FakeOut()..canDuck = false,

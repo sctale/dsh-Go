@@ -26,10 +26,11 @@ import kotlin.concurrent.thread
  * singleTop). What is delivered, one map per arrival:
  *
  * - `{uri}`: an ACTION_VIEW link (`dshgo://…`, or `https://…` once App Links are verified).
- * - `{uri: "file://…", name}`: a file opened with the app (ACTION_VIEW `content:` / `file:`),
+ * - `{uri: "file://…", name}`: another app's file opened with the app (ACTION_VIEW `content:`),
  *   copied into `cache/links/` first so Dart can read it with dart:io. The copy keeps the
- *   sender's display name as its last path segment. (Files *shared* to the app, `.dshgo`
- *   included, come through share/SharePlugin.kt.)
+ *   sender's display name as its last path segment. Own-provider `content:` URIs and `file:`
+ *   URIs are refused (same boundary as share/SharePlugin.kt). (Files *shared* to the app,
+ *   `.dshgo` included, come through share/SharePlugin.kt.)
  * - `{error, name}`: a file that couldn't be read (`too_large` over [MAX_FILE_BYTES],
  *   `unreadable`).
  *
@@ -98,7 +99,7 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
                 val data = intent.data ?: return false
                 when (data.scheme?.lowercase()) {
                     SCHEME, "https", "http" -> deliver(mapOf("uri" to data.toString()))
-                    "content", "file" -> copyThenDeliver(data)
+                    "content" -> if (readable(data)) copyThenDeliver(data) else return false
                     else -> return false
                 }
                 return true
@@ -108,6 +109,10 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
     }
 
     // Files
+
+    /** Another app's `content:` URI (not this app's own FileProvider). */
+    private fun readable(uri: Uri): Boolean =
+        readableContent(uri.scheme, uri.authority, context.packageName)
 
     /** Copies [source] into `cache/links/` off the main thread, then delivers it. */
     private fun copyThenDeliver(source: Uri) {
@@ -173,6 +178,13 @@ class LinksPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandle
         const val SCHEME = "dshgo"
         private const val EXTRA_TAKEN = "io.github.ccch1mneyyy.dsh_app.links.TAKEN"
         private const val MAX_FILE_BYTES = 4L * 1024 * 1024
+
+        /** Only a foreign app's `content:` URI is readable; never `file:` or our own provider. */
+        fun readableContent(scheme: String?, authority: String?, ownPackage: String): Boolean {
+            if (scheme?.lowercase() != "content") return false
+            if (authority.isNullOrEmpty()) return false
+            return authority.split(';').none { it == ownPackage || it.startsWith("$ownPackage.") }
+        }
 
         /** At most 120 UTF-16 units / 255 UTF-8 bytes, keeping a fitting suffix and whole code points. */
         fun safeName(name: String): String {

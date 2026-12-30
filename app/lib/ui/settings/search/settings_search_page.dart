@@ -274,7 +274,11 @@ typedef _IndexKey = ({bool androidFeatures, bool desktop, String locale});
 /// Older plugin titles use AppLocale.current even when passed a locale.
 final _searchIndexProvider = Provider.autoDispose.family<SettingsSearchIndex, _IndexKey>(
   (ref, key) => SettingsSearchIndex(
-    spots: [...SettingsIndex.spots, ...ref.watch(_pluginSpotsProvider)],
+    spots: [
+      for (final spot in SettingsIndex.spots)
+        if (inAppUpdateEnabled || (spot != Spots.updateAuto && spot != Spots.community)) spot,
+      ...ref.watch(_pluginSpotsProvider),
+    ],
     features: ref.watch(featureSectionsProvider),
     active: AppLocale.lookup(Locale(key.locale.split(RegExp(r'[-_]')).first)),
     zh: lookupL10n(AppLocale.zhCN),
@@ -321,7 +325,6 @@ class _SpotResult extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    if (!inAppUpdateEnabled && spot.condition == SpotCondition.communityShown) return const SizedBox.shrink();
     // An entry is there when its page is; a row when it and its page are.
     final reason =
         unavailableReason(ref, spot.condition, l10n) ??

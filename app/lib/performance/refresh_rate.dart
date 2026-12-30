@@ -141,7 +141,8 @@ class RefreshRateService {
       _active = false;
       _motionRun = 0;
     }
-    _sendMode();
+    // Before start the stored choice is just recorded; start sends it once.
+    if (_started) _sendMode();
   }
 
   void _onFrame(Duration timeStamp) {

@@ -590,6 +590,25 @@ final class SessionLogView extends IterableBase<SessionLogEvent> {
   }
 }
 
+final _durableToolsByCallId = Expando<Map<String, ToolChatItem>>('durable tools by callId');
+final _durableAssistantsBySeq = Expando<Map<int, AssistantChatItem>>('durable assistants by seq');
+
+Map<String, ToolChatItem> _indexToolsByCallId(List<ChatItem> items) {
+  final out = <String, ToolChatItem>{};
+  for (final item in items) {
+    if (item is ToolChatItem) out[item.callId] = item;
+  }
+  return out;
+}
+
+Map<int, AssistantChatItem> _indexAssistantsBySeq(List<ChatItem> items) {
+  final out = <int, AssistantChatItem>{};
+  for (final item in items) {
+    if (item is AssistantChatItem && item.seq != null) out.putIfAbsent(item.seq!, () => item);
+  }
+  return out;
+}
+
 /// Composite live [ChatTranscript.items] snapshot pairing an immutable durable
 /// prefix with the current streaming draft tail without copying the prefix on
 /// every chunk.
@@ -602,8 +621,33 @@ final class LiveChatItems extends ListBase<ChatItem> {
   /// Number of durable items before the live draft tail.
   int get durableLength => _durable.length;
 
+  /// The immutable history before the livestream draft tail.
+  List<ChatItem> get durableItems => _durable;
+
   /// Whether [other] shares the exact same durable prefix list instance.
   bool sharesDurablePrefix(LiveChatItems other) => identical(_durable, other._durable);
+
+  /// Tool calls by callId, newest last write wins (draft calls overlay history).
+  /// The durable map is cached per history list and reused while only text streams.
+  Map<String, ToolChatItem> get toolsByCallId {
+    final durable = _durableToolsByCallId[_durable] ??= _indexToolsByCallId(_durable);
+    Map<String, ToolChatItem>? merged;
+    for (final item in _drafts) {
+      if (item is ToolChatItem) (merged ??= Map.of(durable))[item.callId] = item;
+    }
+    return merged ?? durable;
+  }
+
+  /// First durable assistant message with [seq], or a draft carrying it.
+  AssistantChatItem? assistantBySeq(int seq) {
+    final durable = _durableAssistantsBySeq[_durable] ??= _indexAssistantsBySeq(_durable);
+    final hit = durable[seq];
+    if (hit != null) return hit;
+    for (final item in _drafts) {
+      if (item is AssistantChatItem && item.seq == seq) return item;
+    }
+    return null;
+  }
 
   @override
   int get length => _durable.length + _drafts.length;

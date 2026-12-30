@@ -238,11 +238,28 @@ List<TrajectoryRow> trajectoryRows(TurnTrace trace) {
 String groupLabel(List<TraceSpan> spans, Map<String, ToolChatItem> tools) =>
     summarizeTools([for (final span in spans) tools[span.callId] ?? viewOfSpan(span).item]).label;
 
-/// 列表里的工具调用,按 callId。
-Map<String, ToolChatItem> toolsById(List<ChatItem> items) => {
-  for (final item in items)
-    if (item is ToolChatItem) item.callId: item,
-};
+final _toolsByIdCache = Expando<Map<String, ToolChatItem>>('toolsById');
+final _assistantBySeqCache = Expando<Map<int, AssistantChatItem>>('assistantBySeq');
+
+/// 列表里的工具调用,按 callId。历史列表按快照缓存,直播快照只合并小尾巴,
+/// 回复正文逐字流出时映射实例保持不变,避免轨迹/步骤面板每帧重建。
+Map<String, ToolChatItem> toolsById(List<ChatItem> items) {
+  if (items is LiveChatItems) return items.toolsByCallId;
+  return _toolsByIdCache[items] ??= {
+    for (final item in items)
+      if (item is ToolChatItem) item.callId: item,
+  };
+}
+
+/// First assistant item at [seq], cached per snapshot/list identity.
+AssistantChatItem? assistantBySeq(List<ChatItem> items, int seq) {
+  if (items is LiveChatItems) return items.assistantBySeq(seq);
+  final map = _assistantBySeqCache[items] ??= {
+    for (final item in items)
+      if (item is AssistantChatItem && item.seq != null) item.seq!: item,
+  };
+  return map[seq];
+}
 
 // -----------------------------------------------------------------------------
 // 此刻在做什么

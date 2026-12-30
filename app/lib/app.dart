@@ -111,11 +111,18 @@ class _DshAppState extends ConsumerState<DshApp> with WidgetsBindingObserver {
     ref.read(usageStatsProvider);
     // 伙伴小屋: her invitation ledger is read now, so it is known before the room opens.
     ref.read(companionInitiativeProvider);
-    // 刷新率: some systems cap third-party apps at 60 Hz and then show their per-app
-    // switch as an in-app setting; the app answers frames to run at the fastest rate
-    // while it is actually drawing (see RefreshRateService).
-    RefreshRateService.instance.start();
+    // 刷新率: read the stored choice before the first platform call, so a saved
+    // 「系统」 never asks the panel for its fastest mode during startup.
+    unawaited(_startRefreshRate());
     WidgetsBinding.instance.addObserver(this);
+  }
+
+  Future<void> _startRefreshRate() async {
+    await ref.read(performancePrefsProvider.notifier).ready;
+    if (!mounted) return;
+    await RefreshRateService.instance.setMode(ref.read(performancePrefsProvider).refreshRate);
+    if (!mounted) return;
+    RefreshRateService.instance.start();
   }
 
   @override

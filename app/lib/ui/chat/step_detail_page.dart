@@ -73,14 +73,15 @@ class StepDetailPage extends ConsumerWidget {
       if (span == null) {
         return AppPage(title: l10n.activityStepTitle, slivers: const [_Missing()]);
       }
-      final items = ref.watch(chatProvider(sessionId).select((s) => s.items));
-      final reply = items.whereType<AssistantChatItem>().where((a) => a.seq == span.seq).firstOrNull;
+      final (tools, reply) = ref.watch(
+        chatProvider(sessionId).select((s) => (toolsById(s.items), assistantBySeq(s.items, span.seq))),
+      );
       return _ModelStep(
         sessionId: sessionId,
         trace: trace,
         span: span,
         reply: reply,
-        tools: toolsById(items),
+        tools: tools,
         skew: skew,
       );
     }
@@ -91,10 +92,7 @@ class StepDetailPage extends ConsumerWidget {
     if (anchor == null) {
       return AppPage(title: l10n.activityStepTitle, slivers: const [_Missing()]);
     }
-    final item = ref.watch(
-      chatProvider(sessionId)
-          .select((s) => s.items.reversed.whereType<ToolChatItem>().where((t) => t.callId == callId).firstOrNull),
-    );
+    final item = ref.watch(chatProvider(sessionId).select((s) => toolsById(s.items)[callId]));
     return _ToolStep(trace: trace, work: work, wait: wait, item: item, span: anchor, skew: skew);
   }
 }

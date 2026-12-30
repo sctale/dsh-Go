@@ -174,6 +174,23 @@ void main() {
       expect(args['alwaysAllowPackages'], ['com.tencent.mm']);
     });
 
+    testWidgets('an added app keeps the label from the picker', (tester) async {
+      final native = FakePhoneNative(
+        policies: {...defaultPolicies(), 'alwaysAllowEnabled': true, 'alwaysAllowPackages': []},
+      )..installedApps.add({'package': 'com.example.unique', 'label': '独特应用'});
+      final h = await pumpPhone(tester, const PhoneAlwaysAllowPage(), native: native);
+      await tester.tap(find.text('添加应用'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('app-picker-search')), '独特');
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('pick-app-com.example.unique')));
+      await tester.pump();
+      await tester.tap(find.widgetWithText(FilledButton, '添加'));
+      await tester.pumpAndSettle();
+      expect((h.native!.callsOf('setPolicies').single.arguments as Map)['alwaysAllowPackages'], ['com.example.unique']);
+      expect(find.text('独特应用'), findsOneWidget);
+    });
+
     testWidgets('an allowed app can be removed', (tester) async {
       final native = FakePhoneNative(
         policies: {

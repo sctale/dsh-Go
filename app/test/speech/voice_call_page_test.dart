@@ -539,6 +539,18 @@ void main() {
     expect(find.byType(VoiceCallPage), findsNothing);
   });
 
+  testWidgets('changing barge-in during a call reaches the microphone', (tester) async {
+    final (audio, _) = await pumpCall(tester);
+    expect(audio.calls, isNot(contains('callBargeIn:false')));
+    final container = ProviderScope.containerOf(tester.element(find.byType(VoiceCallPage)));
+    await container.read(callSettingsProvider.notifier).edit((saved) => saved.copyWith(bargeIn: false));
+    await tester.pump();
+    expect(audio.calls, contains('callBargeIn:false'));
+    await container.read(callSettingsProvider.notifier).edit((saved) => saved.copyWith(bargeIn: true));
+    await tester.pump();
+    expect(audio.calls, contains('callBargeIn:true'));
+  });
+
   testWidgets('HarmonyOS live captions restart on resume after retiring in background', (tester) async {
     final asr = _FakeLiveAsr();
     final pcm = _FakeLivePcm();

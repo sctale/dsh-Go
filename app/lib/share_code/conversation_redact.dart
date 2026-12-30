@@ -34,15 +34,47 @@ final _assignment = RegExp(
 final _placeholder = RegExp(r'^(?:\$|<|\{|\*|•|%|xxx)', caseSensitive: false);
 
 // Require header context so ordinary prose such as "basic usage" stays readable.
+// Preserve the auth scheme, hide the credential after it, or hide the whole
+// value when no scheme is named; placeholders (`$TOKEN`, `<...>`, `***`) stay.
 final _authorization = RegExp(
-  r'''(\b(?:proxy-)?authorization["']?\s*[:=]\s*["']?(?:Bearer|Basic)\s+)([A-Za-z0-9._~+/=-]+)''',
+  r'''(\b(?:proxy-)?authorization["']?\s*[:=]\s*)(["']?)([^\r\n]+)''',
+  caseSensitive: false,
+);
+final _authorizationParts = RegExp(r'^(\s*[A-Za-z][A-Za-z0-9_-]*\s+)?(.+)$', dotAll: true);
+final _authorizationToken = RegExp(r'^[A-Za-z0-9._~+/=-]{6,}');
+final _authPlaceholder = RegExp(r'^[$<{*•%]');
+final _cookieHeader = RegExp(
+  r'''(\b(?:set-)?cookie["']?\s*[:=]\s*["']?)([^\r\n"']+)''',
   caseSensitive: false,
 );
 
 /// [text] as it may leave the device.
 String redactText(String text) {
   if (text.isEmpty) return text;
-  var out = text.replaceAllMapped(_authorization, (m) => '${m[1]}${redactMark * 6}');
+  var out = text.replaceAllMapped(_authorization, (m) {
+    var value = m[3]!;
+    final quote = m[2]!;
+    var tail = '';
+    if (quote.isNotEmpty) {
+      final end = value.indexOf(quote);
+      if (end >= 0) {
+        tail = value.substring(end);
+        value = value.substring(0, end);
+      }
+    }
+    final parts = _authorizationParts.firstMatch(value)!;
+    final rest = parts[2]!;
+    if (_authPlaceholder.hasMatch(rest)) return m[0]!;
+    if (_authorizationToken.firstMatch(rest) == null) return m[0]!;
+    // Everything after the scheme is credential material (Bearer tokens,
+    // Digest username/response/nonce): hide it all, not just the first word.
+    return '${m[1]}$quote${parts[1] ?? ''}${redactMark * 6}$tail';
+  });
+  out = out.replaceAllMapped(_cookieHeader, (m) {
+    final value = m[2]!;
+    if (_placeholder.hasMatch(value)) return m[0]!;
+    return '${m[1]}${redactMark * 6}';
+  });
   out = maskSecrets(out, mark: redactMark);
   out = out.replaceAllMapped(_assignment, (m) {
     final value = m.group(3)!;

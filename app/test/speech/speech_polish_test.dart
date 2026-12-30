@@ -58,6 +58,23 @@ void main() {
       expect(tidySpeech('啊？'), '');
       expect(tidySpeech('好的'), '好的');
     });
+
+    test('removing a filler never leaves isolated or mixed punctuation behind', () {
+      expect(tidySpeech('嗯，好的。'), '好的。');
+      expect(tidySpeech('好的，嗯。'), '好的。');
+      expect(tidySpeech('好的，嗯，可以'), '好的，可以');
+      expect(tidySpeech('好的，嗯'), '好的');
+      expect(tidySpeech('好的 嗯'), '好的');
+      expect(tidySpeech('嗯，。'), '');
+      expect(tidySpeech('好的。。嗯。'), '好的。');
+    });
+
+    test('a later hotword spelling does not undo the first one', () {
+      expect(applyHotwords('打开 dsh go', const ['DSH Go', 'dsh go']), '打开 DSH Go');
+      expect(applyHotwords('open taparena', const ['TapArena', 'taparena', 'TAPARENA']), 'open TapArena');
+      expect(applyHotwords('open TAP ARENA', const ['Tap Arena', 'tap arena']), 'open Tap Arena');
+      expect(tidySpeech('打开 dsh go', hotwords: const ['DSH Go', 'dsh go']), '打开 DSH Go');
+    });
   });
 
   group('polish prompt and response', () {

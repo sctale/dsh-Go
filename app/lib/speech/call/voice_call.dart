@@ -312,6 +312,7 @@ class VoiceCallController extends ChangeNotifier {
     _nativeBackground = null;
     final startBgRequest = _backgroundRequest;
     final startedBackground = _backgroundWanted;
+    final mutedAtStart = _muted;
     final started = audio.requiresSpeakerAck
         ? await audio.startCallMuted(
             bargeIn: _bargeIn,
@@ -320,7 +321,13 @@ class VoiceCallController extends ChangeNotifier {
             background: startedBackground,
             title: callTitle,
           )
-        : await audio.startCall(bargeIn: _bargeIn, pause: _pause, background: startedBackground, title: callTitle);
+        : await audio.startCall(
+            bargeIn: _bargeIn,
+            pause: _pause,
+            muted: _muted,
+            background: startedBackground,
+            title: callTitle,
+          );
     if (_disposed || _phase == CallPhase.ended) {
       // OH already retired this native generation in _end. Its old success
       // acknowledgement must not issue a global stop after a newer call starts.
@@ -329,6 +336,9 @@ class VoiceCallController extends ChangeNotifier {
     }
     switch (started) {
       case CallStart.ok:
+        // A mute pressed while the microphone was opening landed before capture existed.
+        if (_muted != mutedAtStart) await audio.mute(_muted);
+        if (_disposed || _phase == CallPhase.ended) return;
         _syncedBackgroundRequest = startBgRequest;
         _backgroundActive = startedBackground && (_nativeBackground ?? true);
         _reconcileBackground();
@@ -422,8 +432,8 @@ class VoiceCallController extends ChangeNotifier {
   Future<void> _recognize(Uint8List wav, Duration duration) async {
     final cloud = _cloud;
     if (cloud == null || _muted) return;
-    // Said over her (she may already have stopped, if they talked on).
-    final over = _over || _cutAt != null;
+    // Said over her right now (a previous cut's note is not speaking over her).
+    final over = _over;
     // Too short to be words (a cough, a knock).
     if (duration < const Duration(milliseconds: 350)) {
       if (_over) {
@@ -455,17 +465,17 @@ class VoiceCallController extends ChangeNotifier {
       return;
     }
     if (_phase == CallPhase.ended || mine != _recognizing) return;
-    if (_over && looksLikeEcho(text, _reply)) {
+    if (over && looksLikeEcho(text, _reply)) {
       // Her own voice coming back: nothing was said over her, she carries on.
       _carryOn();
       return;
     }
     final taken = over ? overWords(text) : OverWords.speech;
-    if (taken == OverWords.backchannel && _over) {
+    if (taken == OverWords.backchannel && over) {
       _carryOn();
       return;
     }
-    if (_over) _cutIn();
+    if (over) _cutIn();
     if (taken != OverWords.speech || text.trim().isEmpty) {
       // 停, agreement after she stopped, or nothing at all: nothing to send (where
       // she was cut off still goes with the next message).
@@ -639,6 +649,13 @@ class VoiceCallController extends ChangeNotifier {
     unawaited(audio.mute(on));
     if (on && _phase == CallPhase.hearing) _set(CallPhase.listening);
     notifyListeners();
+  }
+
+  /// Changed in 通话设置: whether talking over her may interrupt this call.
+  void setBargeIn(bool on) {
+    if (_phase == CallPhase.ended || on == _bargeIn) return;
+    _bargeIn = on;
+    unawaited(audio.bargeIn(on));
   }
 
   /// Changed in 通话设置: the next pause is judged by it (the one under way too).

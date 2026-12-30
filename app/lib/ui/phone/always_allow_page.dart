@@ -103,12 +103,20 @@ class _PhoneAlwaysAllowPageState extends ConsumerState<PhoneAlwaysAllowPage> {
     if (picked == null || !mounted) return;
     final current = ref.read(phoneProvider).policies;
     if (current == null || current.alwaysAllowPackages.contains(picked.package)) return;
-    await _write(enabled: true, packages: [...current.alwaysAllowPackages, picked.package]);
+    await _write(
+      enabled: true,
+      packages: [...current.alwaysAllowPackages, picked.package],
+      labels: {picked.package: ?picked.label},
+    );
   }
 
-  Future<void> _write({required bool enabled, required List<String> packages}) async {
+  Future<void> _write({
+    required bool enabled,
+    required List<String> packages,
+    Map<String, String> labels = const {},
+  }) async {
     setState(() => _busy = true);
-    final ok = await _phone.setAlwaysAllow(enabled: enabled, packages: packages);
+    final ok = await _phone.setAlwaysAllow(enabled: enabled, packages: packages, labels: labels);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!ok) showBriefNotice(context, context.l10n.phoneAlwaysAllowSaveFailed);

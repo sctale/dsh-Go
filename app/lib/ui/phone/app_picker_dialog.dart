@@ -15,10 +15,11 @@ import '../common/segmented_pill.dart';
 import '../theme/app_icons.dart';
 
 class PickedPhoneApp {
-  const PickedPhoneApp(this.package, {this.rule});
+  const PickedPhoneApp(this.package, {this.rule, this.label});
 
   final String package;
   final AppRule? rule;
+  final String? label;
 }
 
 Future<PickedPhoneApp?> showAppPickerDialog(
@@ -77,6 +78,16 @@ class _AppPickerDialogState extends ConsumerState<_AppPickerDialog> {
     if (_selected case final app?) return app.package;
     final raw = _query.text.trim();
     return _pattern.hasMatch(raw) ? raw : null;
+  }
+
+  String? get _label {
+    if (_selected case final app?) return app.label;
+    final raw = _query.text.trim().toLowerCase();
+    if (raw.isEmpty) return null;
+    for (final app in _apps ?? const <PhoneInstalledApp>[]) {
+      if (app.package.toLowerCase() == raw) return app.label;
+    }
+    return null;
   }
 
   void _select(PhoneInstalledApp app) {
@@ -169,7 +180,7 @@ class _AppPickerDialogState extends ConsumerState<_AppPickerDialog> {
         FilledButton(
           onPressed: package == null
               ? null
-              : () => Navigator.pop(context, PickedPhoneApp(package, rule: widget.pickRule ? _rule : null)),
+              : () => Navigator.pop(context, PickedPhoneApp(package, rule: widget.pickRule ? _rule : null, label: _label)),
           child: Text(l10n.commonAdd),
         ),
       ],

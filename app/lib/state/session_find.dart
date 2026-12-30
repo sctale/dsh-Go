@@ -20,6 +20,38 @@ class ChatFindMatch {
   final List<MatchRange> ranges;
 }
 
+final _findableCache = Expando<List<ChatItem>>('findable chat items');
+final _findableDurableCache = Expando<List<ChatItem>>('findable durable items');
+
+bool _findable(ChatItem item) => switch (item) {
+  AssistantChatItem(:final streaming, :final screenLine, :final interrupted, :final text) =>
+    !streaming && !screenLine && !interrupted && text.trim().isNotEmpty,
+  _ => true,
+};
+
+List<ChatItem> _filterFindable(List<ChatItem> items) => [
+  for (final item in items)
+    if (_findable(item)) item,
+];
+
+/// The chat items [findChatMatches] can use. A streaming reply's text deltas
+/// leave this projection identical (same list instance), so an open /find
+/// sheet does not rescan the conversation on every chunk; completed history is
+/// cached per immutable list and only the small draft tail is checked.
+List<ChatItem> findableChatItems(List<ChatItem> items) {
+  if (items is LiveChatItems) {
+    final durable = items.durableItems;
+    final base = _findableDurableCache[durable] ??= _filterFindable(durable);
+    List<ChatItem>? tail;
+    for (var i = items.durableLength; i < items.length; i++) {
+      final item = items[i];
+      if (_findable(item)) (tail ??= [...base]).add(item);
+    }
+    return tail ?? base;
+  }
+  return _findableCache[items] ??= _filterFindable(items);
+}
+
 /// Prompts and each turn's final answer in [items] matching every term of
 /// [query], newest first. Empty when the query has no terms.
 List<ChatFindMatch> findChatMatches(List<ChatItem> items, String query) {

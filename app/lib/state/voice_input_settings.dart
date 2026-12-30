@@ -13,7 +13,8 @@ List<String> parseVoiceHotwords(String raw) {
   final out = <String>[];
   for (final part in raw.split(RegExp(r'[\n\r,，、;；]+'))) {
     final word = part.trim();
-    if (word.isEmpty || !seen.add(word)) continue;
+    // Latin hotwords are case-insensitive: keep the first spelling typed.
+    if (word.isEmpty || !seen.add(word.toLowerCase())) continue;
     out.add(word);
   }
   return out;

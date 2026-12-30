@@ -12,6 +12,7 @@ import 'package:dsh_app/state/ask_ai.dart';
 import 'package:dsh_app/state/compose_inbox.dart';
 import 'package:dsh_app/state/hosts_state.dart';
 import 'package:dsh_app/state/settings_state.dart';
+import 'package:dsh_app/ui/common/list_page_row.dart';
 import 'package:dsh_app/ui/features/feature_catalog.dart';
 import 'package:dsh_app/ui/settings/index/spot_anchor.dart';
 import 'package:dsh_app/ui/settings/index/spots.dart';
@@ -237,6 +238,20 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.textContaining('外观'), findsWidgets);
       expect(find.text('设置 › 外观 › 主题'), findsOneWidget);
+    });
+
+    testWidgets('the fork hides removed update auto and community entries from search', (tester) async {
+      await _pumpSearch(tester);
+      await _type(tester, _zh.updateAutoCheck);
+      expect(find.byType(ListPageRow), findsNothing);
+      expect(find.text(_zh.searchNoResults), findsOneWidget);
+
+      // 社区 is removed from this fork's hub; its old search keyword must not
+      // leave an empty result card behind either.
+      await _type(tester, _zh.hubSettingsCommunity);
+      for (final row in tester.widgetList<ListPageRow>(find.byType(ListPageRow))) {
+        expect(row.title, isNot(_zh.hubSettingsCommunity));
+      }
     });
 
     testWidgets('a synonym hit names the synonym after the title', (tester) async {

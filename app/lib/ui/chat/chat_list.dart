@@ -500,7 +500,8 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
       _markFresh(previousKeys, hadPending: hadPending, loading: s.loading);
     }
 
-    if (s.pending.length > _lastPendingCount) {
+    final ownPending = s.pending.where((p) => p.own).length;
+    if (ownPending > _lastPendingCount) {
       // 自己刚发了消息:无论之前翻到哪,都回到底部。
       _pinned = true;
       _goingUp = false;
@@ -510,7 +511,7 @@ class _ChatListState extends ConsumerState<ChatList> with TickerProviderStateMix
         _newCount.value = 0;
       });
     }
-    _lastPendingCount = s.pending.length;
+    _lastPendingCount = ownPending;
 
     if (!s.loading && _splitChosen && prepended) {
       // Restoring turn metadata can also change rows after a valid center.

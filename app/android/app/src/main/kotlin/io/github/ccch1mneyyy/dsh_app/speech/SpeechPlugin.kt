@@ -127,6 +127,7 @@ class SpeechPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
                     TurnPause.of(call.argument<String>("pause")),
                     call.argument<Boolean>("background") == true,
                     call.argument<String>("title"),
+                    call.argument<Boolean>("muted") == true,
                 ),
             )
             "callBackground" -> result.success(
@@ -233,7 +234,7 @@ class SpeechPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
 
     // ── Calls ─────────────────────────────────────────────────────────────
 
-    private fun startCall(bargeIn: Boolean, pause: TurnPause, background: Boolean, title: String?): String {
+    private fun startCall(bargeIn: Boolean, pause: TurnPause, background: Boolean, title: String?, muted: Boolean): String {
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             return "permission"
         }
@@ -243,6 +244,7 @@ class SpeechPlugin : FlutterPlugin, ActivityAware, MethodChannel.MethodCallHandl
         val c = CallCapture(main, captureListener) { SpeechGates.create(context.assets, it, marks) }
         c.bargeIn = bargeIn
         c.pause = pause
+        c.muted = muted
         val am = audio
         if (am != null) {
             previousMode = am.mode

@@ -198,7 +198,7 @@ class ConversationExport {
           ));
         case AssistantChatItem(:final seq?) when messageIn(item, seq) && !item.streaming:
           final text = markdownWithoutImages(redactText(item.text.trimRight()));
-          final reasoning = thinking ? redactText(item.reasoning.trim()) : '';
+          final reasoning = thinking ? markdownWithoutImages(redactText(item.reasoning.trim())) : '';
           if (text.isEmpty && reasoning.isEmpty && !item.interrupted) continue;
           final span = modelSpans[seq];
           final start = span?.firstToken ?? span?.start ?? item.time;

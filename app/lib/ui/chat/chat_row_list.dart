@@ -166,7 +166,7 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
       _splitKey = null;
       _fresh.clear();
       _settling.clear();
-      _lastPendingCount = rows.whereType<PendingRow>().length;
+      _lastPendingCount = rows.whereType<PendingRow>().where((row) => row.prompt.own).length;
       _stopGlide();
       _pinned = true;
       _goingUp = false;
@@ -185,7 +185,7 @@ class _ChatRowListState extends ConsumerState<ChatRowList> with TickerProviderSt
     _fresh.removeWhere((key, _) => !_index.containsKey(key));
     if (_splitChosen) _ChatListState._markFreshRows(_fresh, _rows, _split, previousKeys, hadPending: hadPending);
 
-    final pending = rows.whereType<PendingRow>().length;
+    final pending = rows.whereType<PendingRow>().where((row) => row.prompt.own).length;
     if (pending > _lastPendingCount) {
       // 自己刚发了消息:无论之前翻到哪,都回到底部。
       _pinned = true;

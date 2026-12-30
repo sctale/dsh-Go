@@ -58,16 +58,92 @@ class GuestFs {
     }
   }
 
-  File file(String guestPath) => File('${root.path}/${guestPath.replaceFirst(RegExp(r'^/+'), '')}');
+  /// The canonical host path of [root] (trusted; the root itself may live
+  /// under an OS symlink/junction).
+  late final String _base = () {
+    try {
+      return root.resolveSymbolicLinksSync().replaceFirst(RegExp(r'[\\/]+$'), '');
+    } on FileSystemException {
+      return root.absolute.path.replaceFirst(RegExp(r'[\\/]+$'), '');
+    }
+  }();
 
-  Directory dir(String guestPath) => Directory('${root.path}/${guestPath.replaceFirst(RegExp(r'^/+'), '')}');
+  /// Resolves [guestPath] inside the rootfs, reading guest symlinks as paths
+  /// in the guest namespace. A host-absolute Windows link/junction leaving the
+  /// rootfs is rejected; no host file outside [root] is ever opened or deleted.
+  String _hostPath(String guestPath) {
+    if (guestPath.contains('\x00')) throw FileSystemException('invalid guest path', guestPath);
+    final queue = <String>[];
+    for (final part in guestPath.split('/')) {
+      if (part.isNotEmpty) queue.add(part);
+    }
+    queue.setAll(0, queue.reversed.toList());
+    final resolved = <String>[];
+    var links = 0;
+    String host(Iterable<String> parts) => [_base, ...parts].join(Platform.pathSeparator);
+    while (queue.isNotEmpty) {
+      final segment = queue.removeLast();
+      if (segment == '.') continue;
+      if (segment == '..') {
+        if (resolved.isNotEmpty) resolved.removeLast();
+        continue;
+      }
+      if (segment.contains('\x00') || segment.contains('\\')) {
+        throw FileSystemException('invalid guest path', guestPath);
+      }
+      final path = host([...resolved, segment]);
+      final type = FileSystemEntity.typeSync(path, followLinks: false);
+      if (type != FileSystemEntityType.link) {
+        resolved.add(segment);
+        continue;
+      }
+      if (++links > 40) throw FileSystemException('too many symbolic links', guestPath);
+      final String target;
+      try {
+        target = Link(path).targetSync();
+      } on FileSystemException {
+        throw FileSystemException('unreadable symbolic link', path);
+      }
+      if (target.contains('\x00')) throw FileSystemException('invalid symbolic link target', path);
+      final baseSlash = _base.replaceAll('\\', '/');
+      var guestTarget = target;
+      var absolute = guestTarget.startsWith('/');
+      if (Platform.isWindows && RegExp(r'^[A-Za-z]:[\\/]').hasMatch(guestTarget)) {
+        absolute = true;
+        final normalized = guestTarget.replaceAll('\\', '/');
+        if (normalized == baseSlash || normalized.startsWith('$baseSlash/')) {
+          guestTarget = normalized.substring(baseSlash.length);
+        } else {
+          throw FileSystemException('guest symbolic link leaves rootfs', path);
+        }
+      } else if (absolute) {
+        // PRoot --link2symlink may name the host rootfs; any other absolute
+        // target is another path in the guest namespace, still inside rootfs.
+        final normalized = guestTarget.replaceAll('\\', '/');
+        if (normalized == baseSlash || normalized.startsWith('$baseSlash/')) {
+          guestTarget = normalized.substring(baseSlash.length);
+        }
+      }
+      if (absolute) resolved.clear();
+      if (Platform.isWindows && guestTarget.contains('\\')) {
+        throw FileSystemException('invalid symbolic link target', path);
+      }
+      final parts = guestTarget.split('/').where((s) => s.isNotEmpty).toList();
+      queue.addAll(parts.reversed);
+    }
+    return host(resolved);
+  }
+
+  File file(String guestPath) => File(_hostPath(guestPath));
+
+  Directory dir(String guestPath) => Directory(_hostPath(guestPath));
 
   /// The person's own AGENTS.md text: DSH home's unless the app manages it,
   /// else the shared agents root's. Null when there is none.
   Future<String?> readUserAgentsMd() async {
     for (final path in ['$dshHome/AGENTS.md', importedAgentsMd]) {
-      final f = file(path);
       try {
+        final f = file(path);
         if (!f.existsSync() || f.lengthSync() > ProfileShare.maxAgentsMdChars * 4) continue;
         final text = f.readAsStringSync();
         if (text.trimLeft().startsWith(managedAgentsMarker) || text.trim().isEmpty) continue;
@@ -79,8 +155,8 @@ class GuestFs {
 
   /// The text an import would replace (null: the file doesn't exist).
   Future<String?> readImportedAgentsMd() async {
-    final f = file(importedAgentsMd);
     try {
+      final f = file(importedAgentsMd);
       return f.existsSync() ? f.readAsStringSync() : null;
     } catch (_) {
       return null;
@@ -93,9 +169,15 @@ class GuestFs {
   Future<List<LocalSkill>> readUserSkills() async {
     final out = <String, LocalSkill>{};
     for (final rootPath in [skillsRoot, '$agentsHome/skills']) {
-      final d = dir(rootPath);
-      if (!d.existsSync()) continue;
-      final entries = d.listSync(followLinks: false)..sort((a, b) => a.path.compareTo(b.path));
+      final Directory d;
+      final List<FileSystemEntity> entries;
+      try {
+        d = dir(rootPath);
+        if (!d.existsSync()) continue;
+        entries = d.listSync(followLinks: false)..sort((a, b) => a.path.compareTo(b.path));
+      } on FileSystemException {
+        continue;
+      }
       for (final entry in entries) {
         final base = entry.uri.pathSegments.where((s) => s.isNotEmpty).last;
         if (base.startsWith('.')) continue;
@@ -134,10 +216,12 @@ class GuestFs {
   /// null when it holds something that can't travel (binaries, too large).
   static Map<String, String>? _readFolder(Directory folder) {
     final files = <String, String>{};
-    final prefix = folder.path.endsWith('/') ? folder.path : '${folder.path}/';
+    final prefix = folder.path.endsWith(Platform.pathSeparator)
+        ? folder.path
+        : '${folder.path}${Platform.pathSeparator}';
     for (final entity in folder.listSync(recursive: true, followLinks: false)) {
       if (entity is! File) continue;
-      final rel = entity.path.substring(prefix.length);
+      final rel = entity.path.substring(prefix.length).replaceAll(Platform.pathSeparator, '/');
       if (!SharedSkill.isSafePath(rel)) {
         if (rel.split('/').any((s) => s.startsWith('.'))) continue;
         return null;
@@ -171,13 +255,13 @@ class GuestFs {
 
   /// Text of skill [name] in DSH home, by relative path; null when absent.
   Map<String, String>? readSkill(String name) {
-    final folder = dir('$skillsRoot/$name');
-    if (folder.existsSync()) return _readFolder(folder);
-    final flat = file('$skillsRoot/$name.md');
-    if (flat.existsSync()) {
-      try {
-        return {'SKILL.md': flat.readAsStringSync()};
-      } catch (_) {}
+    try {
+      final folder = dir('$skillsRoot/$name');
+      if (folder.existsSync()) return _readFolder(folder);
+      final flat = file('$skillsRoot/$name.md');
+      if (flat.existsSync()) return {'SKILL.md': flat.readAsStringSync()};
+    } on FileSystemException {
+      return null;
     }
     return null;
   }
@@ -187,17 +271,23 @@ class GuestFs {
   /// Null means absent; an unsafe or unreadable existing skill throws.
   Map<String, List<int>>? readSkillForImport(String name) {
     if (!_validName(name)) throw const FormatException('invalid skill name');
-    final root = dir(skillsRoot);
+    final Directory root;
     final List<FileSystemEntity> entries;
     try {
+      root = dir(skillsRoot);
       entries = root.listSync(followLinks: false);
     } on FileSystemException catch (error) {
-      if (error.osError?.errorCode == 2) return null; // Missing skills root.
-      rethrow;
+      // Missing skills root (`ENOENT`; Windows reports PathNotFound as 3).
+      if (error.osError?.errorCode == 2 || error.osError?.errorCode == 3) return null;
+      throw const FormatException('unsafe skills root');
     }
     final folderPath = '${root.path}/$name';
     final flatPath = '${root.path}/$name.md';
-    final matches = entries.where((entry) => entry.path == folderPath || entry.path == flatPath).toList();
+    String norm(String path) => path.replaceAll('\\', '/');
+    final entriesByPath = {for (final entry in entries) norm(entry.path): entry};
+    final folderEntry = entriesByPath[norm(folderPath)];
+    final flatEntry = entriesByPath[norm(flatPath)];
+    final matches = [?folderEntry, ?flatEntry];
     if (matches.isEmpty) return null;
     if (matches.length != 1) throw const FormatException('ambiguous skill files');
     final files = <String, List<int>>{};
@@ -223,7 +313,7 @@ class GuestFs {
     void walk(Directory directory, String prefix) {
       for (final entry in directory.listSync(followLinks: false)) {
         if (++entriesRead > SharedSkill.maxFiles * 4) throw const FormatException('too many skill entries');
-        final relative = '$prefix${entry.path.substring(directory.path.length + 1)}';
+        final relative = '$prefix${entry.path.substring(directory.path.length + 1).replaceAll(Platform.pathSeparator, '/')}';
         if (!SharedSkill.isSafePath(relative)) throw const FormatException('unsupported skill entry');
         if (entry is File) {
           read(entry, relative);
@@ -239,10 +329,10 @@ class GuestFs {
 
     final entry = matches.single;
     if (entry is Directory &&
-        entry.path == folderPath &&
+        norm(entry.path) == norm(folderPath) &&
         FileSystemEntity.typeSync(entry.path, followLinks: false) == FileSystemEntityType.directory) {
       walk(entry, '');
-    } else if (entry is File && entry.path == flatPath) {
+    } else if (entry is File && norm(entry.path) == norm(flatPath)) {
       read(entry, 'SKILL.md');
     } else {
       throw const FormatException('unsupported skill entry');
@@ -272,8 +362,12 @@ class GuestFs {
   }
 
   Future<void> deleteImportedAgentsMd() async {
-    final f = file(importedAgentsMd);
-    if (f.existsSync()) f.deleteSync();
+    try {
+      final f = file(importedAgentsMd);
+      if (f.existsSync()) f.deleteSync();
+    } on FileSystemException {
+      // Unsafe symlink or already gone: never touch outside the rootfs.
+    }
   }
 
   Future<void> writeImportedAgentsMd(String text) async {

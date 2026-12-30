@@ -325,14 +325,14 @@ class PhoneController extends Notifier<PhoneState> {
   Future<PhoneResult> adbConnect({int? port}) => _thenRefresh(_channel.adbConnect(port: port));
 
   /// Changes one app's rule; false when the native side refused (nothing changes).
-  Future<bool> setRule(String package, AppRule rule) async {
+  Future<bool> setRule(String package, AppRule rule, {String? label}) async {
     final current = state.policies;
     if (current == null) return false;
     final next = current.withRule(package, rule);
     final ok = await _channel.setPolicies(next);
     if (!ok || !ref.mounted) return false;
     state = state.copyWith(
-      policies: _acceptedPolicyWrite(next),
+      policies: _acceptedPolicyWrite(next, labels: label == null ? const {} : {package: label}),
       retained: state.retained.contains(package) ? state.retained : [...state.retained, package],
     );
     return true;
@@ -340,13 +340,17 @@ class PhoneController extends Notifier<PhoneState> {
 
   /// 始终允许: the switch and the app list, written together. False when the
   /// native side refused (nothing changes).
-  Future<bool> setAlwaysAllow({required bool enabled, required List<String> packages}) async {
+  Future<bool> setAlwaysAllow({
+    required bool enabled,
+    required List<String> packages,
+    Map<String, String> labels = const {},
+  }) async {
     final current = state.policies;
     if (current == null) return false;
     final next = current.withAlwaysAllow(enabled: enabled, packages: packages);
     final ok = await _channel.setPolicies(next);
     if (!ok || !ref.mounted) return false;
-    state = state.copyWith(policies: _acceptedPolicyWrite(next));
+    state = state.copyWith(policies: _acceptedPolicyWrite(next, labels: labels));
     return true;
   }
 
@@ -366,7 +370,7 @@ class PhoneController extends Notifier<PhoneState> {
 
   // The old setter writes these fields. Preserve newer read-only settings,
   // unlocks, OCR and dismissal state rather than restoring the pre-await object.
-  PhonePolicies? _acceptedPolicyWrite(PhonePolicies written) {
+  PhonePolicies? _acceptedPolicyWrite(PhonePolicies written, {Map<String, String> labels = const {}}) {
     final current = state.policies;
     if (current == null) return null;
     return PhonePolicies(
@@ -375,7 +379,11 @@ class PhoneController extends Notifier<PhoneState> {
       alwaysAllowEnabled: written.alwaysAllowEnabled,
       alwaysAllowPackages: written.alwaysAllowPackages,
       confirmMode: written.confirmMode,
-      labels: current.labels,
+      labels: {
+        ...current.labels,
+        for (final MapEntry(:key, :value) in labels.entries)
+          if (value.trim().isNotEmpty) key: value.trim(),
+      },
       defaultDeny: current.defaultDeny,
       defaultConfirm: current.defaultConfirm,
       unlocks: current.unlocks,

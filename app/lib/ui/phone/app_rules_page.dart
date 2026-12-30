@@ -113,8 +113,16 @@ class PhoneAppRulesPage extends ConsumerWidget {
 
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final added = await showAppPickerDialog(context, pickRule: true);
-    if (added == null) return;
-    final ok = await ref.read(phoneProvider.notifier).setRule(added.package, added.rule ?? AppRule.deny);
+    if (added == null || !context.mounted) return;
+    final policies = ref.read(phoneProvider).policies;
+    final target = added.rule ?? AppRule.deny;
+    final current = policies?.ruleFor(added.package) ?? AppRule.normal;
+    final label = added.label ?? policies?.labelFor(added.package) ?? added.package;
+    if (target.looseness > current.looseness) {
+      final ok = await confirmLoosening(context, label: label, from: current);
+      if (!ok || !context.mounted) return;
+    }
+    final ok = await ref.read(phoneProvider.notifier).setRule(added.package, target, label: added.label);
     if (!ok && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.l10n.phoneAppRulesSaveFailed)));
     }

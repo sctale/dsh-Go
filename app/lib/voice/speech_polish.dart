@@ -23,13 +23,28 @@ class VoicePolisher {
 String tidySpeech(String raw, {List<String> hotwords = const []}) {
   var text = raw.trim();
   if (text.isEmpty) return text;
-  // Filler sounds with their own comma at the start of a sentence.
-  text = text.replaceAllMapped(RegExp(r'^\s*(?:嗯+|呃+|额+|唔+|啊+|哎+|哎哟|嗯哼)+\s*[，,、]\s*'), (_) => '');
-  // Filler sounds standing alone between punctuation marks.
+  // Filler sounds at the start (with adjacent punctuation/space).
+  const filler = r'(?:嗯+|呃+|额+|唔+|啊+|哎+|哎哟|嗯哼)';
+  final leadFiller = RegExp('^\\s*$filler(?=\$|[\\s，,、。！？!?；;：:])\\s*(?:[，,、。！？!?；;：:]\\s*)?');
+  while (leadFiller.hasMatch(text)) {
+    text = text.replaceFirst(leadFiller, '');
+  }
+  // Filler sounds between/after punctuation: keep the stronger punctuation
+  // (a comma + filler + full stop becomes a full stop, not "，。").
   text = text.replaceAllMapped(
-    RegExp(r'(^|[，,。！？!?；;：:\n])\s*(?:嗯+|呃+|额+|唔+|啊+|哎+|哎哟|嗯哼)+\s*(?=[，,。！？!?；;：:\n]|$)'),
-    (m) => m[1]!,
+    RegExp('([，,。！？!?；;：:、])\\s*$filler(?=\\s*[，,。！？!?；;：:、]|\\s|\$)\\s*([，,。！？!?；;：:、])?'),
+    (m) {
+      final lead = m[1]!;
+      final trail = m[2];
+      if (trail == null) return m.end == text.length ? '' : lead;
+      const strong = '。！？!?';
+      if (strong.contains(trail)) return trail;
+      if (strong.contains(lead)) return lead;
+      return lead;
+    },
   );
+  // Filler sounds standing alone before a newline/end (e.g. "好的 嗯").
+  text = text.replaceAllMapped(RegExp('\\s+$filler(?=\\s*\$)', multiLine: false), (_) => '');
   // Leading hesitation phrases ("那个，" / "就是说，" …) after a sentence boundary.
   text = text.replaceAllMapped(
     RegExp(r'(^|[。！？!?\n])\s*(?:那个|这个|就是说|然后呢|怎么说呢|反正就是|你懂的)\s*[，,]\s*'),
@@ -62,9 +77,13 @@ final _latin = RegExp(r'[A-Za-z]');
 /// spaces, e.g. "dsh go" → "DSH Go"). Chinese hotwords are left for the model.
 String applyHotwords(String text, List<String> hotwords) {
   var out = text;
+  final seen = <String>{};
   for (final raw in hotwords) {
     final word = raw.trim();
     if (word.isEmpty || !_latin.hasMatch(word)) continue;
+    // The first spelling wins: "DSH Go" then "dsh go" must not undo it.
+    final key = word.toLowerCase().replaceAll(RegExp(r'\s+'), ' ');
+    if (!seen.add(key)) continue;
     final tokens = word.split(RegExp(r'\s+')).map(RegExp.escape).join(r'\s*');
     final pattern = RegExp('(?<![A-Za-z0-9_])$tokens(?![A-Za-z0-9_])', caseSensitive: false);
     out = out.replaceAllMapped(pattern, (_) => word);

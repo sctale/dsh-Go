@@ -90,7 +90,9 @@ class DraftStore extends Notifier<DraftState> {
 
   /// Empty text and no attachments drops the slot.
   void save(String key, String text, List<DraftAttachment> attachments) {
-    if (_forgotten.contains(key)) return;
+    // A composer disposed while dictating may save its restored draft on the
+    // next microtask, after the provider tree itself is gone.
+    if (!ref.mounted || _forgotten.contains(key)) return;
     final current = state.drafts[key];
     if ((current?.text ?? '') == text && listEquals(current?.attachments ?? const [], attachments)) {
       return;
