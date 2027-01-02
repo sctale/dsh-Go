@@ -4,7 +4,7 @@
 
 # DSH Go（sctale 社区分支）
 
-基于 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（`da15c4d81`）源码的社区分支，发布 **Android arm64** 版本。Flutter 界面 + 内置补丁版 DeepSeek Harness 运行时（PRoot Ubuntu，runtime `0.3.0-rc.2`）。
+基于 [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（`da15c4d81`）源码的社区分支，并选择性移植上游 **v2.4.0** 的 `8d197d8a9`（移动端本机引擎重启修复），发布 **Android arm64** 版本。Flutter 界面 + 内置补丁版 DeepSeek Harness 运行时（PRoot Ubuntu，runtime `0.3.0-rc.2`）。
 
 本分支面向日常使用和三星 Galaxy S25（One UI 9）做了针对性调整。代码以 AGPL-3.0 发布；DSH Go 名称、标识与吉祥物等品牌素材归原作者所有，不在 AGPL 授权范围内，见 [ASSETS.md](ASSETS.md)。
 
@@ -71,7 +71,7 @@ bash tooling/build-apk.sh -f arm64              # 默认已带 DSH_FORK=true + D
 ## 问题反馈与上游
 
 - 本分支问题反馈：[sctale/dsh-Go issues](https://github.com/sctale/dsh-Go/issues)；不接受外部 PR。
-- 上游项目：[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（基线 v2.3.3）；上游重要更新逐次评估是否跟进，见 [AGENTS.md](AGENTS.md)。
+- 上游项目：[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)（基线 v2.3.3；上游 v2.4.0 已评估，仅移植 `8d197d8a9`）；上游重要更新逐次评估、只摘取需要的修复，见 [AGENTS.md](AGENTS.md)。
 
 ## 许可与致谢
 

@@ -25,8 +25,9 @@ dsh-Go：Flutter UI + Dart 客户端 + 补丁 DSH 引擎；Android(PRoot/Kotlin)
 ## 上游基线与跟进（重要）
 
 - 本 fork 基于上游 [`ccch1mneyyy/dsh-Go`](https://github.com/ccch1mneyyy/dsh-Go) **v2.3.3**（commit `da15c4d81`）定制；`upstream` remote 已指向上游。本地 `2.x` 是本 fork 自己的版本线，不代表上游版本。构建默认 fork 行为（`app/lib/update/update_config.dart`：`DSH_FORK=true`、关闭应用内更新、只保留内置 DSH 引擎）；只有显式 `--dart-define=DSH_FORK=false` 才构建上游行为。
-- **上游发布重要新功能 / 修复时，要评估是否跟进**：先 `git fetch upstream --tags`，对照 `da15c4d81..upstream/main`（或上游新 tag）的提交与 Release 说明，梳理收益、与本地定制的冲突和迁移成本，向用户给出「跟进 / 部分移植 / 暂不跟进」的评估结论后再动手；不要静默合并上游改动。
-- 确认跟进后，快进 `origin/main` 再建隔离分支合并或 cherry-pick 上游提交，保留本地定制（默认精简去花哨、关闭应用内自更新与默认关统计/桌宠、只保留内置 DSH 引擎、朗读默认 Edge TTS 晓晓、S25 高刷优化、应用名单按名称搜索等），写 `specs/` SPEC 并走完整验证/发布流程；完成后把这里的基线版本与 commit 更新为新的上游 tag。
+- **只按需部分移植上游改动，不整包合并**：上游 v2.4.0（tag `89e66cfa3`，2027-01-01）已评估：移植 `8d197d8a9`（移动端长任务/安装/后台恢复时的本机引擎重启修复，见 `specs/2.5.3-upstream-2.4.0-followup.md`、review §28），其余不跟进；后续上游提交继续逐项评估。注意上游也占用了 `v2.4.0` tag，本地 tag 指向 fork 提交，不要用上游 tag 覆盖本地 tag。
+- **上游发布重要新功能 / 修复时，要评估是否跟进**：先 `git fetch upstream --tags`，对照基线 `da15c4d81..upstream/main`（或上游新 tag）的提交与 Release 说明，梳理收益、与本地定制的冲突和迁移成本，向用户给出「跟进 / 部分移植 / 暂不跟进」的评估结论后再动手；不要静默合并上游改动。
+- 确认跟进后，快进 `origin/main` 再建隔离分支 cherry-pick 上游提交（只摘需要的提交或单点修复），保留本地定制（默认精简去花哨、关闭应用内自更新与默认关统计/桌宠、只保留内置 DSH 引擎、朗读默认 Edge TTS 晓晓、S25 高刷优化、应用名单按名称搜索等），写 `specs/` SPEC 并走完整验证/发布流程；完成后把本次移植的上游提交记录到本节与 `specs/`。
 
 ## 发布（本 fork 约定：改完直接发布，无需再问）
 

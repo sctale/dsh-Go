@@ -4,7 +4,7 @@
 
 # DSH Go（sctale 社区分支）
 
-A community fork of [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) based on upstream **v2.3.3** (`da15c4d81`), distributed as an **Android arm64** build. The app is a Flutter client with the patched DeepSeek Harness runtime bundled on-device (PRoot Ubuntu, runtime `0.3.0-rc.2`).
+A community fork of [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) based on upstream **v2.3.3** (`da15c4d81`), with selected fixes from upstream **v2.4.0** (`8d197d8a9`, mobile local-engine restart fixes), distributed as an **Android arm64** build. The app is a Flutter client with the patched DeepSeek Harness runtime bundled on-device (PRoot Ubuntu, runtime `0.3.0-rc.2`).
 
 This fork keeps the experience focused and tuned for daily use on a Samsung Galaxy S25 (One UI 9). It is licensed under AGPL-3.0. The DSH Go name, logo and mascot assets belong to the original author and are not covered by the AGPL license; see [ASSETS.md](ASSETS.md).
 
@@ -71,7 +71,7 @@ The release build used in this fork is `flutter build apk --release --flavor arm
 ## Issues and upstream
 
 - Fork issues: [sctale/dsh-Go issues](https://github.com/sctale/dsh-Go/issues). External pull requests are not accepted.
-- Upstream project: [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) (v2.3.3 baseline). Upstream releases are evaluated case by case; see [AGENTS.md](AGENTS.md).
+- Upstream project: [ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go) (v2.3.3 baseline; upstream v2.4.0 evaluated and only `8d197d8a9` ported). Upstream releases are evaluated case by case and only needed fixes are cherry-picked; see [AGENTS.md](AGENTS.md).
 
 ## License and credits
 

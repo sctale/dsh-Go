@@ -68,7 +68,12 @@ step 'fork core tests'
   test/performance/refresh_rate_cold_start_test.dart \
   test/phone/phone_pages_test.dart \
   test/phone/phone_always_allow_test.dart \
-  test/phone/phone_self_check_test.dart)
+  test/phone/phone_self_check_test.dart \
+  test/runtime/android_background_turns_test.dart \
+  test/diagnostics/diagnostics_markdown_test.dart \
+  test/diagnostics/phone_diagnostics_test.dart \
+  test/remote/local_connection_test.dart \
+  test/engine/linux_section_test.dart)
 
 step 'upstream-only surfaces (DSH_FORK=false)'
 (cd app && "$FLUTTER_CMD" test \
