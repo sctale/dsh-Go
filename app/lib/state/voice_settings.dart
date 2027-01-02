@@ -7,13 +7,16 @@ import 'connection_state.dart';
 import 'hosts_state.dart';
 
 /// How 语音输入 listens. [deepseek]: DeepSeek's recognizer (the signed-in account or
-/// the API key); [cloud]: an OpenAI-compatible service set up in 设置 › 语音; auto
-/// uses DeepSeek's when someone can pay for it, else as before.
-enum VoiceMode { auto, deepseek, system, engine, cloud }
+/// the API key); [cloud]: an OpenAI-compatible service set up in 设置 › 语音;
+/// [tinyasr]: the built-in offline TinyASR model; auto uses DeepSeek's when
+/// someone can pay for it, then TinyASR, else as before.
+enum VoiceMode { auto, deepseek, system, engine, tinyasr, cloud }
 
-/// [mode] as it works on HarmonyOS's own engine, which has no voice model: one
-/// chosen for a remote host's recognizer is automatic here.
-VoiceMode voiceModeOnHarmonyLocal(VoiceMode mode) => mode == VoiceMode.engine ? VoiceMode.auto : mode;
+/// [mode] as it works on HarmonyOS's own engine, which has no local engine
+/// model or TinyASR library: one chosen for a remote host's recognizer is
+/// automatic here.
+VoiceMode voiceModeOnHarmonyLocal(VoiceMode mode) =>
+    mode == VoiceMode.engine || mode == VoiceMode.tinyasr ? VoiceMode.auto : mode;
 
 /// HarmonyOS, talking to its own engine, which has no voice model.
 final harmonyLocalVoiceProvider = Provider<bool>(

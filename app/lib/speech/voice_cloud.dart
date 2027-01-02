@@ -138,7 +138,7 @@ final voiceCloudProvider = Provider<VoiceCloudResolver>((ref) {
       case VoiceMode.cloud:
         final settings = await ref.read(cloudAsrProvider.notifier).ready();
         return settings.configured ? OpenAiVoiceCloud(settings, ref.read(deepSeekSpeechHttpProvider)) : null;
-      case VoiceMode.system || VoiceMode.engine:
+      case VoiceMode.system || VoiceMode.engine || VoiceMode.tinyasr:
         return null;
     }
   };
@@ -155,7 +155,7 @@ final voiceCloudLikelyProvider = Provider<bool Function()>(
         VoiceMode.auto =>
           ref.read(settingsProvider).apiKey.trim().isNotEmpty ||
               ref.read(accountProvider).phase == AccountPhase.signedIn,
-        VoiceMode.system || VoiceMode.engine => false,
+        VoiceMode.system || VoiceMode.engine || VoiceMode.tinyasr => false,
       },
 );
 
@@ -208,7 +208,8 @@ final callRecognizerProvider = Provider<Future<VoiceCloud?> Function()>((ref) {
     return switch (mode) {
       VoiceMode.engine => await engine() ?? await cloud(VoiceMode.deepseek),
       VoiceMode.cloud => await cloud(VoiceMode.cloud) ?? await cloud(VoiceMode.deepseek) ?? await engine(),
-      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system => await cloud(VoiceMode.deepseek) ?? await engine(),
+      VoiceMode.auto || VoiceMode.deepseek || VoiceMode.system || VoiceMode.tinyasr =>
+        await cloud(VoiceMode.deepseek) ?? await engine(),
     };
   };
 });

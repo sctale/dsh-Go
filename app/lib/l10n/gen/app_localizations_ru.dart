@@ -41733,14 +41733,24 @@ class L10nRu extends L10n {
   String get voiceModeEngine => 'Голосовая модель';
 
   @override
+  String get voiceModeTinyasr => 'TinyASR (встроенная)';
+
+  @override
   String get voiceModeAutoHint =>
-      'Использует DeepSeek, если выполнен вход или указан API-ключ; иначе — голосовую модель или системный сервис';
+      'Использует DeepSeek, если выполнен вход или указан API-ключ; иначе сначала встроенную TinyASR, затем голосовую модель или системный сервис';
 
   @override
   String get voiceModeSystemHint => 'Использовать сервис распознавания из настроек телефона';
 
   @override
   String get voiceModeEngineHint => 'Распознавание речи через голосовую модель движка';
+
+  @override
+  String get voiceModeTinyasrHint =>
+      'Распознаёт китайский офлайн со встроенной моделью. Скачивать модель и запускать движок не нужно';
+
+  @override
+  String get voiceTinyAsrUnavailable => 'Встроенное распознавание речи недоступно на этом устройстве';
 
   @override
   String get voiceRemoteHint =>

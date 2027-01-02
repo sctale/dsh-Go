@@ -37901,13 +37901,22 @@ class L10nZh extends L10n {
   String get voiceModeEngine => '语音模型';
 
   @override
-  String get voiceModeAutoHint => '有 DeepSeek 账号或 API Key 时用 DeepSeek，否则用语音模型或系统识别';
+  String get voiceModeTinyasr => 'TinyASR（内置）';
+
+  @override
+  String get voiceModeAutoHint => '有 DeepSeek 账号或 API Key 时用 DeepSeek，否则优先用内置 TinyASR，再退回语音模型或系统识别';
 
   @override
   String get voiceModeSystemHint => '使用手机设置中的识别服务';
 
   @override
   String get voiceModeEngineHint => '用引擎里的语音模型识别';
+
+  @override
+  String get voiceModeTinyasrHint => '内置离线识别中文，无需下载模型或连接引擎';
+
+  @override
+  String get voiceTinyAsrUnavailable => '此设备上内置语音识别不可用';
 
   @override
   String get voiceRemoteHint => '录音会发到当前远程主机，由主机上的模型或云端服务识别';

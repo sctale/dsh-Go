@@ -38074,13 +38074,23 @@ class L10nKo extends L10n {
   String get voiceModeEngine => '음성 모델';
 
   @override
-  String get voiceModeAutoHint => 'DeepSeek 계정이나 API 키가 있으면 DeepSeek을 사용하고, 없으면 음성 모델이나 시스템 인식을 사용해요';
+  String get voiceModeTinyasr => 'TinyASR(내장)';
+
+  @override
+  String get voiceModeAutoHint =>
+      'DeepSeek 계정이나 API 키가 있으면 DeepSeek을 사용하고, 없으면 내장 TinyASR을 우선 사용하며, 없으면 음성 모델이나 시스템 인식을 사용해요';
 
   @override
   String get voiceModeSystemHint => '기기 설정에 선택된 음성 인식 서비스를 사용해요';
 
   @override
   String get voiceModeEngineHint => '엔진에 내장된 음성 모델로 인식해요';
+
+  @override
+  String get voiceModeTinyasrHint => '내장 모델로 중국어를 오프라인으로 인식해요. 다운로드나 엔진이 필요 없어요';
+
+  @override
+  String get voiceTinyAsrUnavailable => '이 기기에서는 내장 음성 인식을 사용할 수 없어요';
 
   @override
   String get voiceRemoteHint => '녹음을 현재 원격 호스트로 보내 호스트의 모델이나 클라우드 서비스로 인식해요';

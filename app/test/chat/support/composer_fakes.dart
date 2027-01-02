@@ -157,6 +157,9 @@ class FakeVoiceBridge implements VoiceBridge {
   /// What `stop` returns in recorder mode.
   Uint8List? recording;
 
+  /// What `stopTinyAsr` returns.
+  String? tinyResult;
+
   final calls = <String>[];
   final _events = StreamController<VoiceEvent>.broadcast();
 
@@ -182,6 +185,20 @@ class FakeVoiceBridge implements VoiceBridge {
 
   @override
   Future<void> startRecorder({required int maxSeconds}) async => calls.add('recorder:$maxSeconds');
+
+  @override
+  Future<void> startTinyAsr({
+    String language = 'zh-Hans',
+    String? title,
+    String? description,
+    int maxSeconds = 120,
+  }) async => calls.add('tinyasr:$language:$maxSeconds');
+
+  @override
+  Future<String?> stopTinyAsr() async {
+    calls.add('stop-tinyasr');
+    return tinyResult;
+  }
 
   @override
   Future<Uint8List?> stop() async {

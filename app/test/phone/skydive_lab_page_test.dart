@@ -65,6 +65,17 @@ class _LabFakeVoiceBridge implements VoiceBridge {
   Future<void> startRecorder({required int maxSeconds}) async {}
 
   @override
+  Future<void> startTinyAsr({
+    String language = 'zh-Hans',
+    String? title,
+    String? description,
+    int maxSeconds = 120,
+  }) async {}
+
+  @override
+  Future<String?> stopTinyAsr() async => null;
+
+  @override
   Future<Uint8List?> stop() async => null;
 
   @override

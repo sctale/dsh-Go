@@ -20,7 +20,7 @@ publish_to: 'none' # Remove this line if you wish to publish to pub.dev
 # dsh-go: only the version name is kept here. `+1` is a placeholder: the
 # versionCode is the build minute, stamped by tooling/build-apk.sh (see
 # docs/release.md「构建号」). Don't bump it by hand.
-version: 2.5.3+1
+version: 2.6.0+1
 
 environment:
   sdk: ^3.13.4
@@ -182,6 +182,9 @@ flutter:
     - path: assets/brand/menu_bar.png
       platforms: [macos]
     - assets/licenses/streaming-asr-model-APACHE-2.0.txt
+    # TinyASR native library and bundled Chinese models (Apache-2.0, third_party/tinyasr).
+    - assets/licenses/tinyasr-APACHE-2.0.txt
+    - assets/tinyasr/
     # Full upstream WebRTC Android release notices, shown by LicenseRegistry.
     - assets/licenses/webrtc-150.7871.04.md
     # Unicode 15.0 tables used by pet archive filename normalization.

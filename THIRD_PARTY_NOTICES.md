@@ -427,6 +427,8 @@ Libraries.dev metal-fx, translated to Flutter GLSL.
 | smart-turn v3.2（模型文件 `assets/speech/smart-turn-v3.2-cpu.onnx`） | `f766f81` | BSD-2-Clause | Copyright (c) 2024–2025, Daily | 语音通话判断一句话说完没有 |
 | sherpa-onnx（pub 包 `sherpa_onnx`、`sherpa_onnx_android_*`） | 1.13.4 | Apache-2.0 | Xiaomi Corporation 与 k2-fsa 贡献者 | 手机上的流式语音识别；它带的 `libonnxruntime.so` 也是 ONNX Runtime 1.27.0，只打包一份 |
 | Streaming Zipformer 中英双语模型（不随 APK，按需下载，csukuangfj/sherpa-onnx-streaming-zipformer-bilingual-zh-en-2023-02-20） | `98590b7` | Apache-2.0 | csukuangfj；上游 pfluo/k2fsa-zipformer-chinese-english-mixed | 实时字幕；许可全文随 APK 的 `assets/licenses/streaming-asr-model-APACHE-2.0.txt` |
+| TinyASR（源码 `dkaraush/tinyasr` 的 C API 静态库，经本地 JNI 桥 `libtinyasr_jni.so` 随 APK 分发；上游源 commit `82df8aaa266baacd80f54f80459028dd24e55b31`，2026-12-29 起 Apache-2.0） | 库/模型格式 v10 | Apache-2.0 | TinyASR contributors（dkaraush/tinyasr） | 内置离线语音输入（自动模式与语音设置里的 TinyASR 模式）；详见仓库 `third_party/tinyasr/UPSTREAM.md`，许可全文随 APK 的 `assets/licenses/tinyasr-APACHE-2.0.txt` |
+| TinyASR 中文模型包与组件（随 APK 打包并首次使用时解压到应用私有目录：`zh.tzf.gz` 37,248,428 B、`silero_vad.onnx.gz` 1,936,861 B、`tinypar.tpar.gz` 714,826 B） | `TelegramMessenger/TinyASR`（2027-01-01 快照） | Apache-2.0（模型仓 card 声明；Silero VAD 为 MIT） | Telegram Messenger / TinyASR contributors；Silero Team | 内置离线中文识别（zh-Hans/zh-Hant）、端点检测与分段；解压校验后的字节数 49,852,403 / 2,204,103 / 809,036 |
 | window_manager、tray_manager（pub 包，只用于 Windows 桌面版；含各自的 Windows 插件代码） | 0.5.2、0.5.3 | MIT | Copyright (c) 2022-present LiJianying | 桌面版的自绘标题栏、窗口大小与位置记忆、系统托盘；移动端构建不含 |
 | screen_retriever、menu_base（上两者的依赖） | 0.2.2、0.1.1 | MIT | Copyright (c) 2022 LiJianying | 窗口落在哪块屏幕上；托盘菜单模型 |
 | shortid（pub 包，menu_base 的依赖） | 0.1.2 | BSD-3-Clause | Copyright (c) 2018, 0xff00ff | 托盘菜单项的编号 |

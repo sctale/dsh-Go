@@ -49,6 +49,7 @@ step 'fork core tests'
   test/settings/voice_settings_test.dart \
   test/speech \
   test/chat/composer_voice_test.dart \
+  test/chat/voice_tinyasr_test.dart \
   test/chat/usage_commands_test.dart \
   test/chat/artifact_path_whitespace_test.dart \
   test/chat/artifact_download_race_test.dart \

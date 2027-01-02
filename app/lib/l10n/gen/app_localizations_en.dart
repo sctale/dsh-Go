@@ -39753,14 +39753,23 @@ class L10nEn extends L10n {
   String get voiceModeEngine => 'Voice model';
 
   @override
+  String get voiceModeTinyasr => 'TinyASR (built in)';
+
+  @override
   String get voiceModeAutoHint =>
-      'Uses DeepSeek when you’re signed in or have an API key, otherwise the voice model or the phone’s service';
+      'Uses DeepSeek when you’re signed in or have an API key, otherwise the built-in TinyASR when available, then the voice model or the phone’s service';
 
   @override
   String get voiceModeSystemHint => 'Use the recognition service selected on this phone';
 
   @override
   String get voiceModeEngineHint => 'Recognizes speech with the engine’s voice model';
+
+  @override
+  String get voiceModeTinyasrHint => 'Recognizes Chinese offline with the built-in model. No download or engine needed';
+
+  @override
+  String get voiceTinyAsrUnavailable => 'Built-in speech recognition isn’t available on this device';
 
   @override
   String get voiceRemoteHint =>

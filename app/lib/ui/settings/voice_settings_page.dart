@@ -34,6 +34,7 @@ String voiceModeLabel(L10n l10n, VoiceMode mode) => switch (mode) {
   VoiceMode.deepseek => l10n.voiceModeDeepseek,
   VoiceMode.system => l10n.voiceModeSystem,
   VoiceMode.engine => l10n.voiceModeEngine,
+  VoiceMode.tinyasr => l10n.voiceModeTinyasr,
   VoiceMode.cloud => l10n.voiceModeCloud,
 };
 
@@ -210,7 +211,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
               SettingsTile(title: voiceModeLabel(l10n, VoiceMode.system), subtitle: l10n.iosVoiceSystemHint),
             if (!wordsForIos)
               for (final mode in VoiceMode.values)
-                if (!harmonyLocal || mode != VoiceMode.engine)
+                if (!harmonyLocal || (mode != VoiceMode.engine && mode != VoiceMode.tinyasr))
                   Semantics(
                     checked: selected == mode,
                     inMutuallyExclusiveGroup: true,
@@ -227,6 +228,7 @@ class _VoiceSettingsPageState extends ConsumerState<VoiceSettingsPage> {
                               ? l10n.harmonyVoiceSystemHintChinese
                               : l10n.harmonyVoiceSystemHint,
                         VoiceMode.engine => remote ? l10n.voiceRemoteHint : l10n.voiceModeEngineHint,
+                        VoiceMode.tinyasr => l10n.voiceModeTinyasrHint,
                         VoiceMode.cloud => l10n.voiceModeCloudHint,
                       },
                       trailing: SizedBox.square(

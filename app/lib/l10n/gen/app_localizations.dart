@@ -68863,10 +68863,16 @@ abstract class L10n {
   /// **'语音模型'**
   String get voiceModeEngine;
 
+  /// No description provided for @voiceModeTinyasr.
+  ///
+  /// In zh, this message translates to:
+  /// **'TinyASR（内置）'**
+  String get voiceModeTinyasr;
+
   /// No description provided for @voiceModeAutoHint.
   ///
   /// In zh, this message translates to:
-  /// **'有 DeepSeek 账号或 API Key 时用 DeepSeek，否则用语音模型或系统识别'**
+  /// **'有 DeepSeek 账号或 API Key 时用 DeepSeek，否则优先用内置 TinyASR，再退回语音模型或系统识别'**
   String get voiceModeAutoHint;
 
   /// No description provided for @voiceModeSystemHint.
@@ -68880,6 +68886,18 @@ abstract class L10n {
   /// In zh, this message translates to:
   /// **'用引擎里的语音模型识别'**
   String get voiceModeEngineHint;
+
+  /// No description provided for @voiceModeTinyasrHint.
+  ///
+  /// In zh, this message translates to:
+  /// **'内置离线识别中文，无需下载模型或连接引擎'**
+  String get voiceModeTinyasrHint;
+
+  /// No description provided for @voiceTinyAsrUnavailable.
+  ///
+  /// In zh, this message translates to:
+  /// **'此设备上内置语音识别不可用'**
+  String get voiceTinyAsrUnavailable;
 
   /// No description provided for @voiceRemoteHint.
   ///

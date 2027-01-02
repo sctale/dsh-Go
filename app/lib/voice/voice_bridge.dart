@@ -13,6 +13,7 @@ class VoiceCapabilities {
   const VoiceCapabilities({
     required this.recognizer,
     required this.recorder,
+    this.tinyasr = false,
     this.systemUnreliable = false,
     this.environmentId,
     this.languages = const [],
@@ -26,6 +27,9 @@ class VoiceCapabilities {
 
   /// The microphone can be recorded for the engine's recognizer.
   final bool recorder;
+
+  /// The built-in TinyASR recognizer is available (with its bundled Chinese model).
+  final bool tinyasr;
 
   /// A service failure remembered for this OS build and recognition service version.
   final bool systemUnreliable;
@@ -77,6 +81,9 @@ final class VoiceError extends VoiceEvent {
 
   /// The recorder could not open the microphone.
   static const recorderFailed = 100;
+
+  /// The built-in TinyASR model or session failed.
+  static const tinyAsrFailed = 101;
 }
 
 /// The recorder reached its length limit and stopped on its own.
@@ -104,6 +111,18 @@ abstract class VoiceBridge {
   /// Records for the engine's recognizer, at most [maxSeconds].
   Future<void> startRecorder({required int maxSeconds});
 
+  /// Starts the built-in offline TinyASR recognizer. It emits partial text as
+  /// events; [stopTinyAsr] returns the complete transcript.
+  Future<void> startTinyAsr({
+    String language = 'zh-Hans',
+    String? title,
+    String? description,
+    int maxSeconds = 120,
+  });
+
+  /// Ends TinyASR listening and returns its final text (null when nothing).
+  Future<String?> stopTinyAsr();
+
   /// Ends listening: the recognizer delivers its final text as an event;
   /// the recorder returns its WAV (16 kHz mono PCM16), or null when there
   /// was nothing.
@@ -127,6 +146,7 @@ class MethodChannelVoiceBridge implements VoiceBridge {
       return VoiceCapabilities(
         recognizer: map?['recognizer'] == true,
         recorder: map?['recorder'] == true,
+        tinyasr: map?['tinyasr'] == true,
         systemUnreliable: map?['systemUnreliable'] == true,
         environmentId: map?['environmentId'] as String?,
         languages: [
@@ -190,6 +210,26 @@ class MethodChannelVoiceBridge implements VoiceBridge {
     _session = ++_nextSession;
     return _methods.invokeMethod<void>('startRecorder', {'maxSeconds': maxSeconds, 'sessionId': _session});
   }
+
+  @override
+  Future<void> startTinyAsr({
+    String language = 'zh-Hans',
+    String? title,
+    String? description,
+    int maxSeconds = 120,
+  }) {
+    _session = ++_nextSession;
+    return _methods.invokeMethod<void>('startTinyAsr', {
+      'language': language,
+      'sessionId': _session,
+      'maxSeconds': maxSeconds,
+      'title': ?title,
+      'description': ?description,
+    });
+  }
+
+  @override
+  Future<String?> stopTinyAsr() => _methods.invokeMethod<String>('stopTinyAsr');
 
   @override
   Future<Uint8List?> stop() => _methods.invokeMethod<Uint8List>('stop');

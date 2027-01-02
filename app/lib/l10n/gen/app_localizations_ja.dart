@@ -38015,13 +38015,23 @@ class L10nJa extends L10n {
   String get voiceModeEngine => '音声モデル';
 
   @override
-  String get voiceModeAutoHint => 'DeepSeekアカウントまたはAPIキーがある場合はDeepSeekを使い、ない場合は音声モデルまたは端末の認識サービスを使います';
+  String get voiceModeTinyasr => 'TinyASR（内蔵）';
+
+  @override
+  String get voiceModeAutoHint =>
+      'DeepSeekアカウントまたはAPIキーがある場合はDeepSeekを使い、ない場合は内蔵TinyASRを優先し、なければ音声モデルまたは端末の認識サービスを使います';
 
   @override
   String get voiceModeSystemHint => '端末の設定で選ばれている音声認識サービスを使用します';
 
   @override
   String get voiceModeEngineHint => 'エンジン内の音声モデルで認識します';
+
+  @override
+  String get voiceModeTinyasrHint => '内蔵モデルで中国語をオフライン認識します。ダウンロードやエンジンは不要です';
+
+  @override
+  String get voiceTinyAsrUnavailable => 'このデバイスでは内蔵音声認識を利用できません';
 
   @override
   String get voiceRemoteHint => '録音を現在のリモートホストへ送信し、ホスト上のモデルまたはクラウドサービスで認識します';

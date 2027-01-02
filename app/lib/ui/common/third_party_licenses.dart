@@ -47,6 +47,10 @@ void registerThirdPartyLicenses({String? os}) {
       yield LicenseEntryWithLineBreaks(<String>[
         'Streaming Zipformer zh-en (sherpa-onnx)',
       ], await rootBundle.loadString('assets/licenses/streaming-asr-model-APACHE-2.0.txt'));
+      // The built-in TinyASR library and its bundled Chinese models (Apache-2.0).
+      yield LicenseEntryWithLineBreaks(<String>[
+        'TinyASR (library and bundled Chinese models)',
+      ], await rootBundle.loadString('assets/licenses/tinyasr-APACHE-2.0.txt'));
     }
   });
 }

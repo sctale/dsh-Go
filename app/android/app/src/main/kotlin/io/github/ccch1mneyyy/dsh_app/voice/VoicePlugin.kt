@@ -31,10 +31,12 @@ import io.github.ccch1mneyyy.dsh_app.nativemedia.MicArbiter
  *   results; `stop` asks for the final text, which arrives as an event.
  * - `startRecorder`: 16 kHz mono PCM16 for the engine's own recognizer ([WavRecorder]); `stop` returns
  *   the WAV bytes.
+ * - `startTinyAsr`: built-in offline TinyASR ([TinyAsrRunner]); it emits `partial` events while
+ *   listening and `stopTinyAsr` returns the final text (or null when nothing was heard).
  *
  * Methods: capabilities, requestPermission (granted / denied / blocked), openSettings, startRecognizer,
- * startRecorder, stop, cancel. Events (maps with `type`): level (0..1), partial, final, error (code),
- * limit (the recorder hit its length cap), end.
+ * startRecorder, startTinyAsr, stop, stopTinyAsr, cancel. Events (maps with `type`): level (0..1),
+ * partial, final, error (code), limit (the recorder or TinyASR hit its length cap), end.
  *
  * Dictation holds the app's one microphone ([MicArbiter]): a plugin listening for speech stops
  * before it starts, and gets it back only through a new tap.
@@ -56,8 +58,10 @@ class VoicePlugin :
     private var recognizer: SpeechRecognizer? = null
     private var recognizerEnvironment: VoiceEnvironment? = null
     private var recorder: WavRecorder? = null
+    private var tiny: TinyAsrRunner? = null
     private var recognizerMic = 0
     private var recorderMic = 0
+    private var tinyMic = 0
     private var releasingRecorders = 0
     private val afterRecorderRelease = ArrayList<() -> Unit>()
     private var generation = 0L
@@ -105,6 +109,7 @@ class VoicePlugin :
                 result.success(mapOf(
                     "recognizer" to environment.recognizerAvailable,
                     "recorder" to true,
+                    "tinyasr" to true,
                     "systemUnreliable" to VoiceDiagnostics.unreliable(appContext, environment),
                     "environmentId" to environment.identity,
                 ))
@@ -115,6 +120,8 @@ class VoicePlugin :
             "openSettings" -> result.success(openSettings())
             "startRecognizer" -> startRecognizer(call.argument<String>("language"), call.argument<Number>("sessionId")?.toLong() ?: 0, result)
             "startRecorder" -> startRecorder(call.argument<Int>("maxSeconds") ?: 60, call.argument<Number>("sessionId")?.toLong() ?: 0, result)
+            "startTinyAsr" -> startTinyAsr(call, result)
+            "stopTinyAsr" -> stopTinyAsr(result)
             "streamingPcm" -> {
                 val source = call.argument<String>("source")
                 val id = call.argument<Number>("pcmSession")?.toLong() ?: 0
@@ -322,7 +329,75 @@ class VoicePlugin :
         result.success(null)
     }
 
+    // Built-in TinyASR
+
+    private fun startTinyAsr(call: MethodCall, result: MethodChannel.Result) {
+        releaseAll()
+        val environment = VoiceDiagnostics.environment(appContext)
+        if (!hasPermission()) {
+            VoiceDiagnostics.failure(appContext, environment, 9, "record")
+            return result.error("permission", "microphone permission required", mapOf("code" to 9))
+        }
+        val ownGeneration = generation
+        val sessionId = call.argument<Number>("sessionId")?.toLong() ?: 0
+        val maxSeconds = (call.argument<Int>("maxSeconds") ?: 120).coerceIn(1, 600)
+        val language = call.argument<String>("language")?.takeIf { it.isNotBlank() } ?: "zh-Hans"
+        lateinit var r: TinyAsrRunner
+        r = TinyAsrRunner(
+            context = appContext,
+            language = language,
+            title = call.argument<String>("title"),
+            description = call.argument<String>("description"),
+            caption = call.argument<String>("caption"),
+            maxSeconds = maxSeconds,
+            onLevel = { level -> main.post {
+                if (generation == ownGeneration && tiny === r) emit(sessionId, mapOf("type" to "level", "value" to level))
+            } },
+            onPartial = { text -> main.post {
+                if (generation == ownGeneration && tiny === r) emit(sessionId, mapOf("type" to "partial", "text" to text))
+            } },
+            onLimit = { main.post {
+                if (generation == ownGeneration && tiny === r) emit(sessionId, mapOf("type" to "limit"))
+            } },
+            onError = { code -> main.post {
+                if (generation == ownGeneration && tiny === r) {
+                    VoiceDiagnostics.failure(appContext, environment, code, "record")
+                    releaseAll()
+                    emit(sessionId, mapOf("type" to "error", "code" to code))
+                }
+            } },
+        )
+        val mic = MicArbiter.beginDictation()
+        tiny = r
+        tinyMic = mic
+        val started = runCatching { r.start() }
+        if (started.getOrDefault(false) != true) {
+            tiny = null
+            releaseRecorder(mic, r::discard) {}
+            VoiceDiagnostics.failure(appContext, environment, 100, "record", started.exceptionOrNull())
+            return result.error("audio", "the microphone could not be opened", mapOf("code" to 100))
+        }
+        result.success(null)
+    }
+
+    private fun stopTinyAsr(result: MethodChannel.Result) {
+        val r = tiny ?: return result.success(null)
+        tiny = null
+        val mic = tinyMic
+        val environment = VoiceDiagnostics.environment(appContext)
+        // Joining the capture thread and the finish pass can take a moment.
+        releaseRecorder(mic, r::finish) { finished ->
+            if (finished.isFailure) {
+                VoiceDiagnostics.failure(appContext, environment, TinyAsrRunner.ERROR_ENGINE, "record", finished.exceptionOrNull())
+                result.error("tinyasr", "could not finish tinyasr", mapOf("code" to TinyAsrRunner.ERROR_ENGINE))
+            } else {
+                result.success(finished.getOrNull() ?: "")
+            }
+        }
+    }
+
     private fun stop(result: MethodChannel.Result) {
+        if (tiny != null) return stopTinyAsr(result)
         recognizer?.let { current ->
             val environment = recognizerEnvironment ?: VoiceDiagnostics.environment(appContext)
             val stopped = runCatching { current.stopListening() }
@@ -353,6 +428,10 @@ class VoicePlugin :
         recorder?.let { r ->
             recorder = null
             releaseRecorder(recorderMic, r::discard) {}
+        }
+        tiny?.let { r ->
+            tiny = null
+            releaseRecorder(tinyMic, r::discard) {}
         }
     }
 

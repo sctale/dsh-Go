@@ -1,10 +1,10 @@
 // Composer dictation. Automatic mode uses DeepSeek's recognizer when someone
 // can pay for it (the signed-in account or the API key: speech/voice_cloud.dart),
-// then the engine's voice model when it is ready (the on-device SenseVoice
-// model, voice settings); otherwise the system
-// service, retried once with engine transcription after a non-user service
-// failure. Audio is recorded again; the system service's earlier audio is never
-// claimed to be recoverable.
+// then the built-in offline TinyASR recognizer when available, then the
+// engine's voice model when it is ready (the on-device SenseVoice model, voice
+// settings); otherwise the system service, retried once with engine
+// transcription after a non-user service failure. Audio is recorded again; the
+// system service's earlier audio is never claimed to be recoverable.
 
 import 'dart:async';
 
@@ -28,8 +28,9 @@ import 'voice_bridge.dart';
 
 enum VoicePhase { idle, starting, listening, transcribing }
 
-/// Who recognizes: the phone's service, the engine's model, or a cloud service.
-enum VoiceEngine { system, engine, cloud }
+/// Who recognizes: the phone's service, the engine's model, the built-in
+/// TinyASR model, or a cloud service.
+enum VoiceEngine { system, engine, tinyasr, cloud }
 
 class VoiceMessage {
   const VoiceMessage(this.text, {this.openSettings = false, this.change = false});
@@ -62,6 +63,7 @@ String voiceErrorText(int code) => switch (code) {
   14 => appL10n.voiceErrorSupportCheck,
   15 => appL10n.voiceErrorDownloadEvents,
   VoiceError.recorderFailed => appL10n.chatVoiceMicrophoneFailed,
+  VoiceError.tinyAsrFailed => appL10n.chatVoiceTranscriptionFailed,
   _ => appL10n.voiceErrorUnknown(code),
 };
 
@@ -209,7 +211,10 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
   VoiceEngine? get engine => _engine;
   bool get engineReady => _caps.recorder && (_catalog?.current(client()) ?? false);
   bool get available =>
-      _caps.recognizer || engineReady || (_caps.recorder && _cloud != null && (_cloudLikely?.call() ?? false));
+      _caps.recognizer ||
+      _caps.tinyasr ||
+      engineReady ||
+      (_caps.recorder && _cloud != null && (_cloudLikely?.call() ?? false));
 
   bool _current(int operation) => !_disposed && active && operation == _operation;
   // Phone recognition belongs to the draft, not its Host transport. Starting
@@ -389,6 +394,17 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
       );
       return;
     }
+    // The built-in offline recognizer: explicit mode, or automatic when it is there.
+    if (_runMode == VoiceMode.tinyasr || (_runMode == VoiceMode.auto && _caps.tinyasr)) {
+      if (!_caps.tinyasr) {
+        _finish();
+        _say(VoiceMessage(appL10n.voiceTinyAsrUnavailable, change: true));
+        return;
+      }
+      _captureDraft();
+      await _startTinyAsr(operation);
+      return;
+    }
     final system =
         _runMode == VoiceMode.system || (_runMode == VoiceMode.auto && _caps.recognizer && !_caps.systemUnreliable);
     if (system && !_caps.recognizer) {
@@ -452,8 +468,27 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
     return switch (error.code) {
       'permission' => 9,
       'audio' => VoiceError.recorderFailed,
+      'tinyasr' => VoiceError.tinyAsrFailed,
       _ => 5,
     };
+  }
+
+  Future<void> _startTinyAsr(int operation) async {
+    _engine = VoiceEngine.tinyasr;
+    _switching = false;
+    _listen(operation);
+    try {
+      await bridge.startTinyAsr(language: 'zh-Hans', maxSeconds: 120);
+    } on PlatformException catch (error) {
+      if (_current(operation)) {
+        _finish();
+        _say(VoiceMessage(voiceErrorText(_platformCode(error))));
+      }
+      return;
+    }
+    if (!_current(operation) || _phase != VoicePhase.starting || _engine != VoiceEngine.tinyasr) return;
+    Feel.moment(Haptic.micOn, Cue.micOn);
+    _setPhase(VoicePhase.listening);
   }
 
   Future<void> _startRecorder(int operation, _VoiceTarget target, {bool fallback = false}) async {
@@ -631,7 +666,30 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
       return;
     }
     if (_engine == VoiceEngine.cloud) return _transcribeCloud(operation);
+    if (_engine == VoiceEngine.tinyasr) return _transcribeTiny(operation);
     await _transcribe(operation);
+  }
+
+  Future<void> _transcribeTiny(int operation) async {
+    String? text;
+    try {
+      text = await bridge.stopTinyAsr();
+    } on PlatformException catch (error) {
+      if (_current(operation)) {
+        _finish();
+        _say(VoiceMessage(voiceErrorText(_platformCode(error))));
+      }
+      return;
+    }
+    if (!_current(operation)) return;
+    final heard = (text ?? '').trim().isEmpty ? _heard : text!;
+    if (heard.trim().isEmpty) {
+      _restoreDraft();
+      _finish();
+      _say(VoiceMessage(appL10n.chatVoiceNotHeard));
+      return;
+    }
+    _deliver(heard);
   }
 
   Future<void> _transcribe(int operation) async {
@@ -759,7 +817,7 @@ class VoiceInputController extends ChangeNotifier with WidgetsBindingObserver {
       case VoiceLevel(:final value):
         level.value = value.clamp(0.0, 1.0);
       case VoicePartial(:final text):
-        if (_engine != VoiceEngine.system) return;
+        if (_engine != VoiceEngine.system && _engine != VoiceEngine.tinyasr) return;
         _heard = text;
         _apply(text, provisional: true);
       case VoiceFinal(:final text):

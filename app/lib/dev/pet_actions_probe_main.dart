@@ -128,6 +128,17 @@ class _FallbackRecorder implements VoiceBridge {
   }
 
   @override
+  Future<void> startTinyAsr({
+    String language = 'zh-Hans',
+    String? title,
+    String? description,
+    int maxSeconds = 120,
+  }) async => throw UnsupportedError('No TinyASR fixture');
+
+  @override
+  Future<String?> stopTinyAsr() async => null;
+
+  @override
   Future<Uint8List?> stop() async {
     _limit?.cancel();
     return silentWav(1);
